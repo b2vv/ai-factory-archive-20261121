@@ -138,7 +138,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "92adddcdaa1fd8189bdd5fe96667c2f83ba8becb6fc68de8888c304eba0fc8ac",
+      "sha256": "8edeb32db7fec381405b4690284d0f6752c128e0faf1e4598d4010db56d67533",
       "component": "core"
     },
     {
@@ -1055,6 +1055,21 @@
       "path": "runtime/storage/cmd/workflow-operator/main.go",
       "component": "storage",
       "sha256": "fee404595a4ae8b66f0e4ddffa1e3e79845a80287d1e35d14ae942c38f6be345"
+    },
+    {
+      "path": "runtime/storage/deploy/archive/README.md",
+      "component": "storage",
+      "sha256": "c24923745d31bc45ba18a50532fa2bd30973fda05df957d1aef0542353bab655"
+    },
+    {
+      "path": "runtime/storage/deploy/archive/restart.compose.json",
+      "component": "storage",
+      "sha256": "f784f0ca09718b3953fa6932c4b73f4291777555aade52a0bc26b8aef5156254"
+    },
+    {
+      "path": "runtime/storage/deploy/archive/test_restart_policy.py",
+      "component": "storage",
+      "sha256": "0b837a24fe13833bd8d703bd75875a6c0211bc671506ae585558b93d33ae40d0"
     },
     {
       "path": "runtime/storage/deploy/capture-bridge/README.md",
@@ -4323,7 +4338,7 @@
     },
     {
       "path": "tools/run_tests.py",
-      "sha256": "6a66c77773a3da5f29f7c4a664971d1f587a00031fca1818619635f063b71d52",
+      "sha256": "9fd08b03290bcd74b4aaf6a99a3816a963eedc08de07efd04cd05aefc98f7b6f",
       "component": "core"
     },
     {

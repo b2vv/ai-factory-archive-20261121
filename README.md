@@ -26,6 +26,10 @@ The core workflow is useful without the archive, Docker or a graph server. Scann
 archive storage, capture hooks and native handoff are optional components with
 separate setup and verification.
 
+For an already provisioned local archive, the optional
+[persistent restart policy](runtime/storage/deploy/archive/README.md) documents
+automatic recovery after Docker restarts without changing storage or port exposure.
+
 ## How a task moves through Factory
 
 1. **Read the project context.** Load its instructions, existing task record,

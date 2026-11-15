@@ -63,6 +63,11 @@ with tempfile.TemporaryDirectory(prefix='ai-factory-fixtures-') as temp:
             print('\n=== isolated search client fixture ===',flush=True)
             result=subprocess.run([sys.executable,'-B','-m','unittest','discover','-s',str(search_client),'-p','test_*.py','-v'],env=env,cwd=root)
             failures += result.returncode != 0
+    archive=root/'runtime/storage/deploy/archive'
+    if (archive/'test_restart_policy.py').exists():
+        print('\n=== archive restart policy fixtures ===',flush=True)
+        result=subprocess.run([sys.executable,'-B','-m','unittest','discover','-s',str(archive),'-p','test_*.py','-v'],env=env,cwd=root)
+        failures += result.returncode != 0
     go_result=run_storage_go_suite(root, env)
     failures += go_result != 0
     if go_result==2: print('storage required suite: BLOCKED (not executed)',flush=True)
