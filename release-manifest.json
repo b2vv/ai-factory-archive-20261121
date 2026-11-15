@@ -299,7 +299,7 @@
     {
       "path": "docs/managed-native-handoff.md",
       "component": "core",
-      "sha256": "9ec6414cd32c336bbdc38f89a1e210d330d178b7bd42ee077e2b9825c71e8963"
+      "sha256": "cbc68c9b6f20061cb2c685ef3fe31da9230782af02a6f1926ea4fb26db5323e1"
     },
     {
       "path": "docs/migration-0.4.md",
@@ -824,7 +824,7 @@
     {
       "path": "runtime/session-size/native.py",
       "component": "session-guard",
-      "sha256": "c8f05f2ada1d905de8c920f0865e36f453714f7f1393b3c14570b360b55dec2d"
+      "sha256": "26cc7afff08adbc3c693c28f25aec766e3bf7065183c1141faab51f604cddfa1"
     },
     {
       "path": "runtime/session-size/session_guard.py",
@@ -4289,7 +4289,7 @@
     {
       "path": "tests/session-size/test_native.py",
       "component": "core",
-      "sha256": "4fd589533d2023907ffa52f7688e205928d00fff408a4f5a19e2043c6b1eca4d"
+      "sha256": "5f1ce54e5a7a91a5eca0aba06558bf43d6078bd032c432073396c97fe56dd5fa"
     },
     {
       "path": "tests/session-size/test_session_guard.py",

@@ -46,7 +46,7 @@ An optional `legacy` object names exactly the selected home's `.agents/ai-factor
 
 Run the installed `tools/connect-handoff.py --spec /absolute/reviewed-spec.json` to obtain a read-only plan. Review exact paths, commands, before/after signatures, kit identity and interpreter identity. Apply only in a coordinated exclusive writer window with `apply --spec ... --plan-id <exact-plan-id> --exclusive-window`. Apply returns a transaction and private receipt after verifying all writes. It does not write Codex trusted_hash, host permissions or authentication settings. Obtain normal host trust/activation separately; a saved configuration is not evidence that the host invokes it.
 
-The fixed global hook events are SessionStart, UserPromptSubmit, PostToolUse and Stop. Stop is advisory and cannot consume a pending handoff. The native entry point refuses explicit handoffs/manual operations outside enrollment; optional monitoring for unselected roots is a no-op.
+The fixed global hook events are SessionStart, UserPromptSubmit, PostToolUse and Stop. Stop is advisory and cannot consume a pending handoff. The native entry point refuses explicit handoffs/manual operations outside enrollment; optional monitoring for unselected roots is a no-op, including non-Git asset directories outside enrolled roots. Scope is checked by path components before Git discovery. Git failures inside an enrolled root still fail closed; this does not authorize a handoff from an unrelated directory.
 
 ## Normal managed update
 

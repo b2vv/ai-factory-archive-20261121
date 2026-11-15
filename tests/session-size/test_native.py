@@ -66,6 +66,38 @@ class NativeTests(unittest.TestCase):
         with self.assertRaises(ValueError):n.event(self.profile,'claude',self.payload(),'a'*32+'-1-'+'b'*12)
         p=self.call('checkpoint','--session','source','--cwd',str(self.roots[0]),input=json.dumps(SUMMARY))
         self.assertNotEqual(0,p.returncode);self.assertFalse(self.store.exists())
+    def test_outside_non_git_hook_is_noop_without_git_or_state(self):
+        assets = self.base/'Cargo assets'/'3 - Layouts'
+        assets.mkdir(parents=True)
+        sibling = self.base/'Cargo-other'
+        sibling.mkdir()
+        for root in (assets, sibling, self.base):
+            for host in ('claude', 'codex'):
+                for event in n.EVENTS:
+                    with patch.object(g, 'git', side_effect=AssertionError('out-of-scope Git')):
+                        self.assertEqual({}, n.event(self.profile, host, self.payload(root, ev=event)))
+        self.assertFalse(self.store.exists())
+
+    def test_outside_non_git_explicit_and_manual_still_block(self):
+        assets = self.base/'assets'; assets.mkdir()
+        token = 'a'*32+'-1-'+'b'*12
+        for event in n.EVENTS:
+            with self.assertRaisesRegex(ValueError, 'outside enrolled'):
+                n.event(self.profile, 'claude', self.payload(assets, ev=event), token)
+        for mode in ('checkpoint', 'resume'):
+            args = ['--id', token] if mode == 'resume' else []
+            result = self.call(mode, '--session', 'source', '--cwd', str(assets),
+                               *args, input=json.dumps(SUMMARY))
+            self.assertNotEqual(0, result.returncode)
+        self.assertFalse(self.store.exists())
+
+    def test_enrolled_subdirectory_and_git_failure_not_hidden(self):
+        child = self.roots[0]/'assets'; child.mkdir()
+        self.assertIn('AI_FACTORY_NATIVE_IDENTITY', json.dumps(n.event(self.profile, 'claude', self.payload(child))))
+        with patch.object(g, 'git', side_effect=subprocess.CalledProcessError(128, 'git')):
+            with self.assertRaises(subprocess.CalledProcessError):
+                n.event(self.profile, 'claude', self.payload(child, ev='PostToolUse'))
+
     def test_alternate_store_and_invalid_identity_before_write(self):
         for sid in ['',123,'bad;identity','x'*257]:
             with self.assertRaises(ValueError):n.event(self.profile,'claude',self.payload(sid=sid))

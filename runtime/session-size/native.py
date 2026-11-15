@@ -124,7 +124,15 @@ def event(profile_path, host, payload, pointer=None, store=None):
     ev = payload.get('hook_event_name')
     if ev not in EVENTS:
         return {}
-    root = enrolled(profile, host, payload.get('session_id'), payload.get('cwd'))
+    # Global hooks also run while browsing assets outside enrolled repositories.
+    # Check explicit path scope before Git discovery; do not convert unrelated
+    # non-Git directories into handoff failures or suppress in-scope Git errors.
+    cwd = canonical(payload.get('cwd'))
+    if not any(cwd == Path(root) or Path(root) in cwd.parents for root in profile['roots']):
+        if pointer:
+            raise ValueError('explicit handoff outside enrolled root')
+        return {}
+    root = enrolled(profile, host, payload.get('session_id'), str(cwd))
     if root is None:
         if pointer:
             raise ValueError('explicit handoff outside enrolled root')
