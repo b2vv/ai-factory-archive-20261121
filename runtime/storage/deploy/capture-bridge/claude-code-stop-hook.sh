@@ -14,4 +14,4 @@
 # A Stop hook must never block the session: the bridge always exits 0.
 set -u
 dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-exec python3 -I "$dir/capture_bridge.py"
+exec python3 -I "$dir/capture_bridge.py" "$@"

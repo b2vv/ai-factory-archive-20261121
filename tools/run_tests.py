@@ -53,7 +53,7 @@ with tempfile.TemporaryDirectory(prefix='ai-factory-fixtures-') as temp:
         failures += opr.returncode != 0
     if args.suite != 'storage':
         catcher=root/'runtime/storage/deploy/codex-capture'
-        for name in ['test_codex_catcher.py','test_codex_catcher_auth.py','test_catcher_security.py']:
+        for name in ['test_codex_catcher.py','test_codex_catcher_auth.py','test_catcher_security.py','test_codex_queue.py']:
             print('\n=== isolated catcher fixture: '+name+' ===',flush=True)
             result=subprocess.run([sys.executable,'-B',str(catcher/name)],env=env,cwd=root)
             failures += result.returncode != 0
@@ -62,6 +62,12 @@ with tempfile.TemporaryDirectory(prefix='ai-factory-fixtures-') as temp:
         if (search_client/'test_archive_search.py').exists():
             print('\n=== isolated search client fixture ===',flush=True)
             result=subprocess.run([sys.executable,'-B','-m','unittest','discover','-s',str(search_client),'-p','test_*.py','-v'],env=env,cwd=root)
+            failures += result.returncode != 0
+    if args.suite != 'storage':
+        bridge=root/'runtime/storage/deploy/capture-bridge'
+        for name in ['test_capture_bridge.py','test_capture_auth.py','test_capture_queue.py','test_sanitizer_parity.py']:
+            print('\n=== isolated capture bridge fixture: '+name+' ===',flush=True)
+            result=subprocess.run([sys.executable,'-B',str(bridge/name)],env=env,cwd=root)
             failures += result.returncode != 0
     archive=root/'runtime/storage/deploy/archive'
     if (archive/'test_restart_policy.py').exists():

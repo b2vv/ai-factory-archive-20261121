@@ -2,13 +2,15 @@ import importlib.util, json, unittest, tempfile, os, subprocess, sys
 from pathlib import Path
 from unittest.mock import patch
 s=importlib.util.spec_from_file_location("catcher",Path(__file__).with_name("codex_capture_catcher.py")); c=importlib.util.module_from_spec(s);s.loader.exec_module(c)
+EVENT={"schema_version":2,"hook_event_name":"UserPromptSubmit","session_id":"s","turn_id":"t","prompt":"synthetic"}
+RECEIPTS=[json.dumps(["p","s","s","v2/t/prompt"])]
 class Security(unittest.TestCase):
  def test_endpoint_is_pinned_before_network(self):
   for endpoint in ["https://evil.example", "http://localhost:8780", "http://127.0.0.1:9999", "http://127.0.0.1:8780@evil.example", "http://127.0.0.1:8780/path"]:
    with self.subTest(endpoint=endpoint):
     calls=[]
     def opener(*a,**k): calls.append(a); raise ValueError()
-    c.post_event(endpoint,"p","s",{}, {},opener=opener)
+    c.post_event(endpoint,"p","s",{}, EVENT,opener=opener)
     self.assertEqual(calls,[])
  def test_status_does_not_reflect_event_or_identifiers(self):
   canary="PRIVATE_CANARY"
@@ -24,36 +26,36 @@ class Security(unittest.TestCase):
  def test_old_server_and_missing_ack_never_claim_v2_delivery(self):
   class Response:
    def __init__(self,ack):self.ack=ack
-   def read(self,*a):return b'{"accepted":1,"committed":1,"redactions":[]}'
+   def read(self,*a):return json.dumps({"accepted":1,"committed":1,"redactions":[],"receipts":RECEIPTS}).encode()
    def getcode(self):return 200
    def getheader(self,name):return self.ack
   for ack in [None,"1","PRIVATE_CANARY","2"]:
    calls=[]
    def opener(req,**kwargs):calls.append(req.full_url);return Response(ack)
-   status=c.post_event(c.ENDPOINT,"p","s",{}, {},opener=opener)
+   status=c.post_event(c.ENDPOINT,"p","s",{}, EVENT,opener=opener)
    self.assertEqual(status.get("delivered",False),ack=="2")
    self.assertEqual(calls,[c.ENDPOINT+"/v1/capture/codex-event-v2?project=p&source_instance=s"])
    self.assertNotIn("PRIVATE_CANARY",json.dumps(status))
 
  def test_go_nil_redactions_means_zero_redactions(self):
   class Response:
-   def read(self,*a):return b'{"accepted":1,"committed":1,"redactions":null}'
+   def read(self,*a):return json.dumps({"accepted":1,"committed":1,"redactions":None,"receipts":RECEIPTS}).encode()
    def getcode(self):return 200
    def getheader(self,name):return "2"
-  status=c.post_event(c.ENDPOINT,"p","s",{},{},opener=lambda *a,**k:Response())
+  status=c.post_event(c.ENDPOINT,"p","s",{},EVENT,opener=lambda *a,**k:Response())
   self.assertTrue(status.get("delivered",False));self.assertEqual(status["redactions"],0)
  def test_missing_redactions_is_not_an_empty_go_slice(self):
   class Response:
    def read(self,*a):return b'{"accepted":1,"committed":1}'
    def getcode(self):return 200
    def getheader(self,name):return "2"
-  self.assertFalse(c.post_event(c.ENDPOINT,"p","s",{},{},opener=lambda *a,**k:Response()).get("delivered",False))
+  self.assertFalse(c.post_event(c.ENDPOINT,"p","s",{},EVENT,opener=lambda *a,**k:Response()).get("delivered",False))
  def test_old_server_404_does_not_fallback(self):
   calls=[]
   def opener(req,**kwargs):
    calls.append(req.full_url)
    raise c.urllib.error.HTTPError(req.full_url,404,"not found",{},None)
-  status=c.post_event(c.ENDPOINT,"p","s",{},{},opener=opener)
+  status=c.post_event(c.ENDPOINT,"p","s",{},EVENT,opener=opener)
   self.assertFalse(status.get("delivered",False));self.assertEqual(status["http_status"],404)
   self.assertEqual(len(calls),1);self.assertIn("/codex-event-v2?",calls[0])
  def test_untrusted_response_counts_are_not_logged(self):
@@ -61,11 +63,11 @@ class Security(unittest.TestCase):
    def read(self,*a):return b'{"accepted":"PRIVATE_CANARY","committed":{"secret":"PRIVATE_CANARY"},"redactions":[]}'
    def getcode(self):return 200
    def getheader(self,name):return "2"
-  status=c.post_event("http://127.0.0.1:8780","p","s",{}, {},opener=lambda *a,**k:Response())
+  status=c.post_event("http://127.0.0.1:8780","p","s",{}, EVENT,opener=lambda *a,**k:Response())
   self.assertNotIn("PRIVATE_CANARY",json.dumps(status))
  def test_transport_disables_proxies_and_redirects(self):
   with patch.object(c.urllib.request,"build_opener") as build:
-   c.post_event("http://127.0.0.1:8780","p","s",{}, {})
+   c.post_event("http://127.0.0.1:8780","p","s",{}, EVENT)
    handlers=build.call_args.args
    self.assertTrue(any(isinstance(h,c.urllib.request.ProxyHandler) and h.proxies=={} for h in handlers))
    self.assertTrue(any(isinstance(h,c.urllib.request.HTTPRedirectHandler) and type(h) is not c.urllib.request.HTTPRedirectHandler for h in handlers))
@@ -88,12 +90,12 @@ class Security(unittest.TestCase):
    def getheader(self,name):return "2"
   for field in ["accepted","committed"]:
    for value in [-1,1000001,True,1.5,"PRIVATE_CANARY"]:
-    body={"accepted":1,"committed":1,"redactions":[]};body[field]=value
+    body={"accepted":1,"committed":1,"redactions":[],"receipts":RECEIPTS};body[field]=value
     with self.subTest(field=field,value=value):
-     result=c.post_event(c.ENDPOINT,"p","s",{},{},opener=lambda *a,**k:Response(body))
+     result=c.post_event(c.ENDPOINT,"p","s",{},EVENT,opener=lambda *a,**k:Response(body))
      self.assertFalse(result.get("delivered",False));self.assertNotIn("PRIVATE_CANARY",json.dumps(result))
   body={"accepted":1,"committed":1,"redactions":{}}
-  self.assertFalse(c.post_event(c.ENDPOINT,"p","s",{},{},opener=lambda *a,**k:Response(body)).get("delivered",False))
+  self.assertFalse(c.post_event(c.ENDPOINT,"p","s",{},EVENT,opener=lambda *a,**k:Response(body)).get("delivered",False))
  def test_mapping_rejects_symlink_paths(self):
   with tempfile.TemporaryDirectory() as tmp:
    root=Path(tmp);(root/"real").mkdir();(root/"alias").symlink_to(root/"real",target_is_directory=True)
@@ -104,7 +106,7 @@ class Security(unittest.TestCase):
    def read(self,*a):return b'{"accepted":true,"committed":0,"redactions":[]}'
    def getcode(self):return 200
    def getheader(self,name):return "2"
-  self.assertFalse(c.post_event(c.ENDPOINT,"p","s",{},{},opener=lambda *a,**k:Response()).get("delivered",False))
+  self.assertFalse(c.post_event(c.ENDPOINT,"p","s",{},EVENT,opener=lambda *a,**k:Response()).get("delivered",False))
  def test_oversized_input_never_parses(self):
   with patch.object(c.json,"loads") as loads:
    status=c.run("x"*(1024*1024+1),{})
@@ -137,7 +139,7 @@ class Security(unittest.TestCase):
    def getcode(self):return 200
    def getheader(self,name):return "2"
   response=Response()
-  result=c.post_event(c.ENDPOINT,"p","s",{},{},opener=lambda *a,**k:response)
+  result=c.post_event(c.ENDPOINT,"p","s",{},EVENT,opener=lambda *a,**k:response)
   self.assertEqual(response.limit,c.MAX_RESPONSE+1)
   self.assertFalse(result.get("delivered",False))
  def test_real_redirect_does_not_reach_second_listener(self):
@@ -161,7 +163,7 @@ class Security(unittest.TestCase):
    for code in [301,302,303,307,308]:
     redirect_status["code"]=code
     with self.subTest(code=code),patch.object(c,"ENDPOINT",f"http://127.0.0.1:{first.server_port}"),patch.dict(os.environ,{"HTTP_PROXY":f"http://127.0.0.1:{sink.server_port}","NO_PROXY":""}):
-     status=c.post_event(c.ENDPOINT,"p","s",{"X-Secret":"synthetic"},{"prompt":"synthetic"})
+     status=c.post_event(c.ENDPOINT,"p","s",{"X-Secret":"synthetic"},EVENT)
      self.assertEqual(status["http_status"],code);self.assertEqual(seen,[])
   finally:
    for x in [first,sink]:x.shutdown();x.server_close()

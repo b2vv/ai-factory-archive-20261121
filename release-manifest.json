@@ -97,9 +97,10 @@
     "codex-capture": {
       "required": false,
       "dependencies": [
-        "core"
+        "core",
+        "capture-bridge"
       ],
-      "activation": "source helper only; explicit hook trust and native acceptance required"
+      "activation": "Explicit native hook trust and project mapping required; private v2 queue, optional supervised worker; no automatic activation"
     },
     "search-client": {
       "required": false,
@@ -1073,23 +1074,28 @@
     },
     {
       "path": "runtime/storage/deploy/capture-bridge/README.md",
-      "sha256": "fc7250d70186933e64425b9e4d83e675593b9713cf2e41842adc81688e4c7531",
+      "sha256": "66e25eb2e779ca0762ed88877b1cde14236c26c077f505c62235c3313891d8a9",
       "component": "capture-bridge"
     },
     {
       "path": "runtime/storage/deploy/capture-bridge/capture_bridge.py",
-      "sha256": "53cfa71cd6c3fb2860fc644fd6127bbdd670db3e1d1bdb94a30ea173c41e2901",
+      "sha256": "d0512654f70826815cea830d42bfacd6f5176fc68a93f64c80842814180e0725",
+      "component": "capture-bridge"
+    },
+    {
+      "path": "runtime/storage/deploy/capture-bridge/capture_queue.py",
+      "sha256": "1b86c98e41854a2a1961f794a7bc0e46e466b5c854e8506916690fcc1fcae705",
       "component": "capture-bridge"
     },
     {
       "path": "runtime/storage/deploy/capture-bridge/claude-code-stop-hook.sh",
-      "sha256": "cbeaa240938833f6128f43e4c8afe8ca5288f77d20793f705c6d9fa025aa569e",
+      "sha256": "75b5793e89b30d4376ed52e4463e9a51640ce2aacd9bf04ccff69baf27c57205",
       "component": "capture-bridge"
     },
     {
       "path": "runtime/storage/deploy/capture-bridge/test_capture_auth.py",
       "component": "capture-bridge",
-      "sha256": "ae25c2346e0979f063ba2764a50b649d074816cdb2ea766034fff50248df1370"
+      "sha256": "c2f7a0f9eecaa4eddc5359976d1b8ab30c073447cdd4c11510b7d5e625c96fa3"
     },
     {
       "path": "runtime/storage/deploy/capture-bridge/test_capture_bridge.py",
@@ -1097,24 +1103,39 @@
       "component": "capture-bridge"
     },
     {
+      "path": "runtime/storage/deploy/capture-bridge/test_capture_queue.py",
+      "sha256": "103df97b1d6b397f8fb3a260c662cdafae9c1e037e50d29702574b6402e30843",
+      "component": "capture-bridge"
+    },
+    {
+      "path": "runtime/storage/deploy/capture-bridge/test_sanitizer_parity.py",
+      "sha256": "def17f00c8267c6549444c0f95de95a760fbc7975249e9d8b9c3b35c08f7dfb8",
+      "component": "capture-bridge"
+    },
+    {
+      "path": "runtime/storage/deploy/capture-bridge/worker.launchagent.example.plist",
+      "sha256": "2061286780a77288bbb0c8eb016e2d6bd4c4ed931262cd0c15a55f5eac641f84",
+      "component": "capture-bridge"
+    },
+    {
       "path": "runtime/storage/deploy/codex-capture/README.md",
       "component": "codex-capture",
-      "sha256": "75e369f98b9a0b4cb29a35d62f8d5f0ca196ccd9e4d0bb1d740d55aed9b6b7af"
+      "sha256": "bc56caf23ce96e2f29633f413dbf265d6de82761ba9447b938efbbdd02b09f3b"
     },
     {
       "path": "runtime/storage/deploy/codex-capture/codex-capture-hook.sh",
       "component": "codex-capture",
-      "sha256": "c1f4e65c9d74bdc3edfbac12e78c2c443b7c72feb8fb98d84b23eb0211ab7cbd"
+      "sha256": "e2d25ec922c642a6646b03f98d20fa319f533f3dfb9d5d162893c2971b63a7ea"
     },
     {
       "path": "runtime/storage/deploy/codex-capture/codex_capture_catcher.py",
       "component": "codex-capture",
-      "sha256": "709aa5b93f4bfecd8c3fc15280bfce8aab52548af2f7704210503e71d71e9d5f"
+      "sha256": "6d61cd57f319c843f3c0017eb726006f344a45751298263047e6effaaaba597e"
     },
     {
       "path": "runtime/storage/deploy/codex-capture/test_catcher_security.py",
       "component": "codex-capture",
-      "sha256": "87ddaa6af4cc6bf37e4bbad325c3fd4c251305d482e5310b4f3147db23e8ba1f"
+      "sha256": "2e5b8a470e9ebd916a8b4f7c6b8c67d95877c5f46967dc770f8e7b9a305b212e"
     },
     {
       "path": "runtime/storage/deploy/codex-capture/test_codex_catcher.py",
@@ -1124,7 +1145,17 @@
     {
       "path": "runtime/storage/deploy/codex-capture/test_codex_catcher_auth.py",
       "component": "codex-capture",
-      "sha256": "985d53ea5dc400e294fe7f67c58157371ebd6297828985859aaddaa5da57219a"
+      "sha256": "57aaa455f8a737b0423a1c1f688929cf8205ad912426dc33bbf71bb9892f9ea5"
+    },
+    {
+      "path": "runtime/storage/deploy/codex-capture/test_codex_queue.py",
+      "component": "codex-capture",
+      "sha256": "6b17ae062cc1b7bd735c65e7fac4d712d91cbbafcc609cbe6b2890a7b96a807c"
+    },
+    {
+      "path": "runtime/storage/deploy/codex-capture/worker.launchagent.example.plist",
+      "sha256": "c2882046cd82741b1052deb07c4a58320f6b5f9f4a9c4ea7ff222549b85f428d",
+      "component": "codex-capture"
     },
     {
       "path": "runtime/storage/deploy/dev/Dockerfile",
@@ -4338,7 +4369,7 @@
     },
     {
       "path": "tools/run_tests.py",
-      "sha256": "9fd08b03290bcd74b4aaf6a99a3816a963eedc08de07efd04cd05aefc98f7b6f",
+      "sha256": "bbaaa7ae540cd04deac29c1e09af32108930aa6648e1d0a84fae8dc53efa99ec",
       "component": "core"
     },
     {

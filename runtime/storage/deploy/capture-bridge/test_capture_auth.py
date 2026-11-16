@@ -7,6 +7,7 @@ import sys
 import tempfile
 import threading
 import unittest
+from urllib.parse import urlsplit, parse_qs
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 BRIDGE = Path(__file__).with_name('capture_bridge.py')
@@ -26,7 +27,11 @@ class CaptureAuthentication(unittest.TestCase):
                 requests.append((self.path, dict(self.headers), body))
                 self.send_response(fixture.response_status)
                 self.end_headers()
-                self.wfile.write(b'{"accepted":2,"committed":2}')
+                query = parse_qs(urlsplit(self.path).query)
+                receipts = [json.dumps([query['project'][0], query['source_instance'][0],
+                                       r['sessionId'],r['uuid']])
+                            for r in map(json.loads,body.splitlines())]
+                self.wfile.write(json.dumps({'accepted':2,'committed':2,'receipts':receipts}).encode())
             def log_message(self, *args):
                 pass
         self.server = ThreadingHTTPServer(('127.0.0.1', 0), Handler)

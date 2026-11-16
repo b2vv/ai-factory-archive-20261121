@@ -12,11 +12,14 @@
 #  - Non-text payload never leaves the process: thinking/tool blocks are forwarded as
 #    TYPE ONLY (no bytes); the adapter still records the redaction.
 #  - Nothing is silently lost: unrecognized top-level line types and unrecognized content
-#    block types are COUNTED and surfaced in the visible status (type names only, no content),
+#    block types are COUNTED and surfaced in the visible status (counts only, no content),
 #    so a future contentful type is observable rather than dropped in silence.
 #  - Visible status carries NO payload text and NO secret.
 #  - Fail-safe: any error -> status with an error field + exit 0; a Stop hook never blocks.
-import sys, json, os, time, urllib.request, urllib.parse
+import sys, json, os, time, stat, urllib.request, urllib.parse, urllib.error
+# -I excludes cwd: import only the reviewed sibling module, never project modules.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from capture_queue import Queue, canonical_body, deadline, DeadlineExpired
 
 # Top-level transcript record types that are known, non-conversation bookkeeping: skipped
 # quietly. Anything NOT here and NOT user/assistant is surfaced as unrecognized (never lost).
@@ -142,8 +145,17 @@ def read_transcript(path):
     """Return (objs, skipped_unparseable). Independent JSON objects per line; a partial or
     foreign last line is simply not a conversation record and is counted, never fatal."""
     objs, skipped = [], 0
+    if os.stat(path).st_size > 32 * 1024 * 1024:
+        raise ValueError("transcript exceeds 32MiB")
+    consumed = 0
     with open(path, "r", encoding="utf-8", errors="replace") as f:
-        for line in f:
+        while True:
+            line = f.readline(32 * 1024 * 1024 + 1)
+            if not line:
+                break
+            consumed += len(line.encode("utf-8"))
+            if consumed > 32 * 1024 * 1024:
+                raise ValueError("transcript exceeds 32MiB")
             line = line.strip()
             if not line:
                 continue
@@ -154,119 +166,212 @@ def read_transcript(path):
     return objs, skipped
 
 
-def emit_status(status, status_file):
-    """Write a compact status with NO payload text and NO secret. Always to stderr; also
-    appended to status_file when configured."""
-    line = json.dumps(status, ensure_ascii=False, sort_keys=True)
-    sys.stderr.write("af-claude-capture " + line + "\n")
+def emit_status(status, status_file, prefix="af-claude-capture "):
+    """Best-effort bounded diagnostics; refuse symlinks/FIFOs/nonprivate log files.
+
+    Independently bounded even after the whole-hook alarm has fired. Never wait for
+    a reader on a FIFO. Failure to log cannot hold the host or erase queue contents.
+    """
+    safe = dict(status)
+    if isinstance(safe.get('source'),str):safe['source'] = safe['source'][:128]
+    raw = (json.dumps(safe, ensure_ascii=False, sort_keys=True)+"\n").encode()
+    if len(raw)>4096:raw=b'{"delivered":false,"error":"status exceeds limit"}\n'
+    try:
+        with deadline(.2):
+            os.write(2,prefix.encode()+raw)
+    except (Exception,DeadlineExpired):
+        pass
     if status_file:
+        fd=None
         try:
-            with open(status_file, "a", encoding="utf-8") as f:
-                f.write(line + "\n")
-        except Exception:
+            with deadline(.2):
+                fd=os.open(status_file,os.O_WRONLY|os.O_APPEND|os.O_CREAT|os.O_NONBLOCK|os.O_NOFOLLOW,0o600)
+                info=os.fstat(fd)
+                if (not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid()
+                        or info.st_nlink != 1 or stat.S_IMODE(info.st_mode)!=0o600):
+                    return
+                os.write(fd,raw)
+        except (Exception,DeadlineExpired):
             pass
+        finally:
+            if fd is not None:os.close(fd)
 
 
-def main():
-    endpoint = os.environ.get("AF_CAPTURE_ENDPOINT", "http://127.0.0.1:8780")
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
+def credentials(agent_file, secret_file):
+    if bool(secret_file) == bool(agent_file):
+        raise ValueError("exactly one credential file required")
+    with open(agent_file or secret_file, "r", encoding="utf-8") as f:
+        credential = json.loads(f.read(16385))
+    if agent_file:
+        if (not isinstance(credential, dict)
+                or not isinstance(credential.get("principal_id"), str)
+                or not credential["principal_id"].strip()
+                or type(credential.get("epoch")) is not int or credential["epoch"] <= 0
+                or not isinstance(credential.get("secret"), str) or not credential["secret"].strip()):
+            raise ValueError("invalid scoped capture credential")
+        return {"X-Principal-Id": credential["principal_id"],
+                "X-Grant-Epoch": str(credential["epoch"]), "X-Secret": credential["secret"]}, "agent:"+credential["principal_id"]
+    if not isinstance(credential, dict) or not isinstance(credential.get("secret"), str) or not credential["secret"]:
+        raise ValueError("invalid operator credential")
+    return {"X-Operator-Secret": credential["secret"]}, "operator"
+
+
+def post_body(endpoint, project, source, headers, body, expected, opener=None):
+    url = "%s/v1/capture/claude-code?project=%s&source_instance=%s" % (
+        endpoint, urllib.parse.quote(project, safe=""), urllib.parse.quote(source, safe=""))
+    req = urllib.request.Request(url, data=body, method="POST")
+    req.add_header("Content-Type", "application/x-ndjson")
+    for name, value in headers.items():
+        req.add_header(name, value)
+    opener = opener or urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect()).open
+    try:
+        with deadline(2):
+            with opener(req, timeout=1) as resp:
+                raw = resp.read(65537)
+                if len(raw) > 65536:
+                    return {"error":"invalid acknowledgement"}
+                payload = json.loads(raw)
+                code = resp.getcode()
+        expected_ids = [[project,source,r['sessionId'],r['uuid']]
+                        for r in map(json.loads,body.splitlines())]
+        receipts = payload.get('receipts') if isinstance(payload,dict) else None
+        receipt_ids = [json.loads(r) for r in receipts] if isinstance(receipts,list) else None
+        if (code != 200 or not isinstance(payload, dict)
+                or receipt_ids != expected_ids
+                or type(payload.get("accepted")) is not int or payload["accepted"] != expected
+                or type(payload.get("committed")) is not int or payload["committed"] < 0
+                or payload.get("drain_error")
+                or (payload.get("redactions") is not None and not isinstance(payload["redactions"],list))):
+            return {"http_status":code, "error":"incomplete acknowledgement"}
+        return {"http_status":code, "accepted":payload["accepted"], "committed":payload["committed"],
+                "delivered":True, "redactions":len(payload.get("redactions") or [])}
+    except urllib.error.HTTPError as e:
+        return {"http_status":e.code, "error":"http %d" % e.code}
+    except Exception as e:
+        return {"error":"post failed: %s" % type(e).__name__}
+
+
+def drain(queue, endpoint, project, source, headers):
+    row = queue.claim()
+    if row is None:
+        return {"attempted":False, "delivered":False}
+    result = post_body(endpoint, project, source, headers, row['body'], row['count'])
+    result['queue_state'] = queue.finish(row, result)
+    result['attempted'] = True
+    return result
+
+
+def run(mode="hook", quiet_idle=False):
+    endpoint = os.environ.get("AF_CAPTURE_ENDPOINT", "http://127.0.0.1:8780").rstrip('/')
     project = os.environ.get("AF_CAPTURE_PROJECT", "")
     source = os.environ.get("AF_CAPTURE_SOURCE", "claude-code-dg")
     secret_file = os.environ.get("AF_CAPTURE_OPERATOR_SECRET_FILE", "")
     agent_file = os.environ.get("AF_CAPTURE_AGENT_CREDENTIAL_FILE", "")
     status_file = os.environ.get("AF_CAPTURE_STATUS_FILE", "")
-    status = {"ts": int(time.time()), "source": source, "delivered": False}
-
+    status = {"ts":int(time.time()), "source":source, "delivered":False, "queued":False}
+    queue = None
     try:
-        if not project or bool(secret_file) == bool(agent_file):
-            status["error"] = "project and exactly one credential file are required"
-            emit_status(status, status_file); return
-        ev = json.loads(sys.stdin.read())
-        status["event"] = ev.get("hook_event_name")
-        session_id = ev.get("session_id") or ""
-        status["session_id"] = session_id
-        tp = ev.get("transcript_path") or ""
-        if not tp or not os.path.isfile(tp):
-            status["error"] = "no transcript_path"
-            emit_status(status, status_file); return
-
-        # The Stop hook can fire before the final assistant message is flushed to the
-        # transcript (a short/fast turn). Re-read a few times (bounded, well under the hook
-        # timeout) until a final assistant message with visible text appears; the loop exits
-        # as soon as one is found. Always exits 0 and never blocks the session.
-        attempts = int(os.environ.get("AF_CAPTURE_READ_ATTEMPTS", "6"))
-        delay = float(os.environ.get("AF_CAPTURE_READ_DELAY", "0.4"))
-        prompt = assistant = None
-        stats = {"unrecognized_line_types": {}, "unknown_block_types": {}, "other_session_lines": 0}
-        skipped = 0
-        for attempt in range(max(1, attempts)):
-            objs, skipped = read_transcript(tp)
-            prompt, assistant, stats = select_turn(objs, session_id)
-            if assistant is not None:
-                break
-            if attempt + 1 < attempts:
-                time.sleep(delay)
-        status["read_attempts"] = attempt + 1
-        status["skipped_unparseable_lines"] = skipped
-        status["unrecognized_line_types"] = stats["unrecognized_line_types"]
-        status["unknown_block_types"] = stats["unknown_block_types"]
-        status["other_session_lines"] = stats["other_session_lines"]
-        out_recs = [r for r in (prompt, assistant) if r is not None]
-        status["selected"] = [r["type"] for r in out_recs]
-        if not out_recs:
-            status["error"] = "no capturable user/assistant turn"
-            emit_status(status, status_file); return
-
-        body = ("\n".join(to_line(r) for r in out_recs)).encode("utf-8")
-        with open(agent_file or secret_file, "r", encoding="utf-8") as f:
-            credential = json.load(f)
-        if agent_file:
-            if (not isinstance(credential, dict)
-                    or not isinstance(credential.get("principal_id"), str)
-                    or not credential["principal_id"].strip()
-                    or type(credential.get("epoch")) is not int
-                    or credential["epoch"] <= 0
-                    or not isinstance(credential.get("secret"), str)
-                    or not credential["secret"].strip()):
-                status["error"] = "invalid scoped capture credential"
-                emit_status(status, status_file); return
-            headers = {"X-Principal-Id": credential["principal_id"],
-                       "X-Grant-Epoch": str(credential["epoch"]),
-                       "X-Secret": credential["secret"]}
-        else:
-            secret = credential.get("secret") or ""
-            if not secret:
-                status["error"] = "empty operator secret"
-                emit_status(status, status_file); return
-            headers = {"X-Operator-Secret": secret}
-
-        url = "%s/v1/capture/claude-code?project=%s&source_instance=%s" % (
-            endpoint, urllib.parse.quote(project, safe=""), urllib.parse.quote(source, safe=""))
-        req = urllib.request.Request(url, data=body, method="POST")
-        req.add_header("Content-Type", "application/x-ndjson")
-        for name, value in headers.items():
-            req.add_header(name, value)
-        try:
-            resp = urllib.request.urlopen(req, timeout=5)
-            payload = json.loads(resp.read().decode("utf-8") or "{}")
-            status["http_status"] = resp.getcode()
-            status["accepted"] = payload.get("accepted")
-            status["committed"] = payload.get("committed")
-            status["redactions"] = len(payload.get("redactions") or [])
-            status["delivered"] = True
-        except urllib.error.HTTPError as e:
-            status["http_status"] = e.code
-            status["error"] = "http %d" % e.code  # body not echoed (may contain input)
-        except Exception as e:
-            status["error"] = "post failed: %s" % type(e).__name__
-        emit_status(status, status_file)
-    except SystemExit:
-        raise
+        # Credentials must never follow redirects, proxies or leave loopback.
+        parsed = urllib.parse.urlsplit(endpoint)
+        if (not project or parsed.scheme != 'http' or parsed.hostname != '127.0.0.1'
+                or parsed.username or parsed.password or parsed.path or parsed.query or parsed.fragment):
+            raise ValueError("invalid local route")
+        headers, principal = credentials(agent_file, secret_file)
+        root = os.environ.get("AF_CAPTURE_QUEUE_DIR") or os.path.join(os.path.dirname(os.path.realpath(agent_file or secret_file)), 'capture-queue')
+        queue = Queue(root, {'endpoint':endpoint,'project':project,'source':source,'principal':principal})
+        if mode == 'status':
+            status['queue'] = queue.status()
+            return status
+        if mode == 'retry-blocked':
+            status['requeued'] = queue.retry_blocked()
+            status['queue'] = queue.status()
+            return status
+        if mode == 'hook':
+            raw = sys.stdin.read(1024*1024+1)
+            if len(raw) > 1024*1024:
+                raise ValueError("hook input exceeds limit")
+            ev = json.loads(raw)
+            session_id = ev.get("session_id") or ""
+            if ev.get("hook_event_name") != 'Stop' or not isinstance(session_id,str) or not session_id:
+                raise ValueError("Stop event/session required")
+            status['event'] = 'Stop'
+            tp = ev.get("transcript_path") or ""
+            if not tp or not os.path.isfile(tp):
+                raise ValueError("no transcript_path")
+            attempts = min(6,max(1,int(os.environ.get("AF_CAPTURE_READ_ATTEMPTS", "6"))))
+            delay = min(.4,max(0,float(os.environ.get("AF_CAPTURE_READ_DELAY", ".4"))))
+            for attempt in range(attempts):
+                objs, skipped = read_transcript(tp)
+                prompt, assistant, stats = select_turn(objs, session_id)
+                if assistant is not None:
+                    break
+                if attempt+1 < attempts:
+                    time.sleep(delay)
+            status.update(read_attempts=attempt+1, skipped_unparseable_lines=skipped,
+                          other_session_lines=stats['other_session_lines'])
+            # Unknown transcript type strings are untrusted, so only counts enter status.
+            status['unrecognized_line_types'] = sum(stats['unrecognized_line_types'].values())
+            status['unknown_block_types'] = sum(stats['unknown_block_types'].values())
+            recs = [r for r in (prompt,assistant) if r is not None]
+            status['selected'] = [r['type'] for r in recs]
+            if not recs:
+                raise ValueError("no capturable turn")
+            key, body = canonical_body([json.loads(to_line(r)) for r in recs])
+            state = queue.enqueue(key, body, len(recs))
+            status.update(queued=True, current_state=state)
+            if state == 'done':
+                status.update(delivered=True, deduplicated=True, queue=queue.status())
+                return status
+        # Hook tries at most ONE item, possibly older than this turn. Explicit worker
+        # polls this mode repeatedly. Flush remains bounded by the outer deadline.
+        result = drain(queue, endpoint, project, source, headers)
+        status.update(result)
+        if mode == 'hook':
+            # Do not misreport delivery of an older item as delivery of this turn.
+            current = queue.db.execute('SELECT state FROM items WHERE id=?',(key,)).fetchone()[0]
+            status['drained_delivered'] = status['delivered']
+            status['current_state'] = current
+            status['delivered'] = current == 'done'
+        status['queue'] = queue.status()
+        return status
     except Exception as e:
-        status["error"] = "bridge exception: %s" % type(e).__name__
-        emit_status(status, status_file)
-    # Never block the session.
-    sys.exit(0)
+        # Exception messages can contain paths, SQL or payload. Only stable categories.
+        status['error'] = 'bridge failure: '+type(e).__name__
+        if isinstance(e, ValueError) and str(e) in ('queue full; turn not queued','identity payload conflict'):
+            status['error'] = str(e)
+        return status
+    finally:
+        if queue is not None:
+            queue.close()
+        if not quiet_idle or status.get("attempted") or status.get("error") or status.get("queue",{}).get("blocked"):
+            emit_status(status, status_file)
+
+
+def main():
+    os.umask(0o077)
+    mode = sys.argv[1].removeprefix('--') if len(sys.argv)==2 else 'hook'
+    if len(sys.argv)>2 or mode not in ('hook','flush','status','retry-blocked','worker'):
+        emit_status({'delivered':False,'error':'invalid command'},'')
+        return
+    if mode == 'worker':
+        # Supervisor opt-in only. No process spawning/registration by hooks.
+        while True:
+            with deadline(8):
+                run('flush', quiet_idle=True)
+            time.sleep(30)
+    else:
+        with deadline(8):
+            run(mode)
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (Exception, KeyboardInterrupt, DeadlineExpired) as e:
+        emit_status({'delivered':False,'error':'bridge stopped: '+type(e).__name__}, '')
+    sys.exit(0)

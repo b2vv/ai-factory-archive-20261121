@@ -43,7 +43,11 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "application/json")
         self.send_header("X-AF-Codex-Contract", "2")
         self.end_headers()
-        self.wfile.write(json.dumps(RESPONSE["body"]).encode("utf-8"))
+        response=dict(RESPONSE['body'])
+        if RESPONSE['code']==200:
+            event=json.loads(raw);message_id=c.freeze_event(event)[2]
+            response['receipts']=[json.dumps([q['project'][0],q['source_instance'][0],event['session_id'],message_id])]
+        self.wfile.write(json.dumps(response).encode('utf-8'))
 
 
 def start_server():
@@ -116,7 +120,7 @@ def main():
 
             # 2. Isolation: project A's cwd never sends project B's credential.
             RECORDED.clear()
-            c.run(event("/w/courses"), env)
+            c.run(event("/w/courses",text="distinct isolation fixture"), env)
             rec = RECORDED[-1]
             check("isolation: courses cwd uses ONLY courses secret",
                   rec["secret"] == creds["courses"]["secret"]

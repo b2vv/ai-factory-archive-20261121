@@ -29,7 +29,12 @@
 #    sanitizes. The catcher's own visible status carries NO message text and NO secret.
 #  - Fail-safe: any error -> compact status + exit 0. A Codex command hook must never block
 #    or fail the turn.
-import sys, json, os, time, re, stat, urllib.request, urllib.parse, urllib.error
+import sys, json, os, time, re, stat, hashlib, urllib.request, urllib.parse, urllib.error
+from pathlib import Path
+# Explicit managed sibling dependency, never cwd/project import resolution.
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "capture-bridge"))
+from capture_queue import Queue, contains_credential, REDACTED, deadline, DeadlineExpired
+from capture_bridge import emit_status as bounded_status
 
 EVENT_ID = re.compile(r"^[A-Za-z0-9_-]{1,160}$")  # mirrors server codex_event.go eventID
 SUPPORTED_EVENTS = ("UserPromptSubmit", "Stop")
@@ -172,55 +177,148 @@ def safe_count(value):
     return value if type(value) is int and 0 <= value <= 1000000 else None
 
 
-def post_event(endpoint, project, source, headers, body, timeout=5, opener=None):
-    """POST one event to the server. Returns a status dict fragment with http_status and the
-    server's accepted/committed/redactions counts, or an error (never the response body, which
-    could echo input)."""
+def freeze_event(body):
+    """Server v2 identity over sanitized text, not merely session+turn.
+
+    Both Stop flag values mean the SAME immutable snapshot. Validate the native
+    shape first, then canonicalize its transport-only flag. Never alter queued bytes.
+    """
+    _, frozen = normalize_event(body)
+    if frozen is None:
+        raise ValueError("invalid event")
+    field = 'prompt' if frozen['hook_event_name']=='UserPromptSubmit' else 'last_assistant_message'
+    if contains_credential(frozen[field]):
+        frozen[field] = REDACTED
+    message_id = 'v2/'+frozen['turn_id']+'/prompt'
+    if field == 'last_assistant_message':
+        message_id = 'v2/'+frozen['turn_id']+'/assistant/'+hashlib.sha256(frozen[field].encode('utf-8')).hexdigest()
+        frozen['stop_hook_active'] = False
+    raw = json.dumps(frozen,ensure_ascii=False,sort_keys=True,separators=(',',':')).encode('utf-8')
+    if len(raw)>MAX_INPUT:
+        raise ValueError("event exceeds limit")
+    key = hashlib.sha256(json.dumps([frozen['session_id'],message_id]).encode()).hexdigest()
+    return key, raw, message_id
+
+
+def post_event(endpoint, project, source, headers, body, timeout=1, opener=None):
+    try:
+        _,raw,_=freeze_event(body)
+    except Exception:
+        return {'error':'invalid event'}
+    return post_bytes(endpoint,project,source,headers,raw,timeout,opener)
+
+
+def post_bytes(endpoint, project, source, headers, raw_body, timeout=1, opener=None):
+    """Send EXACT queued bytes; never re-sanitize/re-encode a persisted payload."""
     if endpoint != ENDPOINT:
         return {"error": "endpoint refused"}
+    try:
+        if len(raw_body)>MAX_INPUT:raise ValueError()
+        body=json.loads(raw_body)
+        _,normalized=normalize_event(body)
+        if normalized is None or body.get('schema_version')!=2:raise ValueError()
+        message_id='v2/'+body['turn_id']+'/prompt'
+        if body['hook_event_name']=='Stop':
+            message_id='v2/'+body['turn_id']+'/assistant/'+hashlib.sha256(body['last_assistant_message'].encode('utf-8')).hexdigest()
+    except Exception:
+        return {'error':'invalid queued event'}
     if opener is None:
-        opener = urllib.request.build_opener(
-            urllib.request.ProxyHandler({}), NoRedirect()).open
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect()).open
     url = "%s/v1/capture/codex-event-v2?project=%s&source_instance=%s" % (
         endpoint, urllib.parse.quote(project, safe=""), urllib.parse.quote(source, safe=""))
-    req = urllib.request.Request(url, data=json.dumps(body).encode("utf-8"), method="POST")
+    req = urllib.request.Request(url, data=raw_body, method="POST")
     req.add_header("Content-Type", "application/json")
     for name, value in headers.items():
         req.add_header(name, value)
+    resp = None
     try:
-        resp = opener(req, timeout=timeout)
-        raw = resp.read(MAX_RESPONSE + 1)
-        if len(raw) > MAX_RESPONSE:
-            return {"error": "response exceeds limit"}
-        payload = json.loads(raw.decode("utf-8") or "{}")
-        if (not isinstance(payload, dict)
-                or safe_count(payload.get("accepted")) is None
-                or safe_count(payload.get("committed")) is None
-                or "redactions" not in payload
-                or (payload["redactions"] is not None and not isinstance(payload["redactions"], list))):
-            return {"error": "invalid capture response"}
-        if resp.getheader("X-AF-Codex-Contract") != "2":
-            return {"error": "capture contract not acknowledged"}
-        return {"http_status": resp.getcode(), "accepted": safe_count(payload.get("accepted")),
-                "committed": safe_count(payload.get("committed")),
-                "redactions": len(payload.get("redactions") or []), "delivered": True}
+        with deadline(2):
+            resp = opener(req, timeout=min(1,timeout))
+            raw = resp.read(MAX_RESPONSE + 1)
+            if len(raw) > MAX_RESPONSE:
+                return {"error": "response exceeds limit"}
+            payload = json.loads(raw.decode("utf-8") or "{}")
+            if (resp.getcode()!=200 or not isinstance(payload, dict)
+                    or type(payload.get("accepted")) is not int or payload['accepted']!=1
+                    or safe_count(payload.get("committed")) is None
+                    or payload.get('drain_error')
+                    or "redactions" not in payload
+                    or (payload["redactions"] is not None and not isinstance(payload["redactions"],list))):
+                return {"error": "invalid capture response"}
+            receipts=payload.get('receipts')
+            expected=[project,source,body['session_id'],message_id]
+            if (not isinstance(receipts,list) or len(receipts)!=1
+                    or json.loads(receipts[0])!=expected):
+                return {"error":"receipt mismatch"}
+            if resp.getheader("X-AF-Codex-Contract") != "2":
+                return {"error": "capture contract not acknowledged"}
+            return {"http_status":200,"accepted":1,"committed":payload['committed'],
+                    "redactions":len(payload['redactions'] or []),"delivered":True}
     except urllib.error.HTTPError as e:
-        return {"http_status": e.code, "error": "http %d" % e.code}  # body not echoed
+        return {"http_status":e.code,"error":"http %d" % e.code}
     except Exception as e:
-        return {"error": "post failed: %s" % type(e).__name__}
+        return {"error":"post failed: %s" % type(e).__name__}
+    finally:
+        if resp is not None and hasattr(resp,'close'):
+            resp.close()
 
 
 def emit_status(status, status_file):
-    """Compact status with NO message text and NO secret. Always stderr; appended to
-    status_file when configured."""
-    line = json.dumps(status, ensure_ascii=False, sort_keys=True)
-    sys.stderr.write("af-codex-capture " + line + "\n")
-    if status_file:
-        try:
-            with open(status_file, "a", encoding="utf-8") as f:
-                f.write(line + "\n")
-        except Exception:
-            pass
+    bounded_status(status,status_file,prefix='af-codex-capture ')
+
+
+def queue_for(row, env, principal):
+    root=env.get('AF_CODEX_QUEUE_DIR') or str(Path(row['credential_file']).parent/'capture-queue')
+    return Queue(root,{'provider':'codex-hook-v2','endpoint':env.get('AF_CODEX_ENDPOINT',ENDPOINT),
+                      'project':row['project'],'source':row['source_instance'],'principal':'agent:'+principal})
+
+
+def deliver(row, env, body=None, mode='hook'):
+    status={'delivered':False,'queued':False}
+    queue=None
+    try:
+        if env.get('AF_CODEX_ENDPOINT',ENDPOINT)!=ENDPOINT:
+            return {**status,'error':'endpoint refused'}
+        credential=read_json_file(row['credential_file'],16*1024)
+        headers=agent_headers(credential)
+        queue=queue_for(row,env,credential['principal_id'])
+        if mode=='status':return {**status,'queue':queue.status()}
+        if mode=='retry-blocked':return {**status,'requeued':queue.retry_blocked(),'queue':queue.status()}
+        if body is not None:
+            key,raw,_=freeze_event(body)
+            state=queue.enqueue(key,raw,1)
+            status.update(queued=True,current_state=state)
+            if state=='done':return {**status,'delivered':True,'deduplicated':True,'queue':queue.status()}
+        item=queue.claim()
+        if item is not None:
+            result=post_bytes(env.get('AF_CODEX_ENDPOINT',ENDPOINT),row['project'],row['source_instance'],headers,item['body'])
+            result['queue_state']=queue.finish(item,result)
+            status.update(result,attempted=True)
+        else:status['attempted']=False
+        if body is not None:
+            current=queue.db.execute('SELECT state FROM items WHERE id=?',(key,)).fetchone()[0]
+            status.update(drained_delivered=status['delivered'],delivered=current=='done',current_state=current)
+        status['queue']=queue.status()
+        return status
+    except Exception as e:
+        reason='queue/credential failure: '+type(e).__name__
+        if isinstance(e,ValueError) and str(e) in ('invalid scoped capture credential','queue full; turn not queued','identity payload conflict'):
+            reason=str(e)
+        return {**status,'error':reason}
+    finally:
+        if queue is not None:queue.close()
+
+
+def run_admin(mode,env):
+    try:
+        project=env.get('AF_CODEX_WORKER_PROJECT','')
+        rows=load_mapping(env.get('AF_CODEX_CATCHER_MAP',''))
+        selected=[r for r in rows if r['project']==project]
+        if not project or len(selected)!=1:
+            return {'delivered':False,'error':'one explicit worker project required'}
+        return deliver(selected[0],env,mode=mode)
+    except Exception as e:
+        return {'delivered':False,'error':'worker mapping failure: '+type(e).__name__}
 
 
 def run(stdin_text, env):
@@ -261,32 +359,30 @@ def run(stdin_text, env):
         status["skipped"] = "cwd not mapped"  # unknown project -> never captured
         return status
 
-    try:
-        credential = read_json_file(row["credential_file"], 16 * 1024)
-        headers = agent_headers(credential)
-    except ValueError as e:
-        status["error"] = "invalid scoped capture credential"
-        return status
-    except Exception as e:
-        status["error"] = "credential unreadable: %s" % type(e).__name__
-        return status
-
-    status.update(post_event(endpoint, row["project"], row["source_instance"], headers, body))
+    status.update(deliver(row,env,body=body))
     return status
 
 
 def main():
-    status_file = os.environ.get("AF_CODEX_STATUS_FILE", "")
-    try:
-        status = run(sys.stdin.read(MAX_INPUT + 1), os.environ)
-    except SystemExit:
-        raise
-    except Exception as e:
-        status = {"ts": int(time.time()), "delivered": False,
-                  "error": "catcher exception: %s" % type(e).__name__}
-    emit_status(status, status_file)
-    sys.exit(0)  # a command hook must never block the turn
+    os.umask(0o077)
+    mode=sys.argv[1].removeprefix('--') if len(sys.argv)==2 else 'hook'
+    if len(sys.argv)>2 or mode not in ('hook','worker','status','flush','retry-blocked'):
+        emit_status({'delivered':False,'error':'invalid command'},'');return
+    status_file=os.environ.get('AF_CODEX_STATUS_FILE','')
+    if mode=='worker':
+        while True:
+            with deadline(8):status=run_admin('flush',os.environ)
+            if status.get('attempted') or status.get('error') or status.get('queue',{}).get('blocked'):
+                emit_status(status,status_file)
+            time.sleep(30)
+    else:
+        with deadline(8):
+            status=run(sys.stdin.read(MAX_INPUT+1),os.environ) if mode=='hook' else run_admin(mode,os.environ)
+        emit_status(status,status_file)
 
 
-if __name__ == "__main__":
-    main()
+if __name__ == '__main__':
+    try:main()
+    except (Exception,KeyboardInterrupt,DeadlineExpired) as e:
+        emit_status({'delivered':False,'error':'catcher stopped: '+type(e).__name__},'')
+    sys.exit(0)

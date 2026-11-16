@@ -7,7 +7,9 @@ answer) to the running AI Factory storage engine via its supported provider endp
 credential sanitization before anything reaches the WAL/archive.
 
 ## Files
-- `capture_bridge.py` — selection + normalization + POST + visible status (all logic; unit-tested).
+- `capture_bridge.py` — selection + normalization + queued POST + visible status.
+- `capture_queue.py` — private transactional spool, sanitizer and retry leases.
+- `test_capture_queue.py` — synthetic durability/fault/parallel/worker tests.
 - `claude-code-stop-hook.sh` — thin `Stop`-hook wrapper that execs the Python with `-I`.
 - `test_capture_bridge.py` — normalizer/selector contract tests (`python3 -I test_capture_bridge.py`).
 - `test_capture_auth.py` — subprocess/loopback authentication tests with synthetic credentials.
@@ -62,7 +64,7 @@ has passed verification. No historical backfill is performed by this bridge.
   are considered; a stale/wrong `transcript_path` cannot capture another session (counted as
   `other_session_lines`).
 - **Nothing silently lost.** Unrecognized top-level line types and unrecognized content block
-  types are counted and surfaced in the status by **type name only** (never content), so a
+  types are counted and surfaced in the status by **counts only** (never content or untrusted type names), so a
   future contentful type is observable rather than dropped in silence. Known bookkeeping line
   types and `image` blocks are dropped quietly (they are never conversation history).
 - **Visible status, no secrets/payload.** Each run emits one compact JSON status line to stderr
@@ -74,7 +76,7 @@ has passed verification. No historical backfill is performed by this bridge.
 - **Retry / idempotency.** Re-running on the same turn re-POSTs the same `uuid`-keyed records;
   the archive `Put` is a no-op for an identical record (WAL exact-key dedup collapses it), so a
   replay adds no duplicate. A *different* answer under the same `uuid` is a server-side conflict
-  (409), never a silent overwrite. The bridge keeps no cursor; the server is the source of truth.
+  (409), never a silent overwrite. The bridge keeps no transcript cursor; the durable queue retains delivery receipts. The server remains the source of truth.
 - **Incomplete last line.** The transcript is read line-by-line; a truncated/partial final JSON
   line fails to parse and is skipped and counted (`skipped_unparseable_lines`), never fatal.
 - **POST / server failure.** Any HTTP or connection error is recorded in the status (`http_status`
@@ -90,3 +92,111 @@ record's `parentUuid`; search returns these with the decision text.
 ## Scope
 Claude Code only. No backups, no other providers, no global hook, no Go/adapter change,
 no image rebuild or container recreate.
+
+## Durable queue (source feature; deployment is explicit)
+
+The Stop hook now **persists before POST**. The private SQLite spool defaults to
+`capture-queue/` beside the configured credential file, or the explicit absolute
+canonical `AF_CAPTURE_QUEUE_DIR` (existing parent required). It is separate from
+Git, the transcript and the archive. Directory 0700, database/journal 0600; wrong
+owner, broader permissions, symlinks and hardlinked database files are refused,
+not automatically repaired. It requires a local POSIX filesystem with working
+SQLite locks/fsync, not a network/synced/cloud folder. No credentials or auth
+headers are stored. Route + principal partitioning prevents cross-project replay;
+credential epoch/secret rotation can use the same partition, but changing principal,
+endpoint or source selects a **different** partition. Drain the old scope explicitly
+before a mapping change; it is never silently adopted by a different identity.
+
+The spool retains selected **private conversation text**. It is not encrypted and
+is not suitable for a shared/untrusted account. Before persistence, joined visible
+text matching the Go `known-credentials-v1` patterns is wholly redacted; hidden
+reasoning/tool bytes never enter the spool. This is not a universal secret detector:
+unlabelled passwords or unknown encodings can remain, as in the source transcript.
+The Go adapter remains the final authority; local sanitization is defense in depth.
+IDs, parent links, roles and exact queued NDJSON remain immutable on retry. The
+same batch identities with different payload is a visible conflict, not overwrite.
+
+### Delivery states and limits
+
+- `queued:true`: enqueue transaction committed or matching existing item found.
+  `delivered:true`: this turn has a validated successful server ACK; **not** proof
+  of fresh search visibility. A drained older item is reported separately as
+  `drained_delivered`. Error while enqueueing may leave durability uncertain; inspect
+  queue/status before assuming a missing or delivered turn.
+- Successful ACK requires HTTP 200, all expected identity receipts in order,
+  `accepted == record count`, nonnegative integer `committed`, no `drain_error`.
+  `committed` is a global drain count on older servers, so it need not equal batch size.
+- Timeout/transport/invalid ACK, 408, 429 and 5xx retain payload and retry with
+  exponential backoff from 5 seconds to one hour. The attempt is committed **before**
+  network I/O; a crash consumes it. Lease is 60 seconds; restarted workers wait for
+  an outstanding lease and replay identical bytes. Server idempotency handles
+  acceptance-before-timeout/crash; local compact receipts prevent routine repeats.
+- Other 4xx, including revoked/expired authorization 401/403 and conflicts 409,
+  become retained `blocked`. After 20 attempts an item is retained blocked too.
+  Neither new hooks nor secret rotation automatically reactivate it. Consent and
+  retention are rechecked by the server for every attempt. The queue never bypasses
+  these gates. Some failure responses can mean partial acceptance: **do not change IDs**.
+- Limits per partition: 1000 undelivered entries, 32 MiB retained payload and 10000
+  total entries including completed receipts. There is **no automatic eviction**,
+  expiration or pruning. Full disk/database/queue is visible failure, not success;
+  `queue full; turn not queued` means the new turn must be recovered from its source
+  transcript after capacity remediation. No finite queue promises lossless collection
+  forever. Keep the source transcript until verified delivery.
+- Delivered payload is removed with SQLite secure-delete; small hashed receipts
+  remain. This does not certify forensic erasure from snapshots/backups/storage.
+  Queued payload is never deleted on denial, age, retry exhaustion or capacity pressure.
+  Deleting a spool is an explicit operator data-loss decision after stopping hooks
+  and worker, checking pending/blocked status and preserving required records.
+  No built-in purge command is provided in this release.
+
+### Recovery without another hook
+
+The hook makes at most one send attempt after enqueueing. Status emission has
+its own short deadline and refuses FIFO/symlink/nonprivate file targets. It does not spawn a
+background process. It is bounded by an 8-second whole-process alarm, 2-second
+network wall budget / 1-second socket timeout, 100ms SQLite busy timeout, 32MiB
+transcript/input limits and clamped read retries. It always exits 0, but status
+errors must not be treated as delivery. These are POSIX process bounds, not a
+real-time guarantee against a hung kernel/filesystem. Durable acceptance can occur
+after the client deadline, so increasing timeout is not the correctness fix.
+
+The same wrapper accepts (with the **same project/source/credential environment**):
+
+```sh
+sh ./claude-code-stop-hook.sh --status         # safe counts/oldest age, no text
+sh ./claude-code-stop-hook.sh --flush          # one due item, bounded attempt
+sh ./claude-code-stop-hook.sh --worker         # loop: one bounded attempt every 30s
+sh ./claude-code-stop-hook.sh --retry-blocked  # explicit remediation only; resets attempt budget
+```
+
+`--retry-blocked` does not send or restore consent. Use it only after checking why
+items were blocked and fixing authorization/service state. Retry remains subject to
+current server consent/retention. **Never** use it as an automatic 403 loop.
+
+A worker must run under an explicitly configured supervisor to recover after no
+further hooks, logout, process crash or a Mac restart. `worker.launchagent.example.plist`
+is a non-installed template: substitute explicit paths and project environment,
+review it, and obtain deployment authorization. One supervisor per route/principal.
+A hard wall deadline exits the worker with the durable lease retained; the
+supervisor must restart it, after which the lease expires before replay.
+It needs the same private credential file, not a copied secret. Keep the supervisor
+pointing at the managed installation, not a temporary source checkout. macOS user
+LaunchAgents start after login, not before it. Logs/status require normal retention
+management; no unbounded payload logs are emitted. Worker emits attempted/errors/
+blocked status, not idle polls. **Without a running worker or later hook, queued data
+stays durable but delivery is not automatic.** Source tests do not prove live rollout.
+
+### Verification and scope
+
+`python3 -B test_capture_queue.py` tests offline/503 retention, response loss after
+commit, byte-identical replay and receipt dedup, process restart/transaction death,
+lease expiry/attempt ceilings, parallel writers, capacity, redaction, permissions,
+route isolation, malformed ACK and recovery by a separately started worker.
+`test_capture_auth.py` and `test_capture_bridge.py` remain required.
+`test_sanitizer_parity.py` differentially checks 806 cases against the Go source
+patterns; it explicitly skips if Go or server source is absent. These suites are
+also included in `tools/run_tests.py` (non-storage-only mode).
+
+This change does not install a supervisor, change live kit/hooks, migrate old missed
+turns, fix server latency or change Codex capture. Codex's separate v2 catcher still
+uses single-POST delivery and needs its own scoped queue integration.

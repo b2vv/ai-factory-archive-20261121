@@ -16,4 +16,4 @@
 # separate, explicitly authorized step and is NOT performed by shipping this file.
 set -u
 dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-exec python3 -I "$dir/codex_capture_catcher.py"
+exec python3 -I "$dir/codex_capture_catcher.py" "$@"
