@@ -10,6 +10,7 @@ from pathlib import Path
 import re
 import stat
 import sys
+sys.dont_write_bytecode = True  # Planning must not mutate candidate package inventories.
 import tempfile
 import uuid
 
@@ -366,26 +367,39 @@ def main():
     ap.add_argument('--package',type=Path);ap.add_argument('--root',type=Path,required=True)
     ap.add_argument('--component',action='append',default=[])
     ap.add_argument('--transaction');ap.add_argument('--plan-id')
+    ap.add_argument('--capture-spec',type=Path,help='explicit initial global Claude capture registration; subsequent updates reconcile the pinned registration')
     ap.add_argument('--execute',action='store_true')
     ap.add_argument('--exclusive-window',action='store_true',help='confirm no uncoordinated writer during apply/restore')
     a=ap.parse_args()
     try:
+        # This optional companion never activates unless explicitly selected once.
+        import importlib.util
+        companion_path=Path(__file__).absolute().parent/'capture_update.py'
+        capture=None
+        if companion_path.exists():
+            cs=importlib.util.spec_from_file_location('_factory_capture_update',companion_path)
+            capture=importlib.util.module_from_spec(cs);cs.loader.exec_module(capture)
+        registered = a.capture_spec is not None or (a.root/STATE/'capture-registration.json').exists() or (a.root/STATE/'capture-update-pending.json').exists()
+        if registered and capture is None:raise ValueError('capture update companion missing')
+        if a.capture_spec and a.action not in ('plan','update'):raise ValueError('capture registration requires update')
         if a.action=='rollback':
             if not a.transaction:raise ValueError('transaction required')
-            out=rollback_plan(a.root,a.transaction)
+            combined=capture is not None and capture.is_transaction(sys.modules[__name__],a.root,a.transaction)
+            out=capture.rollback_plan(sys.modules[__name__],a.root,a.transaction) if combined else rollback_plan(a.root,a.transaction)
+            if registered and not combined:raise ValueError('registered capture requires combined update rollback transaction')
             if a.execute:
                 if not a.exclusive_window or not a.plan_id:raise ValueError('plan id and exclusive writer window required')
-                out=rollback(a.root,a.transaction,a.plan_id)
+                out=capture.rollback(sys.modules[__name__],a.root,a.transaction,a.plan_id,a.exclusive_window) if combined else rollback(a.root,a.transaction,a.plan_id)
         else:
             if not a.package:raise ValueError('package required')
-            out=plan(a.package,a.root,a.component)
+            out=capture.plan(sys.modules[__name__],a.package,a.root,a.component,a.capture_spec) if registered else plan(a.package,a.root,a.component)
             if a.execute:
                 if a.action=='plan':raise ValueError('plan never executes')
                 if not a.exclusive_window or not a.plan_id:raise ValueError('plan id and exclusive writer window required')
                 if a.action=='install' and current(a.root)['files'] and out['status']!='NOOP':raise ValueError('use update for managed installation')
                 if a.action=='update' and not current(a.root)['files']:raise ValueError('use install for new destination')
-                out=apply(a.package,a.root,a.component,a.plan_id)
-        print(json.dumps(out,indent=2));return 0
+                out=capture.apply(sys.modules[__name__],a.package,a.root,a.component,a.capture_spec,a.plan_id,a.exclusive_window) if registered else apply(a.package,a.root,a.component,a.plan_id)
+        print(json.dumps(capture.public(out) if capture else out,indent=2));return 1 if out.get('status')=='BLOCKED' else 0
     except (ValueError,OSError,KeyError,TypeError,json.JSONDecodeError) as exc:
         print(json.dumps({'status':'BLOCKED','reason':blocked_reason(exc)}));return 1
 

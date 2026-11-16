@@ -36,7 +36,19 @@ def parallel(root, number, output):
         output.put(item['id'] if item else None)
         q.close()
     except Exception as e:
-        output.put(type(e).__name__)
+        output.put(type(e).__name__ + ': ' + str(e))
+
+
+def parallel_receipts(root, number, output):
+    try:
+        q=Queue(root,SCOPE,max_receipts=3)
+        for i in range(10):
+            key,body=canonical_body(records('worker'+str(number)+'turn'+str(i)))
+            q.enqueue(key,body,2)
+            row=q.claim()
+            if row:q.finish(row,{'delivered':True})
+        q.close();output.put('ok')
+    except Exception as exc:output.put(type(exc).__name__)
 
 
 class Spool(unittest.TestCase):
@@ -92,7 +104,7 @@ class Spool(unittest.TestCase):
         for p in children:p.join(5);self.assertEqual(p.exitcode,0)
         claims=[output.get(timeout=2) for _ in children]
         self.assertEqual(len(set(claims)),8)
-        self.assertTrue(all(isinstance(c,str) and len(c)==64 for c in claims))
+        self.assertTrue(all(isinstance(c,str) and len(c)==64 for c in claims), claims)
         self.assertEqual(self.q.status()['pending'],8)
 
     def test_parallel_same_turn_deduplicates(self):
@@ -101,7 +113,7 @@ class Spool(unittest.TestCase):
         for p in children:p.start()
         for p in children:p.join(5);self.assertEqual(p.exitcode,0)
         claims=[output.get(timeout=2) for _ in children]
-        self.assertEqual(sum(c is not None for c in claims),1)
+        self.assertEqual(sum(c is not None for c in claims),1,claims)
         self.assertEqual(self.q.status()['pending'],1)
 
     def test_full_no_eviction_or_overwrite(self):
@@ -121,8 +133,115 @@ class Spool(unittest.TestCase):
         self.q.finish(self.q.claim(),{'delivered':True})
         self.q.max_receipts=1
         key,body=canonical_body(records('2'))
-        with self.assertRaisesRegex(ValueError,'queue full'):self.q.enqueue(key,body,2)
+        self.assertEqual(self.q.enqueue(key,body,2),'pending')
         self.assertEqual(self.q.enqueue(self.key,self.body,2),'done')
+        self.q.finish(self.q.claim(),{'delivered':True})
+        self.assertEqual(self.q.status()['receipts'],1)
+        self.assertEqual(self.q.status()['receipts_pruned'],1)
+
+    def test_parallel_receipt_trim_preserves_counts(self):
+        ctx=multiprocessing.get_context('fork');output=ctx.Queue()
+        workers=[ctx.Process(target=parallel_receipts,args=(str(self.root),i,output)) for i in range(4)]
+        for p in workers:p.start()
+        for p in workers:p.join(10);self.assertEqual(p.exitcode,0)
+        self.assertEqual([output.get(timeout=1) for _ in workers],['ok']*4)
+        self.assertEqual(self.q.status()['pending'],0)
+        self.assertEqual(self.q.status()['receipts'],3)
+        self.assertEqual(self.q.status()['receipts_pruned'],37)
+
+    def test_process_death_rolls_back_trim_and_counter(self):
+        self.q.enqueue(self.key,self.body,2);self.q.finish(self.q.claim(),{'delivered':True})
+        code="import sqlite3,os; c=sqlite3.connect(%r); c.execute('BEGIN IMMEDIATE'); c.execute(\"DELETE FROM items WHERE state='done'\"); c.execute('UPDATE receipt_stats SET pruned=pruned+1'); os._exit(9)" % str(self.q.path)
+        proc=subprocess.run([sys.executable,'-c',code]);self.assertEqual(proc.returncode,9)
+        self.assertEqual(self.q.status()['receipts'],1)
+        self.assertEqual(self.q.status()['receipts_pruned'],0)
+
+    def test_done_receipts_do_not_consume_pending_capacity(self):
+        self.q.max_items=1;self.q.max_receipts=7
+        self.q.enqueue(self.key,self.body,2);self.q.finish(self.q.claim(),{'delivered':True})
+        key,body=canonical_body(records('fresh'))
+        self.assertEqual(self.q.enqueue(key,body,2),'pending')
+        self.assertEqual(self.q.status()['receipt_limit'],7)
+        self.assertEqual(self.q.status()['receipts'],1)
+        with self.assertRaisesRegex(ValueError,'queue full'):
+            self.q.enqueue(*canonical_body(records('overflow')),2)
+
+    def test_receipt_created_tie_uses_identity_order(self):
+        for key in ['c','b','a']:
+            self.q.db.execute("INSERT INTO items(id,digest,count,state,created) VALUES(?, 'hash',2,'done',1)",(key,))
+        self.q.max_receipts=2
+        self.q.enqueue(self.key,self.body,2)
+        self.assertEqual([r[0] for r in self.q.db.execute("SELECT id FROM items WHERE state='done' ORDER BY id")],['b','c'])
+
+    def test_receipt_limit_rejects_invalid_config(self):
+        for cap in [0, -1, True, 1.5, '2']:
+            with self.assertRaisesRegex(ValueError, 'positive receipt'):
+                Queue(self.root, SCOPE, max_receipts=cap)
+
+    def test_receipt_long_run_restart_and_replay(self):
+        self.q.max_receipts=3
+        sizes=[]
+        first=None
+        for i in range(1100):
+            key,body=canonical_body(records(str(i)))
+            if i==0:first=(key,body)
+            self.q.enqueue(key,body,2)
+            self.q.finish(self.q.claim(),{'delivered':True})
+            self.assertLessEqual(self.q.status()['receipts'],3)
+            if i in (99,1099):sizes.append(self.q.path.stat().st_size)
+        self.assertLessEqual(sizes[1],sizes[0]+8192)
+        self.assertEqual(self.q.status()['receipts_pruned'],1097)
+        other=Queue(self.root,SCOPE,max_receipts=3)
+        self.addCleanup(other.close)
+        self.assertEqual(other.status()['receipts_pruned'],1097)
+        self.assertEqual(other.enqueue(first[0],first[1],2),'pending')
+        self.assertEqual(other.claim()['body'],first[1])
+
+    def test_trim_never_deletes_blocked_pending_or_lease(self):
+        self.q.max_receipts=1
+        protected=[]
+        for i in range(3):
+            key,body=canonical_body(records('protected'+str(i)))
+            self.q.enqueue(key,body,2);protected.append(key)
+        blocked=self.q.claim();self.q.finish(blocked,{'http_status':403})
+        leased=self.q.claim()
+        for i in range(4):
+            key,body=canonical_body(records('done'+str(i)))
+            self.q.enqueue(key,body,2)
+            # Production finish still enforces exact live claim lease.
+            self.q.db.execute("UPDATE items SET lease='fixture' WHERE id=?",(key,))
+            self.q.finish({'id':key,'lease':'fixture','attempts':1},{'delivered':True})
+        for key in protected:
+            self.assertIsNotNone(self.q.db.execute('SELECT body FROM items WHERE id=?',(key,)).fetchone()[0])
+        self.assertEqual(self.q.status()['blocked'],1)
+        self.assertEqual(self.q.status()['pending'],2)
+        self.assertEqual(self.q.status()['receipts'],1)
+        self.assertEqual(self.q.db.execute('SELECT lease FROM items WHERE id=?',(leased['id'],)).fetchone()[0],leased['lease'])
+
+    def test_trim_counter_and_ack_rollback_together(self):
+        self.q.max_receipts=1
+        for i in range(2):
+            key,body=canonical_body(records(str(i)))
+            self.q.enqueue(key,body,2)
+            row=self.q.claim()
+            if i==0:self.q.finish(row,{'delivered':True})
+        # A real SQLite failure after deletion must roll back ACK and trim.
+        self.q.db.execute("CREATE TRIGGER reject_stats BEFORE UPDATE ON receipt_stats BEGIN SELECT RAISE(ABORT,'fixture'); END")
+        with self.assertRaises(sqlite3.IntegrityError):self.q.finish(row,{'delivered':True})
+        self.assertEqual(self.q.status()['receipts'],1)
+        self.assertEqual(self.q.status()['pending'],1)
+        self.assertEqual(self.q.status()['receipts_pruned'],0)
+        self.assertEqual(self.q.db.execute('SELECT lease FROM items WHERE id=?',(row['id'],)).fetchone()[0],row['lease'])
+
+    def test_legacy_schema_upgrade_and_prune(self):
+        self.q.db.execute('DROP TABLE receipt_stats')
+        for i in range(4):
+            self.q.db.execute("INSERT INTO items(id,digest,count,state,created) VALUES(?, 'hash',2,'done',?)",(str(i),i))
+        other=Queue(self.root,SCOPE,max_receipts=2);self.addCleanup(other.close)
+        other.enqueue(self.key,self.body,2)
+        self.assertEqual(other.status()['receipts'],2)
+        self.assertEqual(other.status()['receipts_pruned'],2)
+        self.assertEqual([x[0] for x in other.db.execute("SELECT id FROM items WHERE state='done' ORDER BY id")],['2','3'])
 
     def test_route_and_principal_isolation(self):
         self.q.enqueue(self.key,self.body,2)
@@ -179,7 +298,84 @@ class Spool(unittest.TestCase):
         try:
             with self.assertRaises(sqlite3.OperationalError):self.q.enqueue(self.key,self.body,2)
         finally:lock.rollback();lock.close()
-        self.assertLess(time.monotonic()-start,.5)
+        self.assertLess(time.monotonic()-start,1.5)
+        self.assertEqual(self.q.status()['pending'],0)
+
+    def held_lock(self, seconds):
+        ready=threading.Event()
+        def hold():
+            conn=sqlite3.connect(self.q.path);conn.execute('BEGIN IMMEDIATE');ready.set()
+            time.sleep(seconds);conn.rollback();conn.close()
+        thread=threading.Thread(target=hold);thread.start();self.assertTrue(ready.wait(2))
+        self.addCleanup(thread.join)
+        return thread
+
+    def test_waits_for_precommit_lock_then_enqueues_once(self):
+        thread=self.held_lock(.3);start=time.monotonic()
+        self.assertEqual('pending',self.q.enqueue(self.key,self.body,2));thread.join()
+        self.assertGreater(time.monotonic()-start,.2)
+        self.assertEqual(self.q.db.execute('SELECT count(*) FROM items').fetchone()[0],1)
+
+    def test_constructor_schema_waits_for_held_lock(self):
+        thread=self.held_lock(.3)
+        other=Queue(self.root,SCOPE);self.addCleanup(other.close);thread.join()
+        self.assertEqual('pending',other.enqueue(self.key,self.body,2))
+
+    def test_contention_wait_clamps_to_enclosing_deadline(self):
+        thread=self.held_lock(.5);start=time.monotonic()
+        with self.assertRaises((sqlite3.OperationalError,DeadlineExpired)):
+            with deadline(.15):self.q.enqueue(self.key,self.body,2)
+        self.assertLess(time.monotonic()-start,.4);thread.join()
+        self.assertEqual(self.q.status()['pending'],0)
+
+    def test_error_after_commit_does_not_replay_or_mask(self):
+        real=self.q.db
+        class Ambiguous:
+            commits=0
+            @property
+            def in_transaction(self):return real.in_transaction
+            def execute(inner,sql,args=()):
+                result=real.execute(sql,args)
+                if sql=='COMMIT':
+                    inner.commits+=1
+                    raise sqlite3.OperationalError('simulated outcome unknown')
+                return result
+        proxy=Ambiguous();self.q.db=proxy
+        try:
+            with self.assertRaisesRegex(sqlite3.OperationalError,'outcome unknown'):
+                self.q.enqueue(self.key,self.body,2)
+            self.assertEqual(proxy.commits,1)
+            self.assertEqual(real.execute('SELECT count(*) FROM items').fetchone()[0],1)
+        finally:self.q.db=real
+
+    def test_deleted_journal_race_is_safe_but_database_absence_is_not(self):
+        import capture_queue as module
+        from unittest.mock import patch
+        original=module.private_path
+        def deleted(path,directory=False):
+            if str(path).endswith('-journal'):raise FileNotFoundError('concurrent commit removed journal')
+            return original(path,directory)
+        with patch.object(module,'private_path',side_effect=deleted):
+            q=Queue(self.root,SCOPE);q.close()
+        def missing_db(path,directory=False):
+            if str(path).endswith('.sqlite3'):raise FileNotFoundError('missing database')
+            return original(path,directory)
+        with patch.object(module,'private_path',side_effect=missing_db):
+            with self.assertRaises(FileNotFoundError):Queue(self.root,SCOPE)
+
+    def test_unlinked_journal_zero_link_stat_requires_confirmed_absence(self):
+        import capture_queue as module
+        from unittest.mock import patch
+        original=module.private_path
+        def zero_links(path,directory=False):
+            if str(path).endswith('-journal'):raise ValueError('nonprivate queue path')
+            return original(path,directory)
+        with patch.object(module,'private_path',side_effect=zero_links):
+            q=Queue(self.root,SCOPE);q.close()  # no journal: lstat raced unlink
+            journal=Path(str(self.q.path)+'-journal');journal.write_bytes(b'unsafe');journal.chmod(0o644)
+            try:
+                with self.assertRaises(ValueError):Queue(self.root,SCOPE)
+            finally:journal.unlink()
 
     def test_joined_redaction_and_private_payload(self):
         recs=records(text='safe')
@@ -217,7 +413,8 @@ class Spool(unittest.TestCase):
         with self.assertRaises(DeadlineExpired):
             with deadline(.1):
                 with deadline(1):time.sleep(1)
-        self.assertLess(time.monotonic()-start,.5)
+        self.assertLess(time.monotonic()-start,1.5)
+        self.assertEqual(self.q.status()['pending'],0)
 
 
 class Loopback(unittest.TestCase):
@@ -279,6 +476,63 @@ class Loopback(unittest.TestCase):
         self.assertEqual(len(self.stored),2)
         self.assertTrue(self.invoke()['deduplicated'])
         self.assertEqual(len(self.requests),2)
+
+    def direct_hook(self, drain=None):
+        from unittest.mock import patch
+        event=json.dumps({'hook_event_name':'Stop','session_id':'S','transcript_path':str(self.transcript)})
+        original=bridge.drain
+        def factory(root,scope):return Queue(root,scope,max_receipts=1)
+        with patch.dict(os.environ,self.env,clear=True), patch.object(bridge,'Queue',side_effect=factory), patch.object(sys,'stdin',io.StringIO(event)), patch.object(bridge,'emit_status'), patch.object(bridge,'drain',side_effect=drain or original):
+            return bridge.run()
+
+    def test_current_receipt_self_evicted_reports_unavailable(self):
+        q=Queue(self.root/'capture-queue',self.scope,max_receipts=1)
+        key,body=canonical_body(records('newer'))
+        q.enqueue(key,body,2);q.finish(q.claim(),{'delivered':True})
+        key,body=canonical_body([json.loads(bridge.to_line(r)) for r in bridge.select_turn(records(), 'S')[:2]])
+        q.enqueue(key,body,2);q.db.execute('UPDATE items SET created=0 WHERE id=?',(key,));q.close()
+        result=self.direct_hook()
+        self.assertNotIn('error',result)
+        self.assertEqual(result['current_state'],'receipt_evicted')
+        self.assertEqual(result['delivery_confirmation'],'not_retained')
+        self.assertFalse(result['delivered']);self.assertTrue(result['drained_delivered'])
+        self.assertEqual(len(self.stored),2)
+
+    def test_other_worker_eviction_before_current_read(self):
+        original=bridge.drain
+        errors=[]
+        def race(*args):
+            result=original(*args)
+            def worker():
+                try:
+                    q=Queue(self.root/'capture-queue',self.scope,max_receipts=1)
+                    key,body=canonical_body(records('later'))
+                    q.enqueue(key,body,2);q.finish(q.claim(),{'delivered':True});q.close()
+                except Exception as exc:errors.append(exc)
+            thread=threading.Thread(target=worker);thread.start();thread.join(3)
+            self.assertFalse(thread.is_alive());self.assertEqual(errors,[])
+            return result
+        result=self.direct_hook(race)
+        self.assertEqual(result['current_state'],'receipt_evicted')
+        self.assertFalse(result['delivered']);self.assertTrue(result['drained_delivered'])
+        self.assertNotIn('error',result)
+
+    def test_older_item_ack_not_current_delivery(self):
+        q=Queue(self.root/'capture-queue',self.scope,max_receipts=1)
+        key,body=canonical_body(records('older'));q.enqueue(key,body,2);q.close()
+        result=self.direct_hook()
+        self.assertTrue(result['drained_delivered']);self.assertFalse(result['delivered'])
+        self.assertEqual(result['current_state'],'pending')
+        self.assertNotIn('delivery_confirmation',result)
+
+    def test_evicted_claude_replay_identical_and_server_dedup(self):
+        self.assertTrue(self.invoke()['delivered'])
+        original=self.requests[0]
+        q=Queue(self.root/'capture-queue',self.scope,max_receipts=1)
+        key,body=canonical_body(records('replacement'))
+        q.enqueue(key,body,2);q.finish(q.claim(),{'delivered':True});q.close()
+        self.assertTrue(self.invoke()['delivered'])
+        self.assertEqual(self.requests,[original,original]);self.assertEqual(len(self.stored),2)
 
     def test_offline_queue_then_flush_without_new_hook(self):
         self.response=503

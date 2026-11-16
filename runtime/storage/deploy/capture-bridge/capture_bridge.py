@@ -333,7 +333,10 @@ def run(mode="hook", quiet_idle=False):
         status.update(result)
         if mode == 'hook':
             # Do not misreport delivery of an older item as delivery of this turn.
-            current = queue.db.execute('SELECT state FROM items WHERE id=?',(key,)).fetchone()[0]
+            current_row = queue.db.execute('SELECT state FROM items WHERE id=?',(key,)).fetchone()
+            current = current_row[0] if current_row else 'receipt_evicted'
+            if current_row is None:
+                status['delivery_confirmation'] = 'not_retained'
             status['drained_delivered'] = status['delivered']
             status['current_state'] = current
             status['delivered'] = current == 'done'

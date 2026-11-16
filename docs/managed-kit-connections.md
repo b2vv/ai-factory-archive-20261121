@@ -113,3 +113,11 @@ Already-loaded session instructions may remain cached. Arrange rereading or a ne
 session at a safe boundary; do not terminate active work or claim a kit update changes
 model memory. The supported guarantee is the current reviewed installed kit, not
 continuously latest remote main or automatically refreshed running sessions.
+
+## Registered global archive capture
+
+For explicitly enrolled Claude archive capture, follow [global capture](managed-capture.md).
+Normal managed updates reconcile its pinned global registration and approved local-hook
+retirements. Installing capture files without that registration does not enroll projects.
+Keep exact Git-root routing and existing per-project capture credentials/queues; never
+replace them with an operator credential or infer enrollment from a directory prefix.

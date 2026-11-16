@@ -296,7 +296,10 @@ def deliver(row, env, body=None, mode='hook'):
             status.update(result,attempted=True)
         else:status['attempted']=False
         if body is not None:
-            current=queue.db.execute('SELECT state FROM items WHERE id=?',(key,)).fetchone()[0]
+            current_row = queue.db.execute('SELECT state FROM items WHERE id=?',(key,)).fetchone()
+            current = current_row[0] if current_row else 'receipt_evicted'
+            if current_row is None:
+                status['delivery_confirmation'] = 'not_retained'
             status.update(drained_delivered=status['delivered'],delivered=current=='done',current_state=current)
         status['queue']=queue.status()
         return status

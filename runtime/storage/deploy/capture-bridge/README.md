@@ -136,12 +136,30 @@ same batch identities with different payload is a visible conflict, not overwrit
   Neither new hooks nor secret rotation automatically reactivate it. Consent and
   retention are rechecked by the server for every attempt. The queue never bypasses
   these gates. Some failure responses can mean partial acceptance: **do not change IDs**.
-- Limits per partition: 1000 undelivered entries, 32 MiB retained payload and 10000
-  total entries including completed receipts. There is **no automatic eviction**,
-  expiration or pruning. Full disk/database/queue is visible failure, not success;
-  `queue full; turn not queued` means the new turn must be recovered from its source
-  transcript after capacity remediation. No finite queue promises lossless collection
-  forever. Keep the source transcript until verified delivery.
+- Limits per partition: 1000 undelivered entries (including blocked/leased),
+  32 MiB retained payload, plus at most 10000 completed receipts. Done receipts
+  cannot fill the undelivered quota. Under count pressure only oldest-created
+  done receipts are pruned, transactionally with ACK/enqueue; pending/blocked
+  data is never evicted. Full outstanding quota still reports
+  `queue full; turn not queued`; callers must retain/reconcile the original turn.
+- Queue status exposes configured `receipt_limit` and durable cumulative
+  `receipts_pruned`. `receipts` is retained cache size, not lifetime delivered total.
+  Local dedup/conflict memory is finite. An evicted replay sends the same frozen
+  identities/payload to the server, which remains the durable conflict/dedup
+  authority. Rechecked consent, grants and deletion barriers still apply:
+  revoked/old-consent replay can become blocked403/409; never generate new IDs
+  or automatically retry blocked records to work around this.
+- Another worker can prune the current receipt before the hook reads it.
+  `current_state:receipt_evicted`, `delivery_confirmation:not_retained` and
+  `delivered:false` mean local confirmation is unavailable, **not proof of failed
+  delivery**. `drained_delivered` describes the attempted item separately. This
+  observation does not enqueue another copy. Use archive search for verification.
+- SQLite reuses freed pages; logical rows/payload are bounded under consistent
+  limits. Existing database files retain their historical high-water size; no
+  automatic VACUUM or claim of immediate physical shrinking. The additive
+  statistics table is compatible with existing rows. Restart existing scoped
+  workers after a managed upgrade to converge old in-memory queue code, preserving
+  leases; do not restart the archive or create extra workers.
 - Delivered payload is removed with SQLite secure-delete; small hashed receipts
   remain. This does not certify forensic erasure from snapshots/backups/storage.
   Queued payload is never deleted on denial, age, retry exhaustion or capacity pressure.
@@ -154,7 +172,7 @@ same batch identities with different payload is a visible conflict, not overwrit
 The hook makes at most one send attempt after enqueueing. Status emission has
 its own short deadline and refuses FIFO/symlink/nonprivate file targets. It does not spawn a
 background process. It is bounded by an 8-second whole-process alarm, 2-second
-network wall budget / 1-second socket timeout, 100ms SQLite busy timeout, 32MiB
+network wall budget / 1-second socket timeout, SQLite-native busy wait capped at 1 second per statement and clamped to the remaining hook deadline, 32MiB
 transcript/input limits and clamped read retries. It always exits 0, but status
 errors must not be treated as delivery. These are POSIX process bounds, not a
 real-time guarantee against a hung kernel/filesystem. Durable acceptance can occur
@@ -200,3 +218,11 @@ also included in `tools/run_tests.py` (non-storage-only mode).
 This change does not install a supervisor, change live kit/hooks, migrate old missed
 turns, fix server latency or change Codex capture. Codex's separate v2 catcher still
 uses single-POST delivery and needs its own scoped queue integration.
+
+### Shared global registration
+
+For explicit multi-project enrollment, the managed `claude_capture_dispatcher.py`
+provides one global Claude Stop entry with exact Git-root routing. Normal `kit.py
+update` handles the approved registration and guarded retirement of duplicated
+project hooks. See [global capture and update](../../../../docs/managed-capture.md).
+Installing the bridge alone does not enroll or enable capture for any project.

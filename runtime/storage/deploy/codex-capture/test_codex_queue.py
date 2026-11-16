@@ -1,5 +1,6 @@
 """Codex v2 durable queue tests. Synthetic loopback only, no host hook/trust changes."""
 import hashlib,json,os,pathlib,shutil,subprocess,sys,tempfile,threading,time,unittest
+from unittest.mock import patch
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from urllib.parse import urlsplit,parse_qs
 sys.path.insert(0,str(pathlib.Path(__file__).resolve().parent))
@@ -59,12 +60,18 @@ class Delivery(unittest.TestCase):
                 mid='v2/'+body['turn_id']+'/prompt'
                 if body['hook_event_name']=='Stop':mid='v2/'+body['turn_id']+'/assistant/'+hashlib.sha256(body['last_assistant_message'].encode()).hexdigest()
                 rid=[q['project'][0],q['source_instance'][0],body['session_id'],mid]
-                if fixture.code==200:fixture.stored[tuple(rid)]=body
+                # Stateful immutable-identity stub: authorization precedes replay;
+                # duplicate bytes ACK without a second commit, changed body conflicts.
+                code=fixture.code;committed=0
+                if code==200:
+                    old=fixture.stored.get(tuple(rid))
+                    if old is not None and old!=body:code=409
+                    elif old is None:fixture.stored[tuple(rid)]=body;committed=1
                 time.sleep(fixture.delay)
-                self.send_response(fixture.code)
+                self.send_response(code)
                 if fixture.ack:self.send_header('X-AF-Codex-Contract',fixture.ack)
                 self.end_headers()
-                try:self.wfile.write(json.dumps({'accepted':1,'committed':1,'redactions':None,'receipts':[json.dumps(['wrong'] if fixture.wrong else rid)]}).encode())
+                try:self.wfile.write(json.dumps({'accepted':1,'committed':committed,'redactions':None,'receipts':[json.dumps(['wrong'] if fixture.wrong else rid)]}).encode())
                 except (BrokenPipeError,ConnectionResetError):pass
         self.server=ThreadingHTTPServer(('127.0.0.1',0),Handler)
         threading.Thread(target=self.server.serve_forever,daemon=True).start()
@@ -85,6 +92,91 @@ class Delivery(unittest.TestCase):
         return c.queue_for(self.row,self.env,'fixture')
     def due(self):
         q=self.queue();q.db.execute('UPDATE items SET next=0');q.close()
+    def caller(self,body,finish=None):
+        # Real SQLite queue + real loopback HTTP; only factory selects tiny cap.
+        factory=c.queue_for
+        def opened(*args):
+            q=factory(*args);q.max_receipts=1
+            if finish:
+                original=q.finish
+                def wrapped(item,result):
+                    state=original(item,result);finish(q,item,result);return state
+                q.finish=wrapped
+            return q
+        with patch.object(c,'queue_for',side_effect=opened),patch.object(c,'ENDPOINT',self.env['AF_CODEX_ENDPOINT']):
+            result=c.deliver(self.row,self.env,body)
+        self.assertFalse(result.get('error','').startswith('queue/credential failure'),result)
+        return result
+    def seed_pending(self,body,created=1):
+        key,raw,_=c.freeze_event(body);q=self.queue()
+        q.enqueue(key,raw,1);q.db.execute('UPDATE items SET created=? WHERE id=?',(created,key));q.close()
+        return key
+    def assert_evicted(self,result):
+        self.assertEqual(result['current_state'],'receipt_evicted')
+        self.assertEqual(result['delivery_confirmation'],'not_retained')
+        self.assertFalse(result['delivered']);self.assertTrue(result['drained_delivered'])
+        self.assertEqual(result['queue']['receipts'],1)
+    def test_old_pending_ack_can_evict_its_own_receipt(self):
+        current=event(turn='old');key=self.seed_pending(current)
+        q=self.queue();q.db.execute('UPDATE items SET next=? WHERE id=?',(time.time()+60,key));q.close()
+        self.assertTrue(self.caller(event(turn='new'))['delivered'])
+        self.due();result=self.caller(current);self.assert_evicted(result)
+        self.assertEqual(len(self.requests),2);self.assertEqual(len(self.stored),2)
+        q=self.queue();self.assertIsNone(q.db.execute('SELECT id FROM items WHERE id=?',(key,)).fetchone());q.close()
+    def test_other_worker_prunes_after_ack_before_current_state_read(self):
+        current=event(turn='current');self.seed_pending(current)
+        def competing_writer(q,item,result):
+            # Independent connection and real ACK transaction at the exact race boundary.
+            other=self.queue();other.max_receipts=1
+            key,raw,_=c.freeze_event(event(turn='competitor'));other.enqueue(key,raw,1)
+            claimed=other.claim();other.close()
+            response=c.post_bytes(self.env['AF_CODEX_ENDPOINT'],'project','codex-fixture',{},claimed['body'])
+            self.assertTrue(response.get('delivered'),response)
+            def work():
+                other=self.queue();other.max_receipts=1
+                try:Queue.finish(other,claimed,response)
+                finally:other.close()
+            errors=[]
+            def checked():
+                try:work()
+                except BaseException as exc:errors.append(exc)
+            worker=threading.Thread(target=checked);worker.start();worker.join(3)
+            self.assertFalse(worker.is_alive());self.assertEqual(errors,[])
+        self.assert_evicted(self.caller(current,competing_writer))
+        self.assertEqual(len(self.requests),2);self.assertEqual(len(self.stored),2)
+    def test_unrelated_drained_receipt_not_current_delivery(self):
+        self.seed_pending(event(turn='earlier'))
+        result=self.caller(event(turn='current'))
+        self.assertTrue(result['drained_delivered']);self.assertFalse(result['delivered'])
+        self.assertEqual(result['current_state'],'pending')
+        self.assertNotIn('delivery_confirmation',result);self.assertEqual(len(self.requests),1)
+    def evict_prompt(self):
+        original=event('original prompt',role='UserPromptSubmit',turn='replay')
+        self.assertTrue(self.caller(original)['delivered'])
+        self.assertTrue(self.caller(event(turn='later'))['delivered'])
+        key,_,_=c.freeze_event(original);q=self.queue()
+        self.assertIsNone(q.db.execute('SELECT id FROM items WHERE id=?',(key,)).fetchone());q.close()
+        return original
+    def test_evicted_replay_identical_bytes_duplicate_ack_without_new_commit(self):
+        original=self.evict_prompt();result=self.caller(original)
+        self.assertTrue(result['delivered']);self.assertEqual(result['committed'],0)
+        self.assertEqual(self.requests[0],self.requests[2]);self.assertEqual(len(self.stored),2)
+        self.assertTrue(self.caller(original)['deduplicated']);self.assertEqual(len(self.requests),3)
+    def test_evicted_replay_respects_revocation_and_retains_blocked_payload(self):
+        original=self.evict_prompt();self.code=403;result=self.caller(original)
+        self.assertEqual(result['current_state'],'blocked');self.assertFalse(result['delivered'])
+        self.assertEqual(result['http_status'],403);self.assertEqual(len(self.stored),2)
+        self.assertEqual(self.requests[0],self.requests[2])
+        self.caller(original);self.assertEqual(len(self.requests),3)
+        q=self.queue();self.assertEqual(q.status()['blocked'],1)
+        key,raw,_=c.freeze_event(original)
+        self.assertEqual(q.db.execute('SELECT body FROM items WHERE id=?',(key,)).fetchone()[0],raw);q.close()
+    def test_evicted_changed_prompt_server_conflict_is_not_overwrite(self):
+        self.evict_prompt();result=self.caller(event('changed prompt',role='UserPromptSubmit',turn='replay'))
+        self.assertEqual(result['http_status'],409);self.assertEqual(result['current_state'],'blocked')
+        self.assertFalse(result['delivered']);self.assertEqual(len(self.stored),2)
+        self.assertNotEqual(self.requests[0],self.requests[2])
+        self.assertEqual(next(v for v in self.stored.values() if v['turn_id']=='replay')['prompt'],'original prompt')
     def test_timeout_after_commit_restart_exact_replay_and_dedupe(self):
         self.delay=1.4
         result=self.invoke();self.assertTrue(result['queued']);self.assertFalse(result['delivered'])

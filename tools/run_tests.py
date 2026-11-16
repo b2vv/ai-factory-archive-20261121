@@ -40,7 +40,7 @@ env.update(GIT_CONFIG_GLOBAL=os.devnull,GIT_CONFIG_NOSYSTEM='1',PYTHONDONTWRITEB
 with tempfile.TemporaryDirectory(prefix='ai-factory-fixtures-') as temp:
     env['GIT_TEMPLATE_DIR']=temp
     failures=0
-    for directory in ([] if args.suite=='storage' else ['tests/onboarding','tests/review','tests/session-size','tests/handoff-integration','tests/session-size-docker','tests/legacy-review','tests/legacy-session','tests/install','tests/collection','tests/checkpoint','tests/constraints','tests/ui-measurements','tests/scanners','tests/connect','tests/connect-handoff','tests/packaging']):
+    for directory in ([] if args.suite=='storage' else ['tests/onboarding','tests/review','tests/session-size','tests/handoff-integration','tests/session-size-docker','tests/legacy-review','tests/legacy-session','tests/install','tests/collection','tests/checkpoint','tests/constraints','tests/ui-measurements','tests/scanners','tests/connect','tests/connect-handoff','tests/connect-capture','tests/packaging']):
         print('\n=== isolated suite: '+directory+' ===',flush=True)
         result=subprocess.run([sys.executable,'-B','-m','unittest','discover','-s',str(root/directory),'-p','test_*.py','-v'],env=env,cwd=root)
         failures += result.returncode != 0
@@ -65,7 +65,7 @@ with tempfile.TemporaryDirectory(prefix='ai-factory-fixtures-') as temp:
             failures += result.returncode != 0
     if args.suite != 'storage':
         bridge=root/'runtime/storage/deploy/capture-bridge'
-        for name in ['test_capture_bridge.py','test_capture_auth.py','test_capture_queue.py','test_sanitizer_parity.py']:
+        for name in ['test_capture_bridge.py','test_capture_auth.py','test_capture_queue.py','test_sanitizer_parity.py','test_claude_capture_dispatcher.py']:
             print('\n=== isolated capture bridge fixture: '+name+' ===',flush=True)
             result=subprocess.run([sys.executable,'-B',str(bridge/name)],env=env,cwd=root)
             failures += result.returncode != 0

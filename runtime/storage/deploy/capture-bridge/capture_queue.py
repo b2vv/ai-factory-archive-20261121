@@ -1,7 +1,7 @@
 """Private durable Claude capture spool. No credential/header is persisted.
 
 POSIX local-filesystem only, one SQLite partition per route/principal. Completed
-receipts are retained (bounded, never evicted automatically). A worker/supervisor
+receipts form a bounded cache; pending/blocked payload is never evicted. A worker/supervisor
 must be explicitly configured for delivery when there are no more hooks.
 """
 import contextlib
@@ -101,9 +101,27 @@ def private_path(path, directory=False):
         raise ValueError('nonprivate queue path')
 
 
+class BoundedConnection(sqlite3.Connection):
+    """SQLite-native lock waiting, never application transaction/COMMIT replay.
+
+    Each statement waits at most one second, clamped to the enclosing hook alarm.
+    Kernel stalls are outside a Python wall-clock guarantee. Expired budget fails
+    before entering SQLite; lock exhaustion remains a visible OperationalError.
+    """
+    def execute(self, sql, parameters=()):
+        remaining, _ = signal.getitimer(signal.ITIMER_REAL)
+        wait = min(1.0, max(0.0, remaining - .01)) if remaining else 1.0
+        if remaining and wait <= 0:
+            raise DeadlineExpired('deadline')
+        sqlite3.Connection.execute(self, 'PRAGMA busy_timeout=' + str(int(wait * 1000)))
+        return sqlite3.Connection.execute(self, sql, parameters)
+
+
 class Queue:
     def __init__(self, root, scope, max_items=1000, max_bytes=32*1024*1024,
                  max_receipts=10000, max_attempts=20):
+        if type(max_receipts) is not int or max_receipts < 1:
+            raise ValueError('positive receipt limit required')
         root = Path(root)
         if not root.is_absolute() or os.path.realpath(root) != str(root):
             raise ValueError('canonical queue path required')
@@ -127,17 +145,29 @@ class Queue:
         self.path = root / (self.scope + '.sqlite3')
         fd = os.open(self.path, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW | os.O_NONBLOCK, 0o600)
         os.close(fd)
-        for path in (self.path, Path(str(self.path)+'-journal')):
-            if os.path.lexists(path):
-                private_path(path)
+        private_path(self.path)
+        journal = Path(str(self.path)+'-journal')
+        try:
+            private_path(journal)
+        except FileNotFoundError:
+            # DELETE-mode commits remove this ephemeral file concurrently. Only
+            # absence is normal; every existing journal still passes all guards.
+            pass
+        except ValueError:
+            # macOS can return st_nlink=0 for a journal unlinked during lstat.
+            # Accept only confirmed disappearance, never an existing unsafe file.
+            if os.path.lexists(journal):
+                raise
         self.max_items, self.max_bytes = max_items, max_bytes
         self.max_receipts, self.max_attempts = max_receipts, max_attempts
-        self.db = sqlite3.connect(self.path, timeout=.1, isolation_level=None)
+        self.db = sqlite3.connect(self.path, timeout=0, isolation_level=None, factory=BoundedConnection)
         self.db.row_factory = sqlite3.Row
         self.db.execute('PRAGMA journal_mode=DELETE')
         self.db.execute('PRAGMA synchronous=FULL')
         self.db.execute('PRAGMA secure_delete=ON')
         self.db.execute('CREATE TABLE IF NOT EXISTS items (id TEXT PRIMARY KEY, digest TEXT NOT NULL, body BLOB, count INTEGER NOT NULL, state TEXT NOT NULL, created REAL NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, next REAL NOT NULL DEFAULT 0, lease TEXT, reason TEXT)')
+        self.db.execute('CREATE TABLE IF NOT EXISTS receipt_stats (singleton INTEGER PRIMARY KEY CHECK(singleton=1), pruned INTEGER NOT NULL)')
+        self.db.execute('INSERT OR IGNORE INTO receipt_stats VALUES(1,0)')
         # Persist new directory entry, not merely database pages.
         fd = os.open(root, os.O_RDONLY | os.O_DIRECTORY)
         try:
@@ -155,19 +185,33 @@ class Queue:
             yield
             self.db.execute('COMMIT')
         except BaseException:
-            self.db.execute('ROLLBACK')
+            # A signal/error after COMMIT may leave no active transaction. Never
+            # replay it or replace that ambiguous outcome with a rollback error.
+            if self.db.in_transaction:
+                try:
+                    self.db.execute('ROLLBACK')
+                except BaseException:
+                    pass
             raise
+
+    def _trim_receipts(self):
+        """Caller owns write transaction. Only terminal, ACKed rows are disposable."""
+        excess = self.db.execute("SELECT count(*) FROM items WHERE state='done'").fetchone()[0] - self.max_receipts
+        if excess > 0:
+            removed = self.db.execute("DELETE FROM items WHERE state='done' AND id IN (SELECT id FROM items WHERE state='done' ORDER BY created,id LIMIT ?)", (excess,)).rowcount
+            self.db.execute('UPDATE receipt_stats SET pruned=pruned+? WHERE singleton=1', (removed,))
 
     def enqueue(self, key, body, count):
         digest = hashlib.sha256(body).hexdigest()
         with self.transaction():
+            self._trim_receipts()
             row = self.db.execute('SELECT * FROM items WHERE id=?', (key,)).fetchone()
             if row:
                 if row['digest'] != digest:
                     raise ValueError('identity payload conflict')
                 return row['state']
-            total, pending, size = self.db.execute("SELECT count(*), coalesce(sum(state!='done'),0), coalesce(sum(length(body)),0) FROM items").fetchone()
-            if total >= self.max_receipts or pending >= self.max_items or size+len(body) > self.max_bytes:
+            pending, size = self.db.execute("SELECT count(*), coalesce(sum(length(body)),0) FROM items WHERE state!='done'").fetchone()
+            if pending >= self.max_items or size+len(body) > self.max_bytes:
                 raise ValueError('queue full; turn not queued')
             self.db.execute("INSERT INTO items(id,digest,body,count,state,created) VALUES(?,?,?,?,'pending',?)", (key,digest,body,count,time.time()))
         return 'pending'
@@ -202,6 +246,7 @@ class Queue:
             due = now + min(3600, 5*2**min(row['attempts']-1,10))
         with self.transaction():
             self.db.execute('UPDATE items SET state=?,reason=?,next=?,lease=NULL,body=CASE WHEN ?=\'done\' THEN NULL ELSE body END WHERE id=? AND lease=?', (state,reason,due,state,row['id'],row['lease']))
+            self._trim_receipts()
         return state
 
     def status(self):
@@ -209,6 +254,8 @@ class Queue:
         oldest = self.db.execute("SELECT min(created) FROM items WHERE state!='done'").fetchone()[0]
         return {'pending':counts.get('pending',0),'blocked':counts.get('blocked',0),
                 'receipts':counts.get('done',0),
+                'receipt_limit':self.max_receipts,
+                'receipts_pruned':self.db.execute('SELECT pruned FROM receipt_stats WHERE singleton=1').fetchone()[0],
                 'oldest_pending_seconds':int(max(0,time.time()-oldest)) if oldest else 0}
 
     def retry_blocked(self):

@@ -293,9 +293,14 @@
       "component": "core"
     },
     {
+      "path": "docs/managed-capture.md",
+      "component": "core",
+      "sha256": "a982275c5e76ca5774ce16791250109da26ddbaa599a42f29afc9f4cf9baad16"
+    },
+    {
       "path": "docs/managed-kit-connections.md",
       "component": "core",
-      "sha256": "c1d72c62e76ee9c13a12b5dfea495b461919ba7161d776d39acef71adf1db607"
+      "sha256": "cd0f1bdb0c8435abbda8e0ca53e848f6a67be72e66195f3381dbcaa7347ac83d"
     },
     {
       "path": "docs/managed-native-handoff.md",
@@ -1074,23 +1079,28 @@
     },
     {
       "path": "runtime/storage/deploy/capture-bridge/README.md",
-      "sha256": "66e25eb2e779ca0762ed88877b1cde14236c26c077f505c62235c3313891d8a9",
+      "sha256": "89a097235bb0d94d7f20cfc8d70400765e92ed20f2f24c98681523994ce7ceaa",
       "component": "capture-bridge"
     },
     {
       "path": "runtime/storage/deploy/capture-bridge/capture_bridge.py",
-      "sha256": "d0512654f70826815cea830d42bfacd6f5176fc68a93f64c80842814180e0725",
+      "sha256": "88d2c194731de8e02bb510e60697998442542e39105fd03467619b30d71bb427",
       "component": "capture-bridge"
     },
     {
       "path": "runtime/storage/deploy/capture-bridge/capture_queue.py",
-      "sha256": "1b86c98e41854a2a1961f794a7bc0e46e466b5c854e8506916690fcc1fcae705",
+      "sha256": "abebb74b50de83378fdeda6a1f06ec54767e1f62fb5162655ec7b1e73bd6abef",
       "component": "capture-bridge"
     },
     {
       "path": "runtime/storage/deploy/capture-bridge/claude-code-stop-hook.sh",
       "sha256": "75b5793e89b30d4376ed52e4463e9a51640ce2aacd9bf04ccff69baf27c57205",
       "component": "capture-bridge"
+    },
+    {
+      "path": "runtime/storage/deploy/capture-bridge/claude_capture_dispatcher.py",
+      "component": "capture-bridge",
+      "sha256": "7b502cf6b8e03f305193c76f5759557491f8ad8900402fd5c1dea057fe027cc0"
     },
     {
       "path": "runtime/storage/deploy/capture-bridge/test_capture_auth.py",
@@ -1104,8 +1114,13 @@
     },
     {
       "path": "runtime/storage/deploy/capture-bridge/test_capture_queue.py",
-      "sha256": "103df97b1d6b397f8fb3a260c662cdafae9c1e037e50d29702574b6402e30843",
+      "sha256": "071507bd80966b9c8fa572dd9a13dbbcc7c99eb7c0abf14c8853e8def2df6a3c",
       "component": "capture-bridge"
+    },
+    {
+      "path": "runtime/storage/deploy/capture-bridge/test_claude_capture_dispatcher.py",
+      "component": "capture-bridge",
+      "sha256": "f1b58fb07922f48233ef0364172b6755bf097f6ada468f3c86c42d7f79ef121c"
     },
     {
       "path": "runtime/storage/deploy/capture-bridge/test_sanitizer_parity.py",
@@ -1130,7 +1145,7 @@
     {
       "path": "runtime/storage/deploy/codex-capture/codex_capture_catcher.py",
       "component": "codex-capture",
-      "sha256": "6d61cd57f319c843f3c0017eb726006f344a45751298263047e6effaaaba597e"
+      "sha256": "23132048b41c7ee888d73995821dafbe4abbbd4d47d107201e22101e5dc83dd2"
     },
     {
       "path": "runtime/storage/deploy/codex-capture/test_catcher_security.py",
@@ -1150,7 +1165,7 @@
     {
       "path": "runtime/storage/deploy/codex-capture/test_codex_queue.py",
       "component": "codex-capture",
-      "sha256": "6b17ae062cc1b7bd735c65e7fac4d712d91cbbafcc609cbe6b2890a7b96a807c"
+      "sha256": "b85ae63bbba633df01f9d7f4161b5cd888924b07690598daff122e0e22c4b557"
     },
     {
       "path": "runtime/storage/deploy/codex-capture/worker.launchagent.example.plist",
@@ -4113,6 +4128,11 @@
       "component": "core"
     },
     {
+      "path": "tests/connect-capture/test_connect_capture.py",
+      "component": "core",
+      "sha256": "067bc195698a956cd6cf634aa94d05f84163d75f13a0675a29208e8a67b845f4"
+    },
+    {
       "path": "tests/connect-handoff/test_connect_handoff.py",
       "component": "core",
       "sha256": "2f895711fd4faaa313cc523719fae01b16477cb2687204832fd34088589ed998"
@@ -4136,6 +4156,11 @@
       "path": "tests/handoff-integration/test_installed_flow.py",
       "component": "core",
       "sha256": "f7e0ec6b20e72e4d6e29e11795b7b5ab93ebdca0b1bb448975cdf7b341624ca1"
+    },
+    {
+      "path": "tests/install/test_capture_update.py",
+      "component": "core",
+      "sha256": "0eadeac3491a28adb79b2a2de40451fd917411857640753067e074708bd991e7"
     },
     {
       "path": "tests/install/test_components.py",
@@ -4343,6 +4368,16 @@
       "sha256": "e6e8bacf8b6b7a60e8f6117a6cea2ea8c1a6bbbc79022604923151f0dd7ae767"
     },
     {
+      "path": "tools/capture_update.py",
+      "component": "core",
+      "sha256": "e0d7c55d402f7cef8ccc94084ac58e172898c752578e4f6b4cabd2655f90b778"
+    },
+    {
+      "path": "tools/connect-capture.py",
+      "component": "core",
+      "sha256": "f09778ae89abb63a8ab26a8af9f917019b51c995899f644d4684bbba5744bd6c"
+    },
+    {
       "path": "tools/connect-handoff.py",
       "component": "core",
       "sha256": "ab05470a2585639134df5d718fba6a0e07539ae003b95a0ce2d699b67cc306ce"
@@ -4364,12 +4399,12 @@
     },
     {
       "path": "tools/kit.py",
-      "sha256": "51a63ed601880c759010da0eb0d52376231dfbaf85a50817ec732e407eb521be",
+      "sha256": "cb305bc2e60f7ecae166f321a4294e2594a8b94426910dfb491ee0cd746a29c9",
       "component": "core"
     },
     {
       "path": "tools/run_tests.py",
-      "sha256": "bbaaa7ae540cd04deac29c1e09af32108930aa6648e1d0a84fae8dc53efa99ec",
+      "sha256": "bab911d27afa81b79b396c7ecb924b633657f2d064dd77e980306a5be82f6100",
       "component": "core"
     },
     {
