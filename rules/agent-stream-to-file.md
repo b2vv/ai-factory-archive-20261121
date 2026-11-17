@@ -29,7 +29,7 @@ in each case `result` carried no findings.
 (the “logical gaps” lens, then the Standards axis in code review **twice in succession**), again no trail:
 `result` carried “I'll read the plan…” and “I'll review the diff…”. New observations:
 
-- **the same role died twice** — so “retry once on another tier” is not a guarantee, and without
+- **the same role died twice** — so “retry once with an adequate reviewer in a clean context (same model allowed)” is not a guarantee, and without
   a working file the second retry starts from zero just like the first;
 - **failure can be transport-related rather than model-related** (“Connection lost mid-response”),
   so it correlates with neither tier nor task complexity — planning on “a strong model will not fail” is not viable;
@@ -88,7 +88,7 @@ a recommendation but a consequence of having no locking.
 1. **Creates the path before dispatch** (the directory must exist) and puts it in the prompt.
 2. **After `null` / a crash — reads the working file first**, rather than restarting blindly:
    - file empty → the agent accomplished nothing; retry according to
-     [[multi-model-roles]] §3 (once, on another tier);
+     [[multi-model-roles]] §3 (once, adequate capability and clean context; same model allowed);
    - file has partial findings → retry with an **addition to the prompt**: “here is what you already
      found (path); continue from here, do not repeat it”.
 3. **Does not confuse this with the ledger.** The ledger ([[subagent-orchestration-ledger]]) answers
@@ -118,7 +118,7 @@ their intermediate state is already on disk.
   (`NEXT:` with the verification plan) is made before the first tool: it costs one line and avoids
   “it died — and we do not even know what it intended to do”.
 - For the orchestrator, this has a simple implication: **missing or empty file = agent did not run**
-  ([[multi-model-roles]] §3, retry once on another tier). Do not try to guess what it accomplished.
+  ([[multi-model-roles]] §3, retry once with an adequate reviewer in a clean context (same model allowed)). Do not try to guess what it accomplished.
 - The rule does **not** apply to trivial single-step agents (one answer to one question without
   research): the file costs more than the work it saves.
 - The file is **not** a replacement for the final answer. The orchestrator reads the answer; the file
@@ -128,6 +128,6 @@ their intermediate state is already on disk.
 
 ## 🔗 Related
 
-- [[multi-model-roles]] §3 — `null` = lens did not run; retry once on another tier.
+- [[multi-model-roles]] §3 — `null` = lens did not run; retry once with an adequate reviewer in a clean context (same model allowed).
 - [[subagent-orchestration-ledger]] §1 — durable task ledger; §3 — brief-file handoff (input),
   whereas this rule concerns output.

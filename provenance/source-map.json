@@ -1888,7 +1888,7 @@
       "source": "~/.agents/skills/plan/plan-critique/SKILL.md",
       "destination": "skills/plan/plan-critique/SKILL.md",
       "source_sha256": "f8e4ba1ef80aca0f05dd7500cd6057fdd8e6fbb9c87ae559722a43e9cb5c1777",
-      "sha256": "540477ce2db1ffbf630b2b52a639945cdea9088adae70b419f2e017269416d11",
+      "sha256": "af1c255da4f6a4cacabd2f561235a367fe5e5df9a53379c61ca287f7d495f97d",
       "source_mode": "0o644",
       "transformations": [
         "0.7.0 selective authorized constraint/browser/critic adaptation; see authorized-additions provenance",
@@ -1896,7 +1896,8 @@
         "Owner-authorized English section-anchor migration: redundant Cyrillic compatibility anchors removed and actual internal fragments migrated to existing English heading IDs; immutable original identities and prior adaptation history retained. See english-translations.json anchor_migration for exact source-bound mappings and removed historical literal records.",
         "Owner-authorized complete English adaptation: current historical documents, aliases, protocol labels and examples use English; immutable source identities and prior transformation history are retained in authenticated external evidence. See residual-english.json and english-translations.json schema 2.",
         "Inherited WIP adaptation reviewed under current user-authorized takeover; historical date/authorship unverified. Portable anti-pattern/process guidance; immutable source identity preserved.",
-        "Inherited historical attribution remains unverified; reviewed current takeover qualifies the portable adaptation."
+        "Inherited historical attribution remains unverified; reviewed current takeover qualifies the portable adaptation.",
+        "Owner-authorized independence through clean context and adequate capability; same-model review allowed, mandatory tier inequality and guessed author tier removed; historical source digests preserved."
       ],
       "category": "shared",
       "previous_release_destination": "collection/agents/skills/plan/plan-critique/SKILL.md"
@@ -4003,12 +4004,13 @@
       "source": "~/.agents/ai-factory/history.md",
       "destination": "ai-factory/history.md",
       "source_sha256": "8bc52096e4351144016d1950edaf954befc3cd7f73ef9f64b54f18cdc242fb0d",
-      "sha256": "20df4dbb3b173bc26518e27c13841563b7f3c6d297e0fedb8dbcb65d197b49cd",
+      "sha256": "0b2d7c033060f755a7281edee86a4ddea69516405eaaffbde6807a86a4b85e66",
       "source_mode": "0o644",
       "transformations": [
         "source/alias local links mapped to included portable destination",
         "0.4 layout relocation: package links/test imports updated; see layout migration map",
-        "Owner-authorized complete English adaptation: current historical documents, aliases, protocol labels and examples use English; immutable source identities and prior transformation history are retained in authenticated external evidence. See residual-english.json and english-translations.json schema 2."
+        "Owner-authorized complete English adaptation: current historical documents, aliases, protocol labels and examples use English; immutable source identities and prior transformation history are retained in authenticated external evidence. See residual-english.json and english-translations.json schema 2.",
+        "Owner-authorized independence through clean context and adequate capability; same-model review allowed, mandatory tier inequality and guessed author tier removed; historical source digests preserved."
       ],
       "category": "full-plan-and-rules",
       "previous_release_destination": "collection/agents/ai-factory/history.md"
@@ -4017,13 +4019,14 @@
       "source": "~/.agents/ai-factory/models.md",
       "destination": "ai-factory/models.md",
       "source_sha256": "c6be2aecf00624d04155b0ecc3fff34501518faa1e771da7850ecee462fc5878",
-      "sha256": "44784eeef678b26c33e4b6c9776d1b436df5be89bf818853d05371ac6d98c9a8",
+      "sha256": "f1b15fa71354d92a7e2a17be9c53e621480deaa50a568f264698a5c6c0762f2a",
       "source_mode": "0o644",
       "transformations": [
         "source/alias local links mapped to included portable destination",
         "0.4 layout relocation: package links/test imports updated; see layout migration map",
         "Owner-authorized English translation; original identities/digests, compatibility literals and normative contracts preserved; translation is an authored adaptation, not original bytes.",
-        "Owner-authorized English section-anchor migration: redundant Cyrillic compatibility anchors removed and actual internal fragments migrated to existing English heading IDs; immutable original identities and prior adaptation history retained. See english-translations.json anchor_migration for exact source-bound mappings and removed historical literal records."
+        "Owner-authorized English section-anchor migration: redundant Cyrillic compatibility anchors removed and actual internal fragments migrated to existing English heading IDs; immutable original identities and prior adaptation history retained. See english-translations.json anchor_migration for exact source-bound mappings and removed historical literal records.",
+        "Owner-authorized independence through clean context and adequate capability; same-model review allowed, mandatory tier inequality and guessed author tier removed; historical source digests preserved."
       ],
       "category": "full-plan-and-rules",
       "previous_release_destination": "collection/agents/ai-factory/models.md"
@@ -4328,10 +4331,11 @@
       "source": "~/.agents/rules/agent-stream-to-file.md",
       "destination": "rules/agent-stream-to-file.md",
       "source_sha256": "4b35270e78dc9bfdf2ff849cfeca28266649e40dc380c0e2ef2aaa0c6110a7e0",
-      "sha256": "e5229cd7a191652f0275dd8dcd54976070324a41660812eb91e33aefc2061bd4",
+      "sha256": "b3e11d50e10c6390803863eb3a0e8fee96b826ab3c744140ab27c3db82a31bed",
       "source_mode": "0o644",
       "transformations": [
-        "Owner-authorized complete English adaptation: current historical documents, aliases, protocol labels and examples use English; immutable source identities and prior transformation history are retained in authenticated external evidence. See residual-english.json and english-translations.json schema 2."
+        "Owner-authorized complete English adaptation: current historical documents, aliases, protocol labels and examples use English; immutable source identities and prior transformation history are retained in authenticated external evidence. See residual-english.json and english-translations.json schema 2.",
+        "Owner-authorized independence through clean context and adequate capability; same-model review allowed, mandatory tier inequality and guessed author tier removed; historical source digests preserved."
       ],
       "category": "full-plan-and-rules",
       "previous_release_destination": "collection/agents/rules/agent-stream-to-file.md"
@@ -4340,10 +4344,11 @@
       "source": "~/.agents/rules/multi-model-roles.md",
       "destination": "rules/multi-model-roles.md",
       "source_sha256": "908d20088fcc0c49a1316ee43e92d671448f2c9336ef287103b2df3cdc2a371f",
-      "sha256": "4f544c5735e214a732649c4643868b1d6822066da8494bd1b880285fec2da566",
+      "sha256": "14aae1dc79c971e8ab3c99a15989bf9df0120f10552c72b373629d065af430cc",
       "source_mode": "0o644",
       "transformations": [
-        "Owner-authorized complete English adaptation: current historical documents, aliases, protocol labels and examples use English; immutable source identities and prior transformation history are retained in authenticated external evidence. See residual-english.json and english-translations.json schema 2."
+        "Owner-authorized complete English adaptation: current historical documents, aliases, protocol labels and examples use English; immutable source identities and prior transformation history are retained in authenticated external evidence. See residual-english.json and english-translations.json schema 2.",
+        "Owner-authorized independence through clean context and adequate capability; same-model review allowed, mandatory tier inequality and guessed author tier removed; historical source digests preserved."
       ],
       "category": "full-plan-and-rules",
       "previous_release_destination": "collection/agents/rules/multi-model-roles.md"
@@ -4364,13 +4369,14 @@
       "source": "~/.agents/rules/subagent-orchestration-ledger.md",
       "destination": "rules/subagent-orchestration-ledger.md",
       "source_sha256": "5113848b7fd159ac78e0dc47a04c1fe35a42f9a2e3b27517f9cbe3bbaef56977",
-      "sha256": "e4f5ffe2554cdc6485ef95606ee660d3f551d55fe8a711f3f959d987c4f2d470",
+      "sha256": "25920e28cb61fe8278bf637b1b3d12a5f1d7bf8ffad84fd7acb5ad0555f2926f",
       "source_mode": "0o644",
       "transformations": [
         "Owner-authorized task-branch routing correction; main repository single writer; runtime isolation separated; original source hash retained",
         "Owner-authorized English translation; original identities/digests, compatibility literals and normative contracts preserved; translation is an authored adaptation, not original bytes.",
         "Owner-authorized English section-anchor migration: redundant Cyrillic compatibility anchors removed and actual internal fragments migrated to existing English heading IDs; immutable original identities and prior adaptation history retained. See english-translations.json anchor_migration for exact source-bound mappings and removed historical literal records.",
-        "Owner-authorized complete English adaptation: current historical documents, aliases, protocol labels and examples use English; immutable source identities and prior transformation history are retained in authenticated external evidence. See residual-english.json and english-translations.json schema 2."
+        "Owner-authorized complete English adaptation: current historical documents, aliases, protocol labels and examples use English; immutable source identities and prior transformation history are retained in authenticated external evidence. See residual-english.json and english-translations.json schema 2.",
+        "Owner-authorized independence through clean context and adequate capability; same-model review allowed, mandatory tier inequality and guessed author tier removed; historical source digests preserved."
       ],
       "category": "full-plan-and-rules",
       "previous_release_destination": "collection/agents/rules/subagent-orchestration-ledger.md"
@@ -4391,7 +4397,7 @@
       "source": "~/.agents/AGENTS.md",
       "destination": "rules/agent-entry.md",
       "source_sha256": "b7dffab20ba9d6cc341173912fe192e4df217023a922299f338b3407b915b4fa",
-      "sha256": "60f131cd3259a740ad19191939c4844bf5ed5662e7252b94972abdba28ceaf36",
+      "sha256": "4470fb93660ac92fc2ed33bc51d50e3b4a814e6c572d8b3bc9169b813d11d3e0",
       "source_mode": "0o644",
       "transformations": [
         "source/alias local links mapped to included portable destination",
@@ -4402,7 +4408,8 @@
         "Owner-authorized original addition: the 'Resume a prior task when the user asks to continue' rule authored in-repo as a before-skill session-recovery rule; not derived from the named source bytes, so source_sha256 is unchanged.",
         "Owner-authorized canonical read-only archive routing; immutable upstream/source identity retained.",
         "Owner-authorized explicit primary task/index continuation navigation; no tracker, hook registration or automatic dispatch; historical source identity retained.",
-        "Owner-authorized roadmap-pivot task reconciliation: compare each candidate with current direction, delivered slices and dependencies; optional evidence, no automatic task closure or execution."
+        "Owner-authorized roadmap-pivot task reconciliation: compare each candidate with current direction, delivered slices and dependencies; optional evidence, no automatic task closure or execution.",
+        "Owner-authorized independence through clean context and adequate capability; same-model review allowed, mandatory tier inequality and guessed author tier removed; historical source digests preserved."
       ],
       "category": "canonical-instructions-and-guides",
       "previous_release_destination": "collection/agents/AGENTS.md"

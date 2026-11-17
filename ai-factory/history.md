@@ -158,6 +158,8 @@ closing the gap with “out of scope because…”. A plan without rollback ther
 sentence is written. This matches the intent, but the DoD says the opposite and will never be fulfilled as
 written.
 
+This dated observation used the former tier-separation policy; current independence follows [model roles](../rules/multi-model-roles.md#3-independence-rule), not tier inequality.
+
 **4. E1.7 has no application mechanism.** Its DoD is “the rule is visible in both vaults,” meaning **visibility**,
 not action. In the run the rule was violated **twice** (lenses inherited the author's tier; the plan author
 performed the defense), and this was caught only by reading the rule afterward. A pipeline whose independent

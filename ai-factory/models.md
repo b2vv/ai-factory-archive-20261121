@@ -17,6 +17,8 @@ This is a manual division of roles in the existing workflow, not an installed ro
 
 High risk goes directly to Escalation, without requiring a failed cheap pass first. If Escalation authored the solution/code, another reviewer is needed for the verdict; self-review does not become independent through a new role name. A model does not replace compiler/lint/tests, browser interaction or human acceptance.
 
+A reviewer may use the same model/tier as the author in a fresh independent context. Never select a weaker reviewer solely to differ from the author. Cross-model review is optional; preserve local capability floors and the [independence contract](../rules/multi-model-roles.md#3-independence-rule).
+
 ## Bindings and level of confirmation
 
 Determine bindings anew for the particular host/session, regardless of provider. A role name does not specify a model ID. Old cache snapshots and configured defaults are historical candidates, not a current catalog or entitlement. A Codex app/dot/other executor catalog does not carry over to local Codex CLI or Claude Code.

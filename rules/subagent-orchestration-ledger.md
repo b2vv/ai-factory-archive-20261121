@@ -29,14 +29,14 @@ One durable note that survives context compaction and session reset.
   ```
   Task N: dispatched (model=<tier>)
   ```
-  The implementer's tier is needed **before** completion — when choosing the reviewer's tier
-  ([[multi-model-roles]] §3: “review by a different tier”). If compaction occurs between DONE and
-  review dispatch, the answer is already in the ledger; it is not in the orchestrator's memory.
+  Record known bindings for provenance and capability selection under
+  [model roles](multi-model-roles.md#3-independence-rule). An unknown model stays
+  unknown; independent clean context, not a different model tier, is required.
 - **When the task passes review** — append a line:
   ```
   Task N: complete (commits <base7>..<head7>, review clean, model=<tier>, reviewer=<tier>)
   ```
-  The `<tier>` placeholder identifies the model tier. Both tiers on one line make the rule verifiable after the fact, not only at the time.
+  The `<tier>` placeholder identifies the model tier. These are model bindings, not executor IDs or proof of independence. Keep the actual reviewer reference and snapshot evidence in the existing review-handoff record.
 - **After restoring a session** — trust **the ledger + `git log`**, not memory/a retelling.
 
 > Connection to the stack: the `Workflow` tool has its own `resumeFromRunId` (a cache of agent() calls) — the ledger is needed for **manual** orchestration (Agent-tool in a loop) or as a human-readable journal over the Workflow journal.

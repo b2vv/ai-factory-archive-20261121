@@ -41,7 +41,7 @@ Final answer = a concise summary of the file.
 ```
 
 Parallel agents — **different files**. An agent crashed → first **read the file**, then decide:
-empty = did not run (retry once on another tier); partial findings = retry with “continue, do not repeat”.
+empty = did not run (retry once with an adequate reviewer in a clean context (same model allowed)); partial findings = retry with “continue, do not repeat”.
 
 Does not apply to trivial one-step agents.
 

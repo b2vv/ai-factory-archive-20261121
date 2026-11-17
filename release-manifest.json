@@ -199,12 +199,12 @@
     },
     {
       "path": "ai-factory/history.md",
-      "sha256": "20df4dbb3b173bc26518e27c13841563b7f3c6d297e0fedb8dbcb65d197b49cd",
+      "sha256": "0b2d7c033060f755a7281edee86a4ddea69516405eaaffbde6807a86a4b85e66",
       "component": "core"
     },
     {
       "path": "ai-factory/models.md",
-      "sha256": "44784eeef678b26c33e4b6c9776d1b436df5be89bf818853d05371ac6d98c9a8",
+      "sha256": "f1b15fa71354d92a7e2a17be9c53e621480deaa50a568f264698a5c6c0762f2a",
       "component": "core"
     },
     {
@@ -529,7 +529,7 @@
     },
     {
       "path": "provenance/authorized-additions.json",
-      "sha256": "8dfc4a1d7908a7ba14c71e3bb76113aa906b294f17b3a5305e666c7b594918c4",
+      "sha256": "248b318c827e13105189f45d14720c1cb057a8269dd998c70a93ea0c1bdab9e5",
       "component": "core"
     },
     {
@@ -599,7 +599,7 @@
     },
     {
       "path": "provenance/source-map.json",
-      "sha256": "000372a2c8151ba35015fb9bb7b581fbcfa9416466a3b7f0953bef27a37e8c6b",
+      "sha256": "f083b4e16e759114250445b11fee09517a1c851f0c95ae1dfa7edaea06e8e8f3",
       "component": "core"
     },
     {
@@ -614,12 +614,12 @@
     },
     {
       "path": "rules/agent-entry.md",
-      "sha256": "60f131cd3259a740ad19191939c4844bf5ed5662e7252b94972abdba28ceaf36",
+      "sha256": "4470fb93660ac92fc2ed33bc51d50e3b4a814e6c572d8b3bc9169b813d11d3e0",
       "component": "core"
     },
     {
       "path": "rules/agent-stream-to-file.md",
-      "sha256": "e5229cd7a191652f0275dd8dcd54976070324a41660812eb91e33aefc2061bd4",
+      "sha256": "b3e11d50e10c6390803863eb3a0e8fee96b826ab3c744140ab27c3db82a31bed",
       "component": "core"
     },
     {
@@ -629,7 +629,7 @@
     },
     {
       "path": "rules/multi-model-roles.md",
-      "sha256": "4f544c5735e214a732649c4643868b1d6822066da8494bd1b880285fec2da566",
+      "sha256": "14aae1dc79c971e8ab3c99a15989bf9df0120f10552c72b373629d065af430cc",
       "component": "core"
     },
     {
@@ -639,7 +639,7 @@
     },
     {
       "path": "rules/subagent-orchestration-ledger.md",
-      "sha256": "e4f5ffe2554cdc6485ef95606ee660d3f551d55fe8a711f3f959d987c4f2d470",
+      "sha256": "25920e28cb61fe8278bf637b1b3d12a5f1d7bf8ffad84fd7acb5ad0555f2926f",
       "component": "core"
     },
     {
@@ -3074,7 +3074,7 @@
     },
     {
       "path": "skills/plan/plan-critique/SKILL.md",
-      "sha256": "540477ce2db1ffbf630b2b52a639945cdea9088adae70b419f2e017269416d11",
+      "sha256": "af1c255da4f6a4cacabd2f561235a367fe5e5df9a53379c61ca287f7d495f97d",
       "component": "skills"
     },
     {

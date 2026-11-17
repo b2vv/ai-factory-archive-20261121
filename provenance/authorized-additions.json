@@ -176,10 +176,16 @@
     },
     {
       "destination": "skills/plan/plan-critique/SKILL.md",
-      "before_sha256": "581a781ca37d0439d8dc949df3151a80567d1e01b22893694bfed47835b1db7c",
+      "before_sha256": "bcd9010240b9bfc4b42cac957fa60ac519aeb1504c5c00acd84cd7be015a8725",
       "append": "\n## Clean critic input\n\nGive the selected independent critic the exact artifact, accepted contract, scoped snapshot and raw supporting evidence. Keep the author's proposed verdict, persuasive summary and private reasoning out of the initial packet; preserve relevant factual constraints and raw prior findings. Classify findings as actionable, contract misunderstanding, accepted tradeoff or unsupported, with evidence for each disposition. This refines the existing four-lens/local reviewer route; it does not authorize duplicate reviewers, a different model, paid API fallback or an automatic review loop. Missing authorized execution remains BLOCKED.\n\nAdaptation source: [doubt-driven-development](https://github.com/addyosmani/agent-skills/blob/aeac41d4d005999432bb7312f7ff06383a91d59d/skills/doubt-driven-development/SKILL.md), MIT; [license](LICENSE.addyosmani).\n",
       "append_sha256": "7676726786e091c623a32c41ab4b0b5c8fbed16ebab3a3836513d70a5cd35ff0",
-      "after_sha256": "540477ce2db1ffbf630b2b52a639945cdea9088adae70b419f2e017269416d11"
+      "after_sha256": "af1c255da4f6a4cacabd2f561235a367fe5e5df9a53379c61ca287f7d495f97d",
+      "prior_adaptation_hashes": [
+        {
+          "before_sha256": "581a781ca37d0439d8dc949df3151a80567d1e01b22893694bfed47835b1db7c",
+          "after_sha256": "540477ce2db1ffbf630b2b52a639945cdea9088adae70b419f2e017269416d11"
+        }
+      ]
     }
   ],
   "execution": "No upstream scripts, installers, hooks or fenced code executed."

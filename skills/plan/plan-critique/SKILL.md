@@ -54,11 +54,10 @@ it is a lens that did not run, and silence makes it look exactly like a clean re
 
 1. Count returned verdicts against launched lenses **numerically**: `4 launched / N returned`.
    State the discrepancy before consolidating findings.
-2. One retry on another tier, with the same clean context.
+2. One bounded authorized retry with a fresh clean context and an adequate reviewer; the model may stay the same.
 3. Empty again → **gate red**, and the summary names the missing lens.
 
-Tier and lens independence: `~/.agents/rules/multi-model-roles.md` §3. A fresh subagent is mandatory:
-`fork` inherits the plan author's context and model, so it does not count as a lens.
+Reviewer capability and lens independence: [model roles](../../../rules/multi-model-roles.md#3-independence-rule). A fresh clean-context subagent is mandatory. Inheriting authoring history does not count as a lens; using the same adequate model in an independent context does.
 
 
 ## 3. Consolidate
