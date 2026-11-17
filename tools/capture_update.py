@@ -131,6 +131,7 @@ def integration_lock(k, root):
 
 
 def apply(k, package, root, components, spec_path, expected, exclusive):
+    k.instruction_barrier(root)
     if not exclusive: raise ValueError('exclusive writer window required')
     pre = plan(k, package, root, components, spec_path)
     if pre['plan_id'] != expected: raise ValueError('stale combined capture plan')
@@ -216,6 +217,7 @@ def rollback_plan(k, root, txid):
 
 
 def rollback(k, root, txid, expected, exclusive):
+    k.instruction_barrier(root)
     if not exclusive: raise ValueError('exclusive writer window required')
     pre = rollback_plan(k, root, txid)
     if pre['status'] == 'NOOP':

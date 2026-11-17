@@ -300,7 +300,7 @@
     {
       "path": "docs/managed-kit-connections.md",
       "component": "core",
-      "sha256": "b9030312dc2bc916e08ff66458029ce3a9c641427841c30f09e760b6a65bc22b"
+      "sha256": "e58e93f1cc61d072ff0d19416f02a93cad753f9f9b1e52d97ad0f6f6632b8322"
     },
     {
       "path": "docs/managed-native-handoff.md",
@@ -4139,7 +4139,7 @@
     },
     {
       "path": "tests/connect/test_connect_project.py",
-      "sha256": "5248054e037b8fb71a1169d776e85e9c82f7abd33b27a292cda85f678c0a19fb",
+      "sha256": "50e2ca787a5edb76071c57c39a9dfebf26e270904a4a2279a396955a328c829c",
       "component": "core"
     },
     {
@@ -4166,6 +4166,11 @@
       "path": "tests/install/test_components.py",
       "sha256": "cd54f9364dbac1efdbd8db41c3fbcced9ff904f8cac3c91d611ef8afd56d42b4",
       "component": "core"
+    },
+    {
+      "path": "tests/install/test_instruction_update.py",
+      "component": "core",
+      "sha256": "dcff2cfa58cd8886f5afb817b5d0b4410c63931a7a5e6a81e8c0738825a6a8ac"
     },
     {
       "path": "tests/install/test_kit.py",
@@ -4370,7 +4375,7 @@
     {
       "path": "tools/capture_update.py",
       "component": "core",
-      "sha256": "e0d7c55d402f7cef8ccc94084ac58e172898c752578e4f6b4cabd2655f90b778"
+      "sha256": "9e145fcce47cdb1ea7fb3f203670850646cda4f6cc5f0f3526ba6cd67b27b7c0"
     },
     {
       "path": "tools/connect-capture.py",
@@ -4384,7 +4389,7 @@
     },
     {
       "path": "tools/connect-project.py",
-      "sha256": "7392d43ed89aa56480e56b61eacf27b75e3eae1307146807f635a04c93f9245d",
+      "sha256": "e7ea9d178dd83c834c0dac31522b29e453e80ea9fe63815b6890108c81574c0e",
       "component": "core"
     },
     {
@@ -4398,8 +4403,13 @@
       "component": "core"
     },
     {
+      "path": "tools/instruction_update.py",
+      "component": "core",
+      "sha256": "77f602d98ca569287b1f50f7d023ac2aabbcf18ce90610a8342f3b8f7b8338da"
+    },
+    {
       "path": "tools/kit.py",
-      "sha256": "cb305bc2e60f7ecae166f321a4294e2594a8b94426910dfb491ee0cd746a29c9",
+      "sha256": "4a9ed2d28183b4711d6d46fb398bc5e2dd3f22a8c6bff826aa09441ec34fbe6c",
       "component": "core"
     },
     {

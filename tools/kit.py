@@ -240,7 +240,20 @@ def guarded_write(path, expected, desired, data):
         if os.path.exists(temp):os.unlink(temp)
 
 
+def instruction_barrier(root):
+    """Registered instructions require the outer transaction, never a CLI bypass."""
+    root = safe_root(root)
+    state = root / STATE
+    if any((state / name).exists() for name in ('instruction-registration.json', 'instruction-update-pending.json')):
+        context = globals().get('_instruction_context')
+        pending_path = state / 'instruction-update-pending.json'
+        if (not isinstance(context, tuple) or len(context) != 2 or context[0] != str(root)
+                or not pending_path.exists() or read_json(pending_path) != {'id': context[1]}):
+            raise ValueError('registered instructions require owned outer update/rollback')
+
+
 def apply(package, root, components, expected_plan):
+    instruction_barrier(root)
     # Validate without writes first. A later locked recheck protects against stale plans.
     pre=plan(package,root,components)
     if pre['plan_id']!=expected_plan:raise ValueError('stale or wrong plan')
@@ -292,6 +305,7 @@ def rollback_plan(root, txid):
 
 
 def rollback(root,txid,expected_plan):
+    instruction_barrier(root)
     pre=rollback_plan(root,txid)
     if pre['status']=='NOOP':
         if pending(root)==txid:
@@ -368,6 +382,7 @@ def main():
     ap.add_argument('--component',action='append',default=[])
     ap.add_argument('--transaction');ap.add_argument('--plan-id')
     ap.add_argument('--capture-spec',type=Path,help='explicit initial global Claude capture registration; subsequent updates reconcile the pinned registration')
+    ap.add_argument('--instruction-spec',type=Path,help='explicit initial exact legacy-instruction migration; later normal updates reconcile pinned scope')
     ap.add_argument('--execute',action='store_true')
     ap.add_argument('--exclusive-window',action='store_true',help='confirm no uncoordinated writer during apply/restore')
     a=ap.parse_args()
@@ -382,6 +397,36 @@ def main():
         registered = a.capture_spec is not None or (a.root/STATE/'capture-registration.json').exists() or (a.root/STATE/'capture-update-pending.json').exists()
         if registered and capture is None:raise ValueError('capture update companion missing')
         if a.capture_spec and a.action not in ('plan','update'):raise ValueError('capture registration requires update')
+        instruction_path=Path(__file__).absolute().parent/'instruction_update.py'
+        instructions=None
+        instruction_registered = a.instruction_spec is not None or any((a.root/STATE/n).exists() for n in ('instruction-registration.json','instruction-update-pending.json'))
+        if instruction_registered:
+            if not instruction_path.exists(): raise ValueError('instruction update companion missing')
+            ins=importlib.util.spec_from_file_location('_factory_instruction_update',instruction_path)
+            instructions=importlib.util.module_from_spec(ins);ins.loader.exec_module(instructions)
+            if a.instruction_spec is not None and a.action not in ('plan','update'):
+                raise ValueError('instruction registration requires update')
+        # Rolled-back outer transactions remain addressable after registration restoration.
+        if a.action=='rollback' and not instructions and instruction_path.exists():
+            ins=importlib.util.spec_from_file_location('_factory_instruction_update',instruction_path)
+            candidate=importlib.util.module_from_spec(ins);ins.loader.exec_module(candidate)
+            if candidate.is_transaction(sys.modules[__name__],a.root,a.transaction): instructions=candidate
+        if instructions:
+            if a.action=='rollback':
+                if not a.transaction or not instructions.is_transaction(sys.modules[__name__],a.root,a.transaction):
+                    raise ValueError('registered instructions require outer rollback transaction')
+                out=instructions.rollback_plan(sys.modules[__name__],a.root,a.transaction)
+                if a.execute:
+                    if not a.exclusive_window or not a.plan_id: raise ValueError('plan id and exclusive writer window required')
+                    out=instructions.rollback(sys.modules[__name__],a.root,a.transaction,a.plan_id,True)
+            else:
+                if not a.package: raise ValueError('package required')
+                out=instructions.plan(sys.modules[__name__],a.package,a.root,a.component,a.instruction_spec,a.capture_spec)
+                if a.execute:
+                    if a.action!='update' or not current(a.root)['files']: raise ValueError('instruction migration requires installed update')
+                    if not a.exclusive_window or not a.plan_id: raise ValueError('plan id and exclusive writer window required')
+                    out=instructions.apply(sys.modules[__name__],a.package,a.root,a.component,a.instruction_spec,a.capture_spec,a.plan_id,True)
+            print(json.dumps(instructions.public(out),indent=2));return 1 if out.get('status')=='BLOCKED' else 0
         if a.action=='rollback':
             if not a.transaction:raise ValueError('transaction required')
             combined=capture is not None and capture.is_transaction(sys.modules[__name__],a.root,a.transaction)

@@ -177,6 +177,9 @@ def build_block(kit, adapter_rel, search_rel, project_root, task_index=None, glo
         "Kit entry rules (§subagent-stream-to-file / §silent-agent / §session-continuation) are "
         "imported from the canonical kit below; skill bodies are never copied into this project.",
         "",
+        f"Before work, skills or delegation, explicitly read `{kit['entry_rules']}`. "
+        "The @ import below is supported Claude syntax, not a claim that other hosts load it automatically.",
+        "",
         f"@{kit['entry_rules']}",
         "",
     ]

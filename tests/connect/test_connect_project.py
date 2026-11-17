@@ -66,6 +66,14 @@ class ConnectProject(unittest.TestCase):
             a += [f"--{k.replace('_','-')}", v]
         return a
 
+    def test_explicit_entry_read_is_portable_beside_claude_import(self):
+        rc, _ = run(self.base_args() + ['--apply'])
+        self.assertEqual(rc, 0)
+        text = (self.proj / 'AGENTS.local.md').read_text()
+        self.assertIn(f"Before work, skills or delegation, explicitly read `{self.kit}/rules/agent-entry.md`", text)
+        self.assertIn('not a claim that other hosts load it automatically', text)
+        self.assertIn(f"@{self.kit}/rules/agent-entry.md", text)
+
     def test_import_comment_and_prefix_are_not_imports(self):
         for text in ["# @AGENTS.local.md\n", "@AGENTS.local.md.other\n"]:
             new, action = cp.ensure_claude_import(text)
