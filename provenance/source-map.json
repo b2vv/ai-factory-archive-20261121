@@ -1004,14 +1004,15 @@
       "source": "~/.agents/skills/arch/code-review/SKILL.md",
       "destination": "skills/arch/code-review/SKILL.md",
       "source_sha256": "099e5d787801566f9cd81f2fab4a80e5f9dcda4d13c17b024989920e15cea9c1",
-      "sha256": "d5dda4a90f58bc18901a693d7114befb1819fcf8096adc31f843f4c0590e4391",
+      "sha256": "a39a9ca9290b9592e6c785c4362a75b104f36bcb74daa914d6501d223b8a79ad",
       "source_mode": "0o644",
       "transformations": [
         "Owner-authorized mandatory behavior-coverage reference: individual scoped mutations and CI-running plain tests; existing workflow preserved.",
         "Owner-authorized English translation; original identities/digests, compatibility literals and normative contracts preserved; translation is an authored adaptation, not original bytes.",
         "Inherited WIP adaptation reviewed under current user-authorized takeover; historical date/authorship unverified. Portable anti-pattern/process guidance; immutable source identity preserved.",
         "Inherited WIP adaptation reviewed under current user-authorized takeover; historical date/authorship unverified. Portable anti-pattern/process guidance; immutable source identity preserved.",
-        "Inherited historical attribution remains unverified; reviewed current takeover qualifies the portable adaptation."
+        "Inherited historical attribution remains unverified; reviewed current takeover qualifies the portable adaptation.",
+        "Owner-authorized authored final-review coverage mapping and explicit existing-ADR/material-decision assessments; local thresholds and independent axes preserved; no runtime enforcement claimed."
       ],
       "category": "shared",
       "previous_release_destination": "collection/agents/skills/arch/code-review/SKILL.md"
@@ -3976,7 +3977,7 @@
       "source": "~/.agents/ai-factory/feature-lifecycle.md",
       "destination": "ai-factory/feature-lifecycle.md",
       "source_sha256": "c01ea920e05f3eb03357d024f3499ec728b4866ba11ddafb0cc8cdaeec3bfd06",
-      "sha256": "f0a5063ca35e690ade5733ac8dfc3ca59a856350c9c61b5e91d776468d7a4758",
+      "sha256": "9c834bdd01031fb4aea6c5092a2692371938a79d75f3427d0374132341e25de6",
       "source_mode": "0o644",
       "transformations": [
         "home path and machine identifiers normalized",
@@ -3991,7 +3992,9 @@
         "Current authorized reminder/resume baseline preserved; security candidate rebased with canonical delivery states",
         "Owner-authorized English translation; original identities/digests, compatibility literals and normative contracts preserved; translation is an authored adaptation, not original bytes.",
         "Owner-authorized exact local-project reference cleanup under amendment seal 37569ea6af4bc15de3c3ddc4767797f57673fcb5a4bf390bfbc80e18cf52dfe4; source names, historical source digests, public/internal links and notices preserved; current bytes are authored adaptations.",
-        "Owner-authorized English section-anchor migration: redundant Cyrillic compatibility anchors removed and actual internal fragments migrated to existing English heading IDs; immutable original identities and prior adaptation history retained. See english-translations.json anchor_migration for exact source-bound mappings and removed historical literal records."
+        "Owner-authorized English section-anchor migration: redundant Cyrillic compatibility anchors removed and actual internal fragments migrated to existing English heading IDs; immutable original identities and prior adaptation history retained. See english-translations.json anchor_migration for exact source-bound mappings and removed historical literal records.",
+        "Owner-authorized authored whole-design-to-slice lifecycle and integrated acceptance clarification; existing record, independent lens contracts and historical source digests preserved; no copied project content or runtime adoption.",
+        "Owner-authorized authored final-review coverage mapping and explicit existing-ADR/material-decision assessments; local thresholds and independent axes preserved; no runtime enforcement claimed."
       ],
       "category": "full-plan-and-rules",
       "previous_release_destination": "collection/agents/ai-factory/feature-lifecycle.md"
@@ -4194,7 +4197,7 @@
       "source": "~/.agents/ai-factory/review-handoff.md",
       "destination": "ai-factory/review-handoff.md",
       "source_sha256": "d8dd6d8fbabac2e80f02a4525af328a6711b448ad756eee318af1b12fc5d8a6c",
-      "sha256": "d0393a01acb207feae9f112df726e7813c79ac20445713b55a92961af4d20740",
+      "sha256": "29f69cfd61d83f42e82c45d069eef0b5c8673cab13ca3de43d6d5b7e2935b037",
       "source_mode": "0o644",
       "transformations": [
         "0.4 layout relocation: package links/test imports updated; see layout migration map",
@@ -4202,7 +4205,9 @@
         "Proposed authored security adapter navigation and explicit review delivery/completion states; no runtime adoption",
         "Current authorized reminder/resume baseline preserved; security candidate rebased with canonical delivery states",
         "Owner-authorized English translation; original identities/digests, compatibility literals and normative contracts preserved; translation is an authored adaptation, not original bytes.",
-        "Owner-authorized English section-anchor migration: redundant Cyrillic compatibility anchors removed and actual internal fragments migrated to existing English heading IDs; immutable original identities and prior adaptation history retained. See english-translations.json anchor_migration for exact source-bound mappings and removed historical literal records."
+        "Owner-authorized English section-anchor migration: redundant Cyrillic compatibility anchors removed and actual internal fragments migrated to existing English heading IDs; immutable original identities and prior adaptation history retained. See english-translations.json anchor_migration for exact source-bound mappings and removed historical literal records.",
+        "Owner-authorized authored whole-design-to-slice lifecycle and integrated acceptance clarification; existing record, independent lens contracts and historical source digests preserved; no copied project content or runtime adoption.",
+        "Owner-authorized authored final-review coverage mapping and explicit existing-ADR/material-decision assessments; local thresholds and independent axes preserved; no runtime enforcement claimed."
       ],
       "category": "full-plan-and-rules",
       "previous_release_destination": "collection/agents/ai-factory/review-handoff.md"

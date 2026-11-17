@@ -194,7 +194,7 @@
     },
     {
       "path": "ai-factory/feature-lifecycle.md",
-      "sha256": "f0a5063ca35e690ade5733ac8dfc3ca59a856350c9c61b5e91d776468d7a4758",
+      "sha256": "9c834bdd01031fb4aea6c5092a2692371938a79d75f3427d0374132341e25de6",
       "component": "core"
     },
     {
@@ -219,7 +219,7 @@
     },
     {
       "path": "ai-factory/pre-code-checkpoint.md",
-      "sha256": "dd29ff5706e6e339eda3d95b14723a7015ce73e2a8a5c3339e759e282b8a4abd",
+      "sha256": "c6cdd8dac82dd6dd57a889ad8a4bc200624ffc0427a4555437db21a08ea36d90",
       "component": "core"
     },
     {
@@ -234,7 +234,7 @@
     },
     {
       "path": "ai-factory/review-handoff.md",
-      "sha256": "d0393a01acb207feae9f112df726e7813c79ac20445713b55a92961af4d20740",
+      "sha256": "29f69cfd61d83f42e82c45d069eef0b5c8673cab13ca3de43d6d5b7e2935b037",
       "component": "core"
     },
     {
@@ -300,7 +300,7 @@
     {
       "path": "docs/managed-kit-connections.md",
       "component": "core",
-      "sha256": "cd0f1bdb0c8435abbda8e0ca53e848f6a67be72e66195f3381dbcaa7347ac83d"
+      "sha256": "b9030312dc2bc916e08ff66458029ce3a9c641427841c30f09e760b6a65bc22b"
     },
     {
       "path": "docs/managed-native-handoff.md",
@@ -479,7 +479,7 @@
     },
     {
       "path": "examples/checkpoint/sprint-batch.md",
-      "sha256": "05dd1072925c8e53ce34d8dd69ac08231fd89172af053aac6d46504baec90507",
+      "sha256": "acd0a24f3a10852a8b220dc548eee75a038d8a884d6a6e898a8dfd3955d6d947",
       "component": "core"
     },
     {
@@ -599,7 +599,7 @@
     },
     {
       "path": "provenance/source-map.json",
-      "sha256": "8de70672a24f966cfc8e17010f99705e41129bc94cb75e795126dc75e317c93a",
+      "sha256": "000372a2c8151ba35015fb9bb7b581fbcfa9416466a3b7f0953bef27a37e8c6b",
       "component": "core"
     },
     {
@@ -2604,7 +2604,7 @@
     },
     {
       "path": "skills/arch/code-review/SKILL.md",
-      "sha256": "d5dda4a90f58bc18901a693d7114befb1819fcf8096adc31f843f4c0590e4391",
+      "sha256": "a39a9ca9290b9592e6c785c4362a75b104f36bcb74daa914d6501d223b8a79ad",
       "component": "skills"
     },
     {
@@ -4139,7 +4139,7 @@
     },
     {
       "path": "tests/connect/test_connect_project.py",
-      "sha256": "e53aa6c259cd17de432f0c4b249588592220354461f0861636f375b198be9063",
+      "sha256": "5248054e037b8fb71a1169d776e85e9c82f7abd33b27a292cda85f678c0a19fb",
       "component": "core"
     },
     {
@@ -4384,7 +4384,7 @@
     },
     {
       "path": "tools/connect-project.py",
-      "sha256": "9c3554b497e3bfc3423f888dc7efc676b891854c61b71c03f72116158e449372",
+      "sha256": "7392d43ed89aa56480e56b61eacf27b75e3eae1307146807f635a04c93f9245d",
       "component": "core"
     },
     {

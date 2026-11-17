@@ -19,6 +19,8 @@ The selected skill retains its contract: [grilling](../skills/plan/grilling/SKIL
 
 ## Bind critique to the plan, not to the conversation
 
+The [whole-design-to-slice route](feature-lifecycle.md#whole-design-bounded-slices-one-acceptance) binds the current design/roadmap pointer, selected slice, predecessor outputs and exclusions to this checkpoint. A cold-plan check reads the pinned plan and referenced evidence, not hidden author conversation. It supplements the selected independent planning gate; it does not replace its required lenses.
+
 The existing checkpoint is also the decision surface: record what is known, assumed, undecided and excluded before code. No second tracker is needed. Plan critique happens before the dependent implementation; implementation review remains separate. Small can retain a justified local N/A, never a silent waiver of a stronger local gate.
 
 Use the selected versioned local critic prompt or [the generic plan critic](../prompts/plan-critic.md). Record prompt path/version/hash and its pinned release, critic reference, plan path/version/SHA-256 and the target root/HEAD plus relevant dirty/untracked hashes. Store raw findings or a durable pointer, each finding's disposition/evidence, the verdict and its precise scope. ACCEPTED with an open blocker is invalid. Changed prompt instructions require checking applicability; an old verdict is not approval under a new prompt by implication. Original skill contracts retain their required lenses.

@@ -69,6 +69,10 @@ reference and the pinned evidence, with Standards assessing test requirements an
 Spec assessing whether tests discriminate the requested behavior. Reviewer source
 remains read-only. Missing execution evidence stays BLOCKED/NOT_TESTED.
 
+### Final-review coverage and decisions
+
+Read [final-review coverage and ADR decisions](../../../ai-factory/review-handoff.md#final-review-coverage-and-adr-decisions) before dispatch. Include that contract and the relevant decision sources in both pinned reviewer packages. Standards reports existing-ADR compliance/freshness and new decision-material disposition; Spec checks those decisions against requested behavior and acceptance. Preserve eight coverage questions within these two independent axes, not eight new reviewers. Require explicit evidence or justified N/A for both ADR checks; preserve local drafting/approval timing and do not manufacture an ADR for a trivial change. Aggregation must retain these results and unresolved owners, not hide them behind an overall PASS.
+
 ### 4. Spawn both sub-agents in parallel
 
 **Standards sub-agent prompt** should include:

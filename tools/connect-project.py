@@ -107,7 +107,61 @@ def kit_identity(managed_root):
     }
 
 
-def build_block(kit, adapter_rel, search_rel, project_root, task_index=None):
+GLOBAL_ROUTES = (
+    "ai-factory/ai-factory-plan.md", "ai-factory/workflow.md",
+    "ai-factory/pre-code-checkpoint.md", "ai-factory/review-handoff.md",
+)
+ADAPTER_ROUTES = (".ai/project/adapter.md", ".ai/agents/ai-factory.md",
+                  "work/rules/ai-factory.md", "docs/development/ai-factory.md")
+SEARCH_ROUTES = (".ai/project/capture-search.md", ".ai/agents/capture-search.md")
+
+
+def route_reference(project, value):
+    """Validate a pointer without copying its contents into output or generated files.
+
+    Explicit absolute references remain supported. Symlinks (including ancestors),
+    traversal, markup and special files are deliberately not accepted.
+    """
+    if not isinstance(value, str) or not re.fullmatch(r"[A-Za-z0-9_./ -]+", value):
+        raise ValueError("route must be a plain Markdown file path")
+    ref = Path(value)
+    if ref.suffix != '.md' or str(ref) != value:
+        raise ValueError("route must be a canonical Markdown file path")
+    path = installer.absolute(ref if ref.is_absolute() else project / installer.relative(value))
+    before = installer.signature(path)
+    if before is None:
+        raise ValueError("route file is missing")
+    if not before['mode'] & 0o444 or not os.access(path, os.R_OK):
+        raise ValueError("route file is not readable")
+    raw = installer.regular(path)
+    if raw is None:
+        raise ValueError("route disappeared while planning")
+    raw.decode('utf-8')
+    if installer.digest(raw) != before['sha256'] or installer.signature(path) != before:
+        raise ValueError("route changed while planning")
+    return path, before
+
+
+def select_route(project, explicit, candidates, label, baseline):
+    value = explicit
+    if value is None:
+        for candidate in candidates:
+            # lexists also finds dangling symlinks: never silently downgrade a broken route.
+            if os.path.lexists(project / candidate):
+                value = candidate
+                break
+    if value is not None:
+        try:
+            path, signature = route_reference(project, value)
+        except (ValueError, OSError, UnicodeError) as exc:
+            raise ValueError(f"{label}: invalid, missing or unreadable route ({type(exc).__name__})") from exc
+        if path in baseline and baseline[path] != signature:
+            raise ValueError(f"{label}: route changed since destination snapshot")
+        baseline[path] = signature
+    return value
+
+
+def build_block(kit, adapter_rel, search_rel, project_root, task_index=None, global_only=False):
     """The managed block body (no markers). Deterministic given inputs."""
     lines = [
         "## AI Factory connection (managed)",
@@ -134,7 +188,13 @@ def build_block(kit, adapter_rel, search_rel, project_root, task_index=None):
             "Keep readiness, handoff and evidence in that primary record; do not create a second tracker.",
             "",
         ])
-    if adapter_rel:
+    if global_only:
+        lines.extend([
+            "<!-- ai-factory-route: global-only -->",
+            "Factory workflow: global-only; existing project architecture, rules and task records remain authoritative.",
+            *[f"Shared Factory reference: `{Path(kit['managed_root']) / name}`." for name in GLOBAL_ROUTES],
+        ])
+    elif adapter_rel:
         lines.append(f"Project adapter (local routing, authoritative over kit defaults): `{adapter_rel}`.")
     else:
         lines.append("Project adapter: none found in this checkout (worktree/main may differ).")
@@ -402,7 +462,9 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--managed-root", required=True, help="installed kit root (where kit.py installed the package)")
     ap.add_argument("--project", required=True, help="project root: a checkout OR an explicit worktree path")
-    ap.add_argument("--adapter", help="project-relative (or absolute, for a worktree) path to the local adapter")
+    routing = ap.add_mutually_exclusive_group()
+    routing.add_argument("--adapter", help="existing readable project-relative or explicit absolute Markdown adapter")
+    routing.add_argument("--global-only", action="store_true", help="use installed shared workflow without a local Factory adapter")
     ap.add_argument("--search-contract", help="path to the read-only search contract (e.g. .ai/project/capture-search.md)")
     group = ap.add_mutually_exclusive_group()
     group.add_argument("--task-index", help="existing project-relative Markdown task index; retained on future reconnects")
@@ -430,20 +492,47 @@ def main(argv=None):
         return 1
     report["kit"] = kit
 
-    # resolve adapter / search references (paths only; never copy bodies or secrets)
-    adapter_rel = a.adapter
-    if not adapter_rel:
-        for cand in (".ai/project/adapter.md", ".ai/agents/ai-factory.md", "work/rules/ai-factory.md",
-                     "docs/development/ai-factory.md"):
-            if (project / cand).exists():
-                adapter_rel = cand
-                break
-    search_rel = a.search_contract
-    if not search_rel:
-        for cand in (".ai/project/capture-search.md", ".ai/agents/capture-search.md"):
-            if (project / cand).exists():
-                search_rel = cand
-                break
+    # An explicit global-only choice survives ordinary reconnect/update. An explicit
+    # adapter is the only way to opt back into local routing; never infer from .ai.
+    try:
+        existing_agents = read_text(project / 'AGENTS.local.md') if (project / 'AGENTS.local.md').exists() else None
+        validate_markers(existing_agents)
+        global_only = a.global_only
+        if existing_agents and BEGIN in existing_agents and a.adapter is None:
+            managed = existing_agents.split(BEGIN, 1)[1].split(END, 1)[0]
+            route_markers = [line for line in managed.splitlines() if 'ai-factory-route:' in line]
+            if route_markers:
+                if route_markers != ['<!-- ai-factory-route: global-only -->']:
+                    raise ValueError('ambiguous managed routing marker')
+                global_only = True
+
+    except (ValueError, OSError, UnicodeError) as exc:
+        report['status'] = 'BLOCKED'
+        report['conflicts'].append(str(exc))
+        print(json.dumps(report, indent=2, ensure_ascii=False))
+        return 1
+
+    # Validate all referenced files before planning any publication. Their snapshots
+    # join destination guards so removal/drift cannot yield a false-green apply.
+    try:
+        adapter_rel = select_route(project, a.adapter, () if global_only else ADAPTER_ROUTES,
+                                   "adapter", baseline)
+        search_rel = select_route(project, a.search_contract, SEARCH_ROUTES,
+                                  "search-contract", baseline)
+        if global_only:
+            installed = installer.current(Path(kit['managed_root']))
+            for name in GLOBAL_ROUTES:
+                if name not in installed['files']:
+                    raise ValueError("global workflow reference is not installed")
+                select_route(Path(kit['managed_root']), name, (), "global workflow", baseline)
+    except (ValueError, OSError, UnicodeError) as exc:
+        report['status'] = 'BLOCKED'
+        report['conflicts'].append(str(exc))
+        print(json.dumps(report, indent=2, ensure_ascii=False))
+        return 1
+    report['routes'] = {'mode': 'global-only' if global_only else 'local',
+                        'adapter': adapter_rel, 'search_contract': search_rel,
+                        'validation': 'readable-files-only; contents, endpoint and authorization not verified'}
 
     # --- AGENTS.local.md ---
     agents_p = project / "AGENTS.local.md"
@@ -461,7 +550,7 @@ def main(argv=None):
     if pointer_baseline:
         baseline[pointer_baseline[0]] = pointer_baseline[1]
     report["task_index"] = task_index
-    block_body = build_block(kit, adapter_rel, search_rel, project, task_index)
+    block_body = build_block(kit, adapter_rel, search_rel, project, task_index, global_only)
     conflicts = detect_unmanaged_import(agents_text)
     for c in conflicts:
         report["conflicts"].append(f"AGENTS.local.md has an UNMANAGED kit import outside the managed block: `{c}` "

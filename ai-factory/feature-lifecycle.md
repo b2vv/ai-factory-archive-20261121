@@ -13,6 +13,46 @@ Portable onboarding and manifest: [onboarding.md](onboarding.md). Separate norma
 
 A task branch and one writer in the main repository follow the [branch ownership contract](workflow.md#task-branches); runtime isolation is separate from Git isolation.
 
+## Whole design, bounded slices, one acceptance
+
+Keep the authoritative design or roadmap where the project already keeps it,
+whether in `docs/`, `work/` or another existing record. It owns the intended whole,
+constraints and later work. The current task record owns execution of one agreed
+slice: link the design and its approved revision, name the included outcome,
+exclusions, required predecessor outputs and affected seams. Do not copy the design,
+move tasks to match another repository, or create another index/status mirror.
+A small task may express both levels in the same short record.
+
+Follow the existing stages below as a connected route, not an extra pipeline:
+
+1. **Whole-design check:** examine cross-component promises, dependencies and
+   conflicting decisions before selecting a slice. Optional task-specific lenses
+   in the existing design focus attention; they do not limit independent scrutiny.
+2. **Cold-plan check:** can a fresh implementer deliver the selected slice from the
+   pinned plan and referenced evidence without guessing? Resolve material contract
+   gaps before dependent work; keep independent work within its own readiness.
+   Full `plan-critique` retains four independent parallel lenses and consolidation
+   before the dependent implementation; the cold-reader question is not a substitute.
+3. **Implementation:** execute the agreed phases and their checks, recording actual
+   outcomes and deviations in the current task record.
+4. **Independent implementation review:** retain the selected skills' exact
+   contracts; selected `code-review` has separate Standards and Spec axes. The
+   lifecycle stages are sequential, not an instruction to serialize or collapse
+   those reviewers or move planning critique after implementation.
+5. **Integrated acceptance:** after the applicable checks and independent verdicts,
+   verify that the delivered slice works across its affected boundaries and matches
+   the accepted whole-design constraints. Individual green components do not prove
+   the composition. Name the actual integration evidence, remaining exclusions and
+   untested boundaries; do not claim future slices are delivered.
+
+Record the current stage, required lens applicability/results, raw findings pointers,
+open blockers and next owner in the existing primary record. The integrated
+conclusion references, rather than replaces or averages, independent verdicts.
+Use [proportional readiness](pre-code-checkpoint.md) and
+[direction reconciliation](task-continuation.md) when the design or dependencies
+change. Small/local routes keep justified N/A choices and stronger local gates;
+this sequence does not mandate new documents, agents or a second review cycle.
+
 ## Before code: explicit task readiness
 
 Use the [pre-code checkpoint](pre-code-checkpoint.md) in the existing task/plan: scope/acceptance, proportional grilling and decisions, dependencies, scoped fresh impact or explicit file fallback, required independent planning gate, and READY/BLOCKED. Batch approval is not blanket READY. Small stays short; resume revalidates only the affected scope. Existing stronger local contracts remain. This is a protocol requirement, not automatic agent/CI enforcement.
@@ -109,7 +149,7 @@ Run the selected skill with its own gates, not just its name in the journal. `ct
 - **Skills:** local review first. If global [code-review](../skills/arch/code-review/SKILL.md) — `$code-review` / `/code-review` — is selected, two independent axes: Standards and Spec. [crg-review-changes](../skills/crg/crg-review-changes/SKILL.md) — `$crg-review-changes` / `/crg-review-changes` may provide impact context, not an independent verdict by itself.
 - **Applicability:** for changes to abstractions, responsibilities, dependencies or duplication (including test helpers), explicitly assess [pattern-architecture-review](../skills/pattern-architecture-review/SKILL.md) — `$pattern-architecture-review` / `/pattern-architecture-review`. In the current plan/report record a short `applied` with an evidence link or `N/A` with a reason; ordinary docs/typo edits without such a change do not need this pass. Local review is not a full equivalent of specialized lenses. Preserve local precedence; combine the required assessment with independent review of the same pinned diff or add only missing lenses as a separate supplement, without repeating already confirmed checks/cycles.
 - **Owner:** independent reviewer in a fresh context; the author provides sources, not self-review as a replacement.
-- **Result:** raw findings with file:line, evidence, confidence and blocking status; separate verdict for the required axes.
+- **Result:** raw findings with file:line, evidence, confidence and blocking status; separate verdict for the required axes. Cover the [final-review questions and both ADR checks](review-handoff.md#final-review-coverage-and-adr-decisions) in that same report; omitted ADR assessment is not N/A.
 - **Gate → next:** no open blocking findings; missing/empty reviewer → BLOCKED, not clean review. Do not invent a spec; mark absence skipped/BLOCKED depending on the contract. Next 9 if findings, otherwise 10.
 
 ### 9. Fixes and repeated gate

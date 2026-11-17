@@ -68,6 +68,68 @@ The reviewer works independently: reads pinned acceptance/contracts, diff and so
 
 Each finding: `file:line`, specific consequence, evidence/reproduction or verification method, blocking/nonblocking, confidence. Verdict: reviewer reference, package/snapshot ID, checked scope/axes, findings, checks/evidence and limitation. An absent/empty/incomplete response means **review NOT_TESTED, required gate BLOCKED**. The author does not present self-review as an independent PASS. Helper structural validation does not prove human/agent independence or the truth of its declarations.
 
+## Final-review coverage and ADR decisions
+
+These eight coverage questions belong in the existing independent review, not
+in eight new agents or a second tracker. The four pre-code planning lenses remain
+separate. With `code-review`, Standards owns rules/documentation/decision hygiene
+and Spec owns acceptance/plan behavior; both may flag evidence crossing that
+boundary. Keep their verdicts separate and reuse executed evidence, not duplicate
+runs. Local review contracts take precedence; record coverage in their existing
+report with evidence or explicit N/A and a reason. An omitted question is not N/A.
+
+| Coverage question | Existing route / required evidence |
+|---|---|
+| Gate | Applicable checks and actual exit/verdict on the pinned snapshot; unrun required checks remain BLOCKED/NOT_TESTED. |
+| Plan adherence | Acceptance, selected design slice, scope and justified deviations; a journaled deviation is not automatically valid or invalid. |
+| Rule compliance | Applicable repository rules and contracts, including accepted ADR constraints; cite the rule behind a violation. |
+| ADR material | The two decision checks below, with candidates, dispositions and owner where required. |
+| Doc integrity | Affected references, contracts and factual ADR text remain accurate after renames/removals; inspect affected existing docs, not only added docs. |
+| Prose budget | One authoritative home for durable reasoning; point instead of repeating. Keep process history in the task record, not production documentation. |
+| Test value | Changed tests discriminate required behavior, use valid oracles and justified seams, and add coverage rather than redundant assertions. Apply existing behavior-coverage requirements. |
+| Lean implementation | Reuse existing seams when appropriate; identify unnecessary duplication or speculative abstraction with concrete impact, not an automatic refactor mandate. Use existing pattern-review applicability. |
+
+The reviewer explicitly records **both** ADR checks on the final snapshot:
+
+1. **Existing decisions:** find the repository's decision index/rules and inspect
+   the relevant accepted ADRs (including applicable superseding decisions). Cite
+   paths/status and assess compliance plus factual freshness against the changed
+   behavior. If none apply, record N/A with the searched locations and why this
+   scope has no relevant decision. Missing/unreadable required decision evidence
+   is BLOCKED, not N/A. A green test cannot waive an accepted decision. Separate a
+   factual correction from changing the decision or its rejected alternatives;
+   route the latter through the local supersession/approval process, not a silent
+   historical rewrite.
+2. **Decision material:** assess material choices introduced or changed by the
+   diff against the repository's ADR threshold. Record candidate and rationale,
+   existing ADR coverage, or N/A with a scope-specific reason. Do not create an ADR
+   for every edit, recap or TODO. If no threshold exists, propose the
+   [four-gate criteria](repo-evidence.md#adr-gates) for owner agreement rather than
+   silently imposing them; an unresolved material decision has an owner and is
+   not reported as a completed decision gate. Validate any ADR draft against the
+   applicable threshold. If local rules defer drafting to codification, preserve
+   the promote list and owner: absence of a draft is not itself a finding, but
+   required codification/acceptance must close at its local stage before DONE.
+
+Put results in the same review/task record: `existing ADRs: paths/status + verdict
+or N/A(reason); decision material: candidates/disposition + evidence or N/A(reason);
+required follow-up: owner + stage`. The author supplies navigation; the independent
+reviewer verifies the sources and disposition. Silence or a generic “ADR checked”
+without scope/evidence is incomplete review. This is an instruction contract, not
+a claim that a helper or CI automatically detects architectural decisions.
+
+## Integrated acceptance without a second tracker
+
+In the existing primary record, keep each required lens/axis verdict and its scoped
+raw evidence identifiable. The completion owner then records whether the composed
+slice meets its acceptance and the referenced design constraints, with executed
+cross-boundary checks or an explicit NOT_TESTED/BLOCKED limit. A summary is navigation,
+not a replacement for the original findings or permission to soften blockers.
+Do not turn separate verdicts into a majority vote or count partial PASS as an
+end-to-end result. Use the [lifecycle route](feature-lifecycle.md#whole-design-bounded-slices-one-acceptance)
+without creating a parallel review ledger. Required unresolved checks block DONE;
+optional out-of-scope boundaries remain named exclusions, not fabricated failures.
+
 ## Changes after review
 
 PASS applies only to the reviewed snapshot/scope. After fixes, prepare a final delta against the reviewed snapshot; the reviewer determines affected criteria/checks and gives a verdict on the final package ID. Unchanged evidence may be explicitly accepted if inputs have not changed. Do not repeat the entire gate for an irrelevant edit unless the local contract requires it. Do not carry an old PASS over to changed acceptance/diff/untracked files. A base/HEAD change requires provenance verification, not automatically repeating all tests. The reviewer separately confirms expanded/narrowed scope; new relevant files must be included.

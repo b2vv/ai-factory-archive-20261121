@@ -84,6 +84,28 @@ requires a reviewed surgical migration, not duplicate imports or replacement of
 whole local files. Keep local entry files private through the supported ignore
 rules. Preserve existing project author changes and stronger local acceptance.
 
+Adapter and read-only search-contract pointers are dependencies, not arbitrary labels.
+Both explicit and autodetected pointers must name existing readable regular Markdown
+files before planning or applying. A directory, dangling link or missing explicit
+path blocks the connection; the mere presence of `.ai/` does not select a route.
+Inputs are checked again before publication. This guards observed drift, not a
+cross-process lock: coordinate writers for the entire apply window.
+
+When no local Factory adapter is needed, select `--global-only` explicitly. The
+managed block then points to the installed kit's workflow, pre-code checkpoint and
+review handoff. This choice is retained by subsequent reconnects; an explicit
+`--adapter` switches back to a validated local adapter. Project architecture, task
+records and stronger local rules remain
+in force. This mode does not create a local adapter, copy shared rules or invent an
+archive route. An existing search-only contract can still be supplied separately.
+Do not restore an obsolete version-pinned adapter merely to satisfy a stale link.
+
+The connector owns only its managed blocks. Historical links outside those blocks
+require a reviewed, backed-up, narrowly scoped migration preserving all unrelated
+text. After update, verify referenced documents are readable, not only that hashes
+match or a repeat plan says NOOP. A search-contract file being readable proves its
+availability, not credential authorization, endpoint health or complete search.
+
 For explicit task navigation, add `--task-index work/tasks.md` (or the project's
 existing Markdown index) to the connector plan, review it, then apply. The target
 must already exist inside the project; its bytes are never copied or rewritten.

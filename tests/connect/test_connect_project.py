@@ -33,7 +33,11 @@ def make_kit(base, version="0.8.0-alpha.1+codex-events.1", manifest_body="M1"):
     txid = "a" * 32
     (root / ".ai-factory-state").chmod(0o700)
     (root / "checksums.sha256").write_text("synthetic fixture\n")
-    files={n:cp.installer.signature(root/n) for n in ["rules/agent-entry.md","release-manifest.json","checksums.sha256"]}
+    for name in cp.GLOBAL_ROUTES:
+        target = root / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text("# shared workflow\n")
+    files={n:cp.installer.signature(root/n) for n in ["rules/agent-entry.md","release-manifest.json","checksums.sha256", *cp.GLOBAL_ROUTES]}
     installed={"version":version,"components":["core","capture-bridge"],"latest":txid,"files":files}
     manifest=cp.installer.read_json(root/"release-manifest.json")
     plan={"root":str(root),"version":version,"components":installed["components"],"files":files,"release_sha256":cp.installer.digest(cp.installer.encode(manifest))}
@@ -272,14 +276,275 @@ class ConnectProject(unittest.TestCase):
     def test_worktree_absolute_adapter(self):
         wt = self.tmp / "worktree"
         wt.mkdir()
-        abs_adapter = "/fixture/operator-project/.ai/project/adapter.md"
-        abs_search = "/fixture/operator-project/.ai/project/capture-search.md"
+        external = self.tmp / "operator-project"
+        external.mkdir()
+        abs_adapter = str(external / "adapter.md")
+        abs_search = str(external / "capture-search.md")
+        Path(abs_adapter).write_text("# local adapter\n")
+        Path(abs_search).write_text("# search contract\n")
         rc, rep = run(["--managed-root", str(self.kit), "--project", str(wt), "--git-root", str(wt),
                        "--adapter", abs_adapter, "--search-contract", abs_search, "--apply"])
         txt = (wt / "AGENTS.local.md").read_text()
         self.assertIn(abs_adapter, txt)
         self.assertIn(abs_search, txt)
         self.assertIn(f"@{self.kit}/rules/agent-entry.md", txt)
+
+    def test_explicit_routes_fail_closed(self):
+        for flag in ('--adapter', '--search-contract'):
+            for kind in ('missing', 'directory', 'unreadable', 'invalid-utf8', 'dangling', 'escape'):
+                with self.subTest(flag=flag, kind=kind):
+                    path = self.proj / (kind + '.md')
+                    if not path.exists() and not path.is_symlink():
+                        if kind == 'directory': path.mkdir()
+                        elif kind == 'unreadable':
+                            path.write_text('private'); path.chmod(0)
+                        elif kind == 'invalid-utf8': path.write_bytes(b'\xff')
+                        elif kind == 'dangling': path.symlink_to(self.tmp / 'absent.md')
+                        elif kind == 'escape':
+                            target = self.tmp / 'external.md'; target.write_text('outside')
+                            path.symlink_to(target)
+                    rc, report = run(self.base_args() + [flag, path.name, '--apply'])
+                    self.assertEqual(rc, 1)
+                    self.assertEqual(report['status'], 'BLOCKED')
+                    self.assertFalse((self.proj / 'AGENTS.local.md').exists())
+
+    def test_autodetected_invalid_routes_block(self):
+        for candidate in (*cp.ADAPTER_ROUTES, *cp.SEARCH_ROUTES):
+            with self.subTest(candidate=candidate):
+                path = self.proj / candidate
+                path.parent.mkdir(parents=True, exist_ok=True); path.mkdir()
+                rc, report = run(self.base_args() + ['--apply'])
+                self.assertEqual(rc, 1)
+                self.assertFalse((self.proj / 'AGENTS.local.md').exists())
+                path.rmdir()
+
+    def test_dangling_autodetected_routes_block_before_writes(self):
+        for candidate in (cp.ADAPTER_ROUTES[0], cp.SEARCH_ROUTES[0]):
+            path = self.proj / candidate
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.symlink_to(self.tmp / 'missing-target.md')
+            rc, report = run(self.base_args() + ['--apply'])
+            self.assertEqual(rc, 1); self.assertEqual(report['status'], 'BLOCKED')
+            self.assertFalse((self.proj / 'AGENTS.local.md').exists())
+            path.unlink()
+
+    def test_autodiscovery_preserves_candidate_priority(self):
+        for candidate in cp.ADAPTER_ROUTES:
+            path = self.proj / candidate
+            path.parent.mkdir(parents=True, exist_ok=True); path.write_text('# adapter')
+        rc, report = run(self.base_args())
+        self.assertEqual(rc, 0)
+        self.assertEqual(report['routes']['adapter'], cp.ADAPTER_ROUTES[0])
+
+    def test_route_read_races_are_value_errors(self):
+        from unittest.mock import patch
+        path = self.proj / 'route.md'; path.write_text('# original')
+        before = cp.installer.signature(path)
+        changed = dict(before, sha256='0' * 64)
+        # Mock the read boundary, not the whole validator: independently exercise each
+        # check even when the surrounding signatures happen to remain stable (ABA).
+        for raw, signatures in ((None, [before, before]),
+                                (b'# replacement', [before, before]),
+                                (b'# original', [before, changed])):
+            with self.subTest(raw=raw, signatures=signatures):
+                with patch.object(cp.installer, 'signature', side_effect=signatures), \
+                     patch.object(cp.installer, 'regular', return_value=raw):
+                    with self.assertRaises(ValueError):
+                        cp.route_reference(self.proj, 'route.md')
+
+    def test_route_mode_and_access_checks_are_independent(self):
+        from unittest.mock import patch
+        path = self.proj / 'route.md'; path.write_text('# original')
+        before = cp.installer.signature(path)
+        with patch.object(cp.os, 'access', return_value=False):
+            with self.assertRaises(ValueError): cp.route_reference(self.proj, 'route.md')
+        # Privileged execution can read mode 000; the declared-readable contract must
+        # still reject it even if the effective access check succeeds.
+        with patch.object(cp.installer, 'signature', return_value=dict(before, mode=0)), \
+             patch.object(cp.os, 'access', return_value=True):
+            with self.assertRaises(ValueError): cp.route_reference(self.proj, 'route.md')
+
+    def test_four_adapter_layouts_and_ai_directory_only(self):
+        (self.proj / '.ai').mkdir()
+        rc, report = run(self.base_args())
+        self.assertEqual(rc, 0); self.assertIsNone(report['routes']['adapter'])
+        for candidate in cp.ADAPTER_ROUTES:
+            path = self.proj / candidate
+            path.parent.mkdir(parents=True, exist_ok=True); path.write_text('# adapter')
+            rc, report = run(self.base_args())
+            self.assertEqual(rc, 0); self.assertEqual(report['routes']['adapter'], candidate)
+            path.unlink()
+
+    def test_route_drift_before_apply_blocks_all_writes(self):
+        from unittest.mock import patch
+        for flag in ('--adapter', '--search-contract'):
+            for change in ('remove', 'replace'):
+                path = self.proj / 'route.md'; path.write_text('# original')
+                original = cp.verify_consistency
+                def drift(*args):
+                    result = original(*args)
+                    if change == 'remove': path.unlink()
+                    else: path.write_text('# changed')
+                    return result
+                with patch.object(cp, 'verify_consistency', side_effect=drift):
+                    with self.assertRaises(ValueError):
+                        run(self.base_args() + [flag, path.name, '--apply'])
+                self.assertFalse((self.proj / 'AGENTS.local.md').exists())
+
+    def test_global_only_readable_preserves_local_and_idempotent(self):
+        p = self.proj / 'AGENTS.local.md'; p.write_text('# user architecture stays\n')
+        args = self.base_args() + ['--global-only', '--search-contract', 'AGENTS.local.md', '--apply']
+        rc, report = run(args)
+        self.assertEqual(rc, 0)
+        content = p.read_text()
+        self.assertTrue(content.startswith('# user architecture stays\n'))
+        for route in cp.GLOBAL_ROUTES: self.assertIn(str(self.kit / route), content)
+        self.assertIn('global-only', content)
+        rc, report = run(args)
+        self.assertEqual(rc, 0); self.assertEqual(content, p.read_text())
+        self.assertEqual(report['routes']['mode'], 'global-only')
+
+    def test_global_only_retained_and_explicit_adapter_overrides(self):
+        run(self.base_args() + ['--global-only', '--apply'])
+        path = self.proj / cp.ADAPTER_ROUTES[0]
+        path.parent.mkdir(parents=True, exist_ok=True); path.write_text('# local')
+        rc, report = run(self.base_args() + ['--apply'])
+        self.assertEqual(rc, 0); self.assertEqual(report['routes']['mode'], 'global-only')
+        self.assertIsNone(report['routes']['adapter'])
+        self.assertEqual(report['actions'][0]['action'], 'noop')
+        rc, report = run(self.base_args() + ['--adapter', cp.ADAPTER_ROUTES[0], '--apply'])
+        self.assertEqual(rc, 0); self.assertEqual(report['routes']['mode'], 'local')
+        self.assertNotIn('ai-factory-route: global-only', (self.proj / 'AGENTS.local.md').read_text())
+
+    def test_existing_markup_suffix_and_noncanonical_routes_rejected(self):
+        # Real files are essential: an absent target would mask a missing syntax guard.
+        for name in ('foo`bar.md', 'foo\nbar.md', 'file.txt', 'file.md', 'credential.md'):
+            (self.proj / name).write_text('# valid UTF-8 contents')
+        (self.tmp / 'outside.md').write_text('# existing external file')
+        values = ('foo`bar.md', 'foo\nbar.md', 'file.txt', './file.md', 'credential.md',
+                  '../outside.md', str(self.proj) + '//file.md')
+        for value in values:
+            for flag in ('--adapter', '--search-contract'):
+                with self.subTest(flag=flag, value=repr(value)):
+                    rc, report = run(self.base_args() + [flag, value, '--apply'])
+                    self.assertEqual(rc, 1)
+                    self.assertEqual(report['status'], 'BLOCKED')
+                    self.assertFalse((self.proj / 'AGENTS.local.md').exists())
+                    self.assertFalse((self.proj / 'CLAUDE.local.md').exists())
+
+    def test_route_cannot_rebaseline_destination(self):
+        from unittest.mock import patch
+        path = self.proj / 'AGENTS.local.md'; path.write_text('# original')
+        original = cp.kit_identity
+        def drift(*args):
+            result = original(*args); path.write_text('# concurrent edit'); return result
+        with patch.object(cp, 'kit_identity', side_effect=drift):
+            rc, report = run(self.base_args() + ['--search-contract', path.name, '--apply'])
+        self.assertEqual(rc, 1)
+        self.assertEqual(path.read_text(), '# concurrent edit')
+        self.assertFalse((self.proj / 'CLAUDE.local.md').exists())
+
+    def test_adapter_and_global_only_are_mutually_exclusive(self):
+        from contextlib import redirect_stderr
+        with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as raised:
+            run(self.base_args() + ['--adapter', 'adapter.md', '--global-only'])
+        self.assertEqual(raised.exception.code, 2)
+
+    def test_managed_routing_marker_validation_and_scope(self):
+        path = self.proj / 'AGENTS.local.md'
+        for body in ('<!-- ai-factory-route: unknown -->',
+                     '<!-- ai-factory-route: global-only -->\n<!-- ai-factory-route: global-only -->'):
+            path.write_text(cp.BEGIN + '\n' + body + '\n' + cp.END + '\n')
+            before = path.read_bytes()
+            rc, report = run(self.base_args() + ['--apply'])
+            self.assertEqual(rc, 1); self.assertEqual(report['status'], 'BLOCKED')
+            self.assertEqual(path.read_bytes(), before)
+            self.assertFalse((self.proj / 'CLAUDE.local.md').exists())
+        # Unmanaged text remains user-owned; it must neither activate nor block routing.
+        for text in ('<!-- ai-factory-route: global-only -->', '<!-- ai-factory-route: unknown -->'):
+            path.write_text(text + '\n')
+            rc, report = run(self.base_args())
+            self.assertEqual(rc, 0); self.assertEqual(report['routes']['mode'], 'local')
+            self.assertEqual(path.read_text(), text + '\n')
+
+    def test_outside_route_marker_with_managed_block_is_preserved_not_adopted(self):
+        path = self.proj / 'AGENTS.local.md'
+        rc, _ = run(self.base_args() + ['--apply'])
+        self.assertEqual(rc, 0)
+        original = path.read_text()
+        for marker in ('<!-- ai-factory-route: global-only -->', '<!-- ai-factory-route: unknown -->'):
+            path.write_text(marker + '\n' + original)
+            before = path.read_bytes()
+            rc, report = run(self.base_args() + ['--apply'])
+            self.assertEqual(rc, 0)
+            self.assertEqual(report['routes']['mode'], 'local')
+            self.assertEqual(report['actions'][0]['action'], 'noop')
+            self.assertEqual(path.read_bytes(), before)
+
+    def test_global_reference_must_belong_to_installed_receipt(self):
+        state = self.kit / '.ai-factory-state'
+        installed = json.loads((state / 'installed.json').read_text())
+        name = cp.GLOBAL_ROUTES[0]
+        del installed['files'][name]
+        (state / 'installed.json').write_text(json.dumps(installed))
+        receipt_path = state / 'receipts' / (installed['latest'] + '.json')
+        receipt = cp.installer.read_tx(receipt_path)
+        del receipt['plan']['files'][name]
+        cp.installer.write_tx(receipt_path, receipt)
+        self.assertTrue((self.kit / name).is_file())
+        # Consistent install state and valid bytes are not enough: unmanaged references
+        # must not be promoted into the global workflow contract.
+        cp.kit_identity(self.kit)
+        rc, report = run(self.base_args() + ['--global-only', '--apply'])
+        self.assertEqual(rc, 1); self.assertEqual(report['status'], 'BLOCKED')
+        self.assertFalse((self.proj / 'AGENTS.local.md').exists())
+
+    def test_route_contract_lists_and_metadata(self):
+        adapters = ('.ai/project/adapter.md', '.ai/agents/ai-factory.md',
+                    'work/rules/ai-factory.md', 'docs/development/ai-factory.md')
+        searches = ('.ai/project/capture-search.md', '.ai/agents/capture-search.md')
+        globals_ = ('ai-factory/ai-factory-plan.md', 'ai-factory/workflow.md',
+                    'ai-factory/pre-code-checkpoint.md', 'ai-factory/review-handoff.md')
+        self.assertEqual(cp.ADAPTER_ROUTES, adapters)
+        self.assertEqual(cp.SEARCH_ROUTES, searches)
+        self.assertEqual(cp.GLOBAL_ROUTES, globals_)
+        for candidate in searches:
+            path = self.proj / candidate
+            path.parent.mkdir(parents=True, exist_ok=True); path.write_text('# contract')
+            rc, report = run(self.base_args())
+            self.assertEqual(rc, 0)
+            self.assertEqual(report['routes'], {
+                'mode': 'local', 'adapter': None, 'search_contract': candidate,
+                'validation': 'readable-files-only; contents, endpoint and authorization not verified'})
+            path.unlink()
+        rc, report = run(self.base_args() + ['--global-only', '--apply'])
+        self.assertEqual(rc, 0)
+        text = (self.proj / 'AGENTS.local.md').read_text()
+        for name in globals_: self.assertIn(str(self.kit / name), text)
+
+    def test_installed_global_reference_must_be_utf8(self):
+        name = 'ai-factory/workflow.md'
+        (self.kit / name).write_bytes(b'\xff')
+        signature = cp.installer.signature(self.kit / name)
+        state = self.kit / '.ai-factory-state'
+        installed = json.loads((state / 'installed.json').read_text())
+        installed['files'][name] = signature
+        (state / 'installed.json').write_text(json.dumps(installed))
+        receipt_path = state / 'receipts' / (installed['latest'] + '.json')
+        receipt = cp.installer.read_tx(receipt_path)
+        receipt['plan']['files'][name] = signature
+        cp.installer.write_tx(receipt_path, receipt)
+        cp.kit_identity(self.kit)
+        rc, report = run(self.base_args() + ['--global-only', '--apply'])
+        self.assertEqual(rc, 1)
+        self.assertIn('global workflow', report['conflicts'][0])
+        self.assertFalse((self.proj / 'AGENTS.local.md').exists())
+
+    def test_global_only_requires_installed_workflow(self):
+        (self.kit / cp.GLOBAL_ROUTES[0]).unlink()
+        with self.assertRaises(ValueError):
+            run(self.base_args() + ['--global-only', '--apply'])
+        self.assertFalse((self.proj / 'AGENTS.local.md').exists())
 
     # 8. hooks / credentials are never touched
     def test_hooks_and_credentials_untouched(self):
