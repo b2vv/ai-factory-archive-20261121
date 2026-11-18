@@ -401,3 +401,9 @@ before implementation. The distilled taste-skill notice in anti-slop is unchange
 
 S9 adds the concept-card line to the frontend-design plan, built from evidence its
 plan already gathers and pointing to the anti-slop concept-fit reference.
+
+S5 adds to interface-review an unranked "Decisions for the owner" report section,
+the gating/stylistic gate rule, merged concept-fit outcomes under the visual lens,
+and an opt-in audit mode with `references/product-audit.md` (scope, discovery, role
+inventory, proposals; read-only). NN/g, Park et al. (arXiv) and Figma are cited,
+paraphrased, with links.

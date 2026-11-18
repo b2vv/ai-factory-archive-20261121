@@ -46,7 +46,13 @@ lens, invoke the corresponding skill directly (`ux-review` for usability, `anti-
      no grouping”) → ux-review's cited `[law] Common Region`/`[law] Proximity`/`[cog] Chunking` owns it,
      while anti-slop's “looks flat” collapses into corroboration.
    - **One observed defect = one finding** under the most specific lens; do NOT add severities.
-   - Rank together (blocker / major / minor), most severe first.
+   - Rank together (blocker / major / minor), most severe first; a `drift` from ux-review ranks like a violation.
+   - **Owner decisions** from the lenses (ux-review semantic-consistency decisions, open role questions)
+     are not findings: merge them into one unranked list, grouped by role and cause, each marked
+     *gating* or *stylistic* ([semantic-consistency](../ux-review/references/semantic-consistency.md) §5).
+   - **Concept fit** outcomes (compatibility and visual fit, kept separate) are merged under the visual
+     lens, which owns them ([concept fit](../anti-slop-design/references/concept-fit.md)); they are
+     not repeated or re-researched here.
 
 
 ## Measurement and rule priority
@@ -58,8 +64,17 @@ Conditionally reuse [ui-measurements](../ui-measurements/SKILL.md) for missing s
 ## Report and gate
 
 One ranked list. Each finding: lens+rule · what was observed and where (evidence) · source(URL) · fix.
+Then a separate section **Decisions for the owner** (unranked, grouped by role and cause; gating vs stylistic).
 Gate (as in the lenses): the interface is not “ready” until blocker+major is empty **or** each is a dated limitation explicitly
-accepted by the user (magnitude/mechanism). Run on a screenshot/live screen, not from memory.
+accepted by the user (magnitude/mechanism). An open **gating** decision blocks PASS (the affected check stays
+BLOCKED / NOT_TESTED); open **stylistic** decisions do not. Moving an open acceptance criterion or required
+evidence into the decisions section does not make it pass. Run on a screenshot/live screen, not from memory.
+
+## Audit mode (opt-in)
+
+Only when the task is an audit of an existing product (find logical inconsistencies across its components
+and propose changes that make meaning clearer), follow [product audit](references/product-audit.md). It is
+read-only, uses the same lenses, report and gate, and adds scope, discovery, role inventory and proposals.
 
 
 ## Diff / PR mode
