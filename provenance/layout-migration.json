@@ -69,9 +69,10 @@
         "Owner-authorized semantic-consistency guidance for the design skills, 2026-11-18; original identities retained.",
         "Owner-authorized semantic-consistency rules added as rules.md \u00a712 (2026-11-18); original identities retained.",
         "Owner-authorized semantic-consistency rule-pass outcomes (drift, owner decisions) and gate, 2026-11-18; original identities retained.",
-        "Owner-authorized role-map and observation-status pointers (semantic consistency), 2026-11-18; original identities retained."
+        "Owner-authorized role-map and observation-status pointers (semantic consistency), 2026-11-18; original identities retained.",
+        "Owner-authorized concept-fit pre-flight pointer, 2026-11-18; MIT notice and original identities retained."
       ],
-      "new_sha256": "0e9357ac44e0ca333de61c45b81aae98e201b883fabce69705e311027ec89b72"
+      "new_sha256": "b2ea79c504969ee53523a96ec79437699d860ea19915e83e935e2c37d5fb41b9"
     },
     {
       "old_path": "README.md",
@@ -524,9 +525,10 @@
         "Owner-authorized English section-anchor migration: redundant Cyrillic compatibility anchors removed and actual internal fragments migrated to existing English heading IDs; immutable original identities and prior adaptation history retained. See english-translations.json anchor_migration for exact source-bound mappings and removed historical literal records.",
         "Owner-authorized complete English adaptation: current historical documents, aliases, protocol labels and examples use English; immutable source identities and prior transformation history are retained in authenticated external evidence. See residual-english.json and english-translations.json schema 2.",
         "Current user-authorized takeover correction; immutable original hash retained.",
-        "Owner-authorized UI measurement integration; original historical hash retained."
+        "Owner-authorized UI measurement integration; original historical hash retained.",
+        "Owner-authorized concept-fit pre-flight pointer, 2026-11-18; MIT notice and original identities retained."
       ],
-      "new_sha256": "f47e729faea5693827879d40d0d39e07fb6363cffbd4cae7d6770b1986ec32a5"
+      "new_sha256": "5edabb89bc6da7cbb06288fc080024640f2f65eb7fd3199587449e4c8329d273"
     },
     {
       "old_path": "collection/agents/skills/arch/caveman/SKILL.md",

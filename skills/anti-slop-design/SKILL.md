@@ -115,6 +115,8 @@ Every rule has an **override path**. Avoid by default; override when the brand/b
 
 Record observed evidence, not an automatic style score. Applicable functional/accessibility requirements and agreed acceptance block readiness when failed or untested; contextual preferences require a reasoned design decision. Use [ui-measurements](../ui-measurements/SKILL.md) only for missing supported measurements in the existing evidence record. Do not count unsupported contrast, glyph clipping or unvisited states as PASS.
 
+This pre-flight is also applied **before implementation** to a variant shown for visual fit, next to its real neighbours; this skill owns that visual-fit verdict. The concept card, the separate compatibility and visual-fit outcomes and the evidence record are in [concept fit](references/concept-fit.md).
+
 - [ ] **Design read** announced (§0)?
 - [ ] **Dials** explicit and justified by the brief, not a silent baseline?
 - [ ] **Punctuation and typography** follow the project voice and content; no universal zero-em-dash rule?

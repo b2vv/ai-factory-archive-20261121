@@ -134,7 +134,7 @@
     },
     {
       "path": "PROVENANCE.md",
-      "sha256": "0e9357ac44e0ca333de61c45b81aae98e201b883fabce69705e311027ec89b72",
+      "sha256": "b2ea79c504969ee53523a96ec79437699d860ea19915e83e935e2c37d5fb41b9",
       "component": "core"
     },
     {
@@ -529,7 +529,7 @@
     },
     {
       "path": "provenance/authorized-additions.json",
-      "sha256": "135fcf12b1edc9db8638e0077693104ec39fc691416c36d425ac5cfe2c6078fa",
+      "sha256": "4d3714a40fed9cda996ce777ac49ae213e8159fddeeca5713dddbee19c24cdb9",
       "component": "core"
     },
     {
@@ -544,7 +544,7 @@
     },
     {
       "path": "provenance/layout-migration.json",
-      "sha256": "889b22c101fc30f30a60f562aa23f9e71698d4c34af28357e7b4e6569baf73cc",
+      "sha256": "6d3f3c071c4412f4b2828ce31cf804f7784103a6e1189950aaaf4c500b864d9f",
       "component": "core"
     },
     {
@@ -599,7 +599,7 @@
     },
     {
       "path": "provenance/source-map.json",
-      "sha256": "7f057d41e6baadb7c835dbfe08242015bd104469af20c4bd28ad51ee7c6d3ac7",
+      "sha256": "e9585f4efeacef984585fe4b36465f9ca0a4723ad6a402ca0c32cfa2dc797740",
       "component": "core"
     },
     {
@@ -2594,7 +2594,12 @@
     },
     {
       "path": "skills/anti-slop-design/SKILL.md",
-      "sha256": "f47e729faea5693827879d40d0d39e07fb6363cffbd4cae7d6770b1986ec32a5",
+      "sha256": "5edabb89bc6da7cbb06288fc080024640f2f65eb7fd3199587449e4c8329d273",
+      "component": "skills"
+    },
+    {
+      "path": "skills/anti-slop-design/references/concept-fit.md",
+      "sha256": "4ad05e987af9180874b2ee03fb4bcbe3a69fab3776ee05426c87b473c362fd0f",
       "component": "skills"
     },
     {

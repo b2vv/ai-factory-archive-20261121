@@ -393,3 +393,8 @@ drift counts in the readiness gate, gating decisions keep it BLOCKED.
 
 S6 points reference-ui-reconstruction §2/§6 to the role map and observation statuses
 of the shared reference and records internal reference conflicts with owner decisions.
+
+S8 adds `skills/anti-slop-design/references/concept-fit.md` (concept card, separate
+concept-compatibility and visual-fit outcomes, evidence record, accessibility rule)
+and states in the anti-slop pre-flight that it also applies to a shown variant
+before implementation. The distilled taste-skill notice in anti-slop is unchanged.

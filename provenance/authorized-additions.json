@@ -169,6 +169,11 @@
       "destination": "skills/ux-review/references/semantic-consistency.md",
       "sha256": "70923983683e7df6c198cf5212f18485023eefbaef2e73f7ed528ea8266e5e90",
       "kind": "Owner-authorized original semantic-consistency guidance (design skills); not upstream content; see PROVENANCE.md"
+    },
+    {
+      "destination": "skills/anti-slop-design/references/concept-fit.md",
+      "sha256": "4ad05e987af9180874b2ee03fb4bcbe3a69fab3776ee05426c87b473c362fd0f",
+      "kind": "Owner-authorized original semantic-consistency guidance (design skills); not upstream content; see PROVENANCE.md"
     }
   ],
   "adaptations": [
