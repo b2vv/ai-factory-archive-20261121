@@ -125,6 +125,11 @@ class BrowserMeasurements(unittest.TestCase):
    seen.append(r['checks'][0]['elements'][0]['values']['padding-top']);self.assertEqual(r['context']['colorScheme'],'dark')
    self.assertIn(r['actual']['media']['prefersColorScheme'],['dark','light','no-preference']);self.assertIn(r['actual']['media']['forcedColors'],['active','none'])
   self.assertEqual(seen,['4px','8px','12px','12px'])
+ def test_style_resolves_escaped_font_family_names_from_real_css(self):
+  body='<p class="a" style="font-family:\'Alpha\\\' Beta\', serif">a</p><p class="b" style="font-family:\'Alpha\\\\\', serif">b</p>'
+  r=self.observe([{'id':'a','kind':'style','selector':'.a','properties':['font-family']},{'id':'b','kind':'style','selector':'.b','properties':['font-family']}],body=body)
+  a,b=[c['elements'][0]['derived']['font-family-first'] for c in r['checks']]
+  self.assertEqual((a,b),("Alpha' Beta",'Alpha\\'));self.assertNotEqual(a,b)
  def test_style_rows_never_hide_behind_an_aggregate_pass(self):
   r=self.observe([{'id':'fit','kind':'fit','selector':'#fit'},{'id':'style','kind':'style','selector':'#absent','properties':['color']}])
   self.assertEqual((r['status'],r['styleStatus'],r['checks'][1]['status']),('PASS','NOT_TESTED','NOT_TESTED'))

@@ -399,6 +399,8 @@ const slot = lastNodes.flatMap(ln => props.map(p => [ln, p])).find(([ln, p]) => 
 slot[0].values[slot[1]] += 'c';
 const over = measureUI(cfg(...checks, last)); assert.equal(over.checks.at(-1).reason, 'budget'); assert.ok(styleArray(over) <= LIMIT);
 // a row that fits alone but not with the reserve of later checks becomes budget, and later rows too
+slot[0].values[slot[1]] = slot[0].values[slot[1]].slice(0, -1);   // back to exactly LIMIT
+assert.equal(styleArray(measureUI(cfg(...checks, last))), LIMIT);
 const withTail = measureUI(cfg(...checks, last, style({ id: 'tail', selector: '.m', limit: 2 })));
 assert.equal(withTail.checks.at(-2).reason, 'budget'); assert.equal(withTail.checks.at(-1).reason, 'budget'); assert.ok(styleArray(withTail) <= LIMIT);
 assert.ok(exact, 'a last style row landing exactly on the byte bound is kept');
@@ -416,3 +418,105 @@ assert.equal(r.status, 'OBSERVED'); assert.equal(r.styleStatus, 'NOT_TESTED');
 r = measureUI(cfg({ id: 'fit', kind: 'fit', selector: '#fit' })); assert.equal(r.styleStatus, undefined); assert.equal(r.actual.media, undefined);
 console.log('PASS aggregate excludes style rows; style-only never PASS');
 })();
+
+/* Whole serialized report bound (2 MiB), route echo cap, sparse properties, escaped font families. */
+(() => {
+const bytes = v => new TextEncoder().encode(v).length;
+const REPORT = 2097152;
+const HTML = 'http://www.w3.org/1999/xhtml';
+const ctx = (over = {}) => ({ revision: 'r', state: 's', fixture: 'f', evidence: 'e', route: '/x', settled: true, ...over });
+const reads = [];
+const recorder = name => new Proxy(function () {}, { get(_, k) { reads.push(name + '.' + String(k)); return undefined; }, apply() { reads.push(name + '()'); } });
+global.window = recorder('window'); global.document = recorder('document'); global.getComputedStyle = recorder('getComputedStyle');
+for (const properties of [Array(1), [, 'color'], ['color', , 'opacity']]) {
+  reads.length = 0;
+  assert.throws(() => measureUI({ context: ctx(), checks: [{ id: 'a', kind: 'style', selector: '.a', properties }] }), /Invalid UI measurement config/);
+  assert.deepEqual(reads, [], 'sparse properties rejected before page reads');
+}
+console.log('PASS sparse property arrays fail closed before page reads');
+
+let computed = {}, text = '', pv = null;   // pv: values returned by getPropertyValue, when set
+const el = (over = {}) => ({ namespaceURI: HTML, localName: 'div', parentElement: null, children: [], clientWidth: 5, clientHeight: 5,
+  scrollWidth: 5, scrollHeight: 5, get textContent() { return text; }, getClientRects: () => [{}], getAnimations: () => [],
+  getBoundingClientRect: () => ({ width: 5, height: 5 }), getAttribute: () => null, style: { length: 0, item: () => null }, ...over });
+const setPage = (pathname, nodes = [el()]) => {
+  global.window = { location: { pathname }, innerWidth: 390, innerHeight: 844, devicePixelRatio: 1, visualViewport: { scale: 1 } }; window.top = window;
+  global.document = { fonts: { status: 'loaded' }, adoptedStyleSheets: [], querySelectorAll: s => s === '*' || s === 'iframe, frame' || s === 'canvas' ? [] : nodes };
+};
+const base = { display: 'block', visibility: 'visible', opacity: '1', contentVisibility: 'visible', filter: 'none', backdropFilter: 'none', mixBlendMode: 'normal',
+  transform: 'none', perspective: 'none', clipPath: 'none', maskImage: 'none', webkitMaskImage: 'none', backgroundImage: 'none', backgroundBlendMode: 'normal',
+  backgroundClip: 'border-box', color: 'rgb(0, 0, 0)', backgroundColor: 'rgb(255, 255, 255)', textShadow: 'none', boxShadow: 'none', textIndent: '0px',
+  webkitTextFillColor: 'rgb(0, 0, 0)', webkitTextStrokeWidth: '0px', fontSize: '16px', fontWeight: '400', overflowX: 'visible', overflowY: 'visible', content: 'none' };
+global.getComputedStyle = () => ({ ...base, ...computed, getPropertyValue: p => { const m = pv || computed; return p in m ? m[p] : ''; } });
+const sizeOf = r => bytes(JSON.stringify(r));
+
+// Escaped font family names are resolved, so distinct names stay distinct.
+setPage('/x');
+const fam = v => { computed = { 'font-family': v }; return measureUI({ context: ctx(), checks: [{ id: 'f', kind: 'style', selector: '.a', properties: ['font-family'] }] }).checks[0].elements[0].derived['font-family-first']; };
+assert.equal(fam('"Alpha\\" Beta", serif'), 'Alpha" Beta');
+assert.equal(fam('"A\\\\B", serif'), 'A\\B');
+assert.equal(fam("'It\\'s', serif"), "It's");
+assert.equal(fam('"\\41 BC", serif'), 'ABC');
+assert.equal(fam('Foo\\,Bar, serif'), 'Foo,Bar');
+assert.equal(fam('Inter, system-ui'), 'Inter');
+assert.notEqual(fam('"Alpha\\" Beta", serif'), fam('"Alpha\\\\", serif'));
+console.log('PASS escaped font-family names resolved and kept distinct');
+
+// Route echo: full pathname still decides route-mismatch; the echoed route is capped at 2048 JSON bytes.
+const sc = { id: 's', kind: 'style', selector: '.a', properties: ['color'] };
+computed = { color: 'rgb(0, 0, 0)' };
+const tricky = '/orders/ж"\\\u0001';
+setPage(tricky); let r = measureUI({ context: ctx({ route: tricky }), checks: [sc] });
+assert.equal(r.actual.route, tricky); assert.equal(r.checks[0].status, 'OBSERVED'); assert.equal(r.actual.routeOversized, undefined);
+const atCap = '/' + 'a'.repeat(2048 - 3);           // JSON string = 2 quotes + 2046 chars = 2048 bytes
+setPage(atCap); r = measureUI({ context: ctx({ route: '/x' }), checks: [sc] });
+assert.equal(bytes(JSON.stringify(atCap)), 2048); assert.equal(r.actual.route, atCap); assert.equal(r.checks[0].reason, 'route-mismatch');
+setPage(atCap + 'a'); r = measureUI({ context: ctx(), checks: [sc] });
+assert.equal(r.actual.route, null); assert.equal(r.actual.routeOversized, true); assert.equal(r.checks[0].reason, 'route-mismatch');
+const huge = '/' + 'ж"\\\u0001'.repeat(200000);
+setPage(huge); r = measureUI({ context: ctx({ route: '/' + 'x'.repeat(511) }), checks: [sc, { id: 'fit', kind: 'fit', selector: '.a' }] });
+assert.equal(r.actual.route, null); assert.ok(sizeOf(r) < 10000); assert.notEqual(r.status, 'PASS');
+console.log('PASS route echo capped; full pathname still binds or mismatches the declared route');
+
+// Worst-case configuration within every config cap stays under the report bound with all rows intact.
+const ctrl = n => '\u0001'.repeat(n);                // 6 JSON bytes per char
+text = ctrl(2048);
+const ctxMax = ctx({ revision: ctrl(512), state: ctrl(512), fixture: ctrl(512), evidence: ctrl(512), route: '/x', declaredZoom: ctrl(512), colorScheme: ctrl(512) });
+const textChecks = Array(32).fill(0).map((_, i) => ({ id: String(i).padEnd(80, '"'), kind: 'text', selector: '\\'.repeat(250) + String(i).padStart(6, '0'),
+  expected: ctrl(2048), fixture: { id: ctxMax.fixture, source: ctrl(512), stable: true } }));
+setPage('/x'); r = measureUI({ context: ctxMax, checks: textChecks });
+assert.ok(r.checks.every(c => c.status === 'PASS'), 'no row dropped at the config maximum'); assert.ok(sizeOf(r) <= REPORT, String(sizeOf(r)));
+console.log('PASS worst-case text config: ' + sizeOf(r) + ' bytes <= ' + REPORT + ', all rows kept');
+
+// Over the bound (an implausibly large computed font size on contrast rows): trailing non-style rows
+// become NOT_TESTED report-budget, the report fits, and a missing required row is never PASS.
+text = 'x'; computed = { fontSize: 'x'.repeat(100000) };
+const cc = Array(32).fill(0).map((_, i) => ({ id: 'c' + i, kind: 'contrast', selector: '.a', minimum: 4.5, source: 'agreed' }));
+r = measureUI({ context: ctx(), checks: cc });
+const dropped = r.checks.filter(c => c.reason === 'report-budget');
+assert.ok(dropped.length > 0 && r.checks[0].status === 'PASS' && r.checks.at(-1).reason === 'report-budget');
+assert.ok(dropped.every(c => c.status === 'NOT_TESTED' && Object.keys(c).join() === 'id,kind,selector,status,reason'));
+assert.equal(r.status, 'NOT_TESTED'); assert.ok(sizeOf(r) <= REPORT, String(sizeOf(r)));
+console.log('PASS over-bound non-style rows become report-budget; report ' + sizeOf(r) + ' bytes');
+
+// Style rows are admitted against the whole report too: with large non-style rows the style rows that
+// would cross the report bound become budget rows; both bounds hold.
+pv = Object.fromEntries(['padding-top','padding-right','padding-bottom','padding-left','margin-top','margin-right','margin-bottom','margin-left','width','height','min-width','min-height','row-gap','column-gap','color','opacity'].map(p => [p, 'ж'.repeat(128)]));
+computed = { fontSize: 'x'.repeat(54000) }; text = 'x';
+const many = Array(50).fill(0).map(() => el());
+setPage('/x', many);
+global.document.querySelectorAll = s => s === '*' || s === 'iframe, frame' || s === 'canvas' ? [] : s === '.one' ? [el()] : many;
+const props = Object.keys(pv);
+const fat = i => ({ id: 'st' + i, kind: 'style', selector: '.a', limit: 50, properties: props });
+const big = Array(28).fill(0).map((_, i) => ({ id: 'c' + i, kind: 'contrast', selector: '.one', minimum: 4.5, source: 'agreed' }));
+r = measureUI({ context: ctx(), checks: [...big, ...Array(4).fill(0).map((_, i) => fat(i))] });
+const styleRows = r.checks.filter(c => c.kind === 'style');
+const observed = styleRows.filter(c => c.status === 'OBSERVED');
+assert.ok(observed.length >= 1 && styleRows.at(-1).reason === 'budget');
+assert.ok(big.every((_, i) => r.checks[i].status === 'PASS'), 'non-style rows kept');
+// the style-array cap alone would have admitted the next row: the whole-report bound is what rejected it
+assert.ok(sizeOf(styleRows) + sizeOf(observed[0]) < 1048576, 'style cap not binding here');
+assert.ok(sizeOf(r) <= REPORT, String(sizeOf(r)));
+console.log('PASS style admission respects the whole-report bound: ' + sizeOf(r) + ' bytes');
+})();
+

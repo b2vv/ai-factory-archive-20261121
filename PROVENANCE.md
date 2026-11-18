@@ -412,3 +412,11 @@ S7 adds one pointer each to design-pass §2 (role reading, concept compatibility
 visual-fit showing before implementation), the §4 Hierarchy row and §5 Compare (a role
 compared with itself, style readings, post-implementation concept re-check). The §3
 priority contract and the appended browser-evidence block are unchanged.
+
+Fix after the independent implementation review: `style` properties reject sparse
+arrays before page reads; the first font family resolves CSS escapes; the whole
+serialized report is bounded at 2 MiB (non-style rows that do not fit become
+`report-budget`, style rows are admitted against both bounds) and the echoed
+pathname is capped at 2048 JSON bytes while the full pathname still decides the
+route. Recorded limitation: step commit S1 (f5d0cd7) left the layout-migration hash
+of PROVENANCE.md stale; S2 (b4cff7b) repaired it; history is not rewritten.

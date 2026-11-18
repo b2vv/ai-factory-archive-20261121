@@ -32,7 +32,11 @@ The function must run in the selected page/frame realm with DOM, computed styles
 font status and animation-state APIs. It does not drive or settle the page.
 
 Required context strings are revision/dirty fingerprint, state, fixture, evidence
-ID and expected `location.pathname`. Query strings and full URLs are not collected.
+ID and expected `location.pathname`. Query strings and full URLs are not collected. The full
+pathname decides `route-mismatch`; it is echoed as `actual.route` only while its JSON string is
+≤ 2048 UTF-8 bytes, otherwise `actual.route` is `null` with `actual.routeOversized: true`.
+`context`, check IDs, selectors and expected text are echoed verbatim: never put secrets or
+private identifiers in them or in a route you intend to measure.
 `settled` is the runner's declaration, supplemented by runtime font and animation
 checks, not proof against future async changes. Wrong route or unsettled runtime
 state is NOT_TESTED. `declaredZoom` is optional and explicitly declared: DPR or
@@ -168,6 +172,7 @@ elements; callers must not count it as the full set (the calling review lens dec
 |---|---|
 | `viewport-unavailable`, `route-mismatch`, `state-not-settled`, `fonts-not-settled` | call-level, as for the other kinds (step 1) |
 | `budget` | this check, or an earlier style check in the call, would exceed a budget (step 2, Budgets) |
+| `report-budget` | a non-style row that would push the whole report over its byte bound (Budgets) |
 | `invalid-selector` | the selector does not parse (step 3) |
 | `missing-target` | no raw match (step 4). If `untraversed` counts are non-zero, the target may be inside them; callers treat it as not covered, not as absent |
 | `ambiguous-target` | `limit` 1 and more than one raw match (step 4) |
@@ -190,8 +195,8 @@ not characters:
 | `inlineProperties` count | 32 | first 32 in declaration order, `inlinePropertiesTruncated: true` |
 | `reason`, keys of `skipped`, `untraversed`, `oversized` entries | fixed strings / integers | — |
 
-Nothing is truncated or guessed. Field caps only keep one element small; the **binding bound is
-on the serialized output**, below.
+Nothing is truncated or guessed. Field caps only keep one element small; the binding bounds are
+the serialized style array and the whole serialized report, below.
 
 ### Budgets (deterministic)
 
@@ -214,8 +219,17 @@ well; earlier rows are unaffected. Budget rows always fit, because their room wa
 final serialized style array is ≤ 1,048,576 bytes by construction (JSON escaping included, since
 sizes are measured on `JSON.stringify` output). Exactly 400 elements are allowed; the byte total
 equals 1,048,576 only when no later style rows remain (otherwise their reserve is part of the
-bound). Non-style rows are not counted. There is no wall-clock budget. These numbers are initial
-defaults, changeable only by a contract change.
+bound). Non-style rows are not counted in this style budget. There is no wall-clock budget.
+
+**Whole report.** `JSON.stringify(report)` is at most **2,097,152 UTF-8 bytes** (escaping and
+non-ASCII included). The reader first serializes the report with every style row as its budget
+row and the longest status strings. If that exceeds the bound, non-style rows are replaced from
+the last one backwards by `{ id, kind, selector, status: 'NOT_TESTED', reason: 'report-budget' }`
+until it fits; with the configuration caps above this happens only for implausibly large
+computed values. Each style row is then admitted only if it also keeps the whole report within the
+bound; otherwise it and all later style rows are budget rows. A required observation that did not
+fit is therefore `NOT_TESTED`, never `PASS`. These numbers are initial defaults, changeable only by
+a contract change.
 
 ### Aggregate
 
@@ -234,9 +248,10 @@ returned and each required property is present.
 - **Traversal:** only the evaluated document; shadow roots, iframes and canvas are not entered,
   only counted in `untraversed`. Closed shadow roots cannot be counted; this is a named limitation.
 - **Unknown or custom elements** are read like any other element; their tag is reported.
-- **Privacy:** the output contains tags, ARIA roles, integer boxes, allowlisted computed values,
-  the two derived fields and inline property names only; evidence storage follows the redaction
-  policy above.
+- **Privacy:** style rows contain tags, ARIA roles, integer boxes, allowlisted computed values,
+  the two derived fields and inline property names only, plus the caller's own `id` and
+  `selector`; the report also echoes `context` and the capped pathname. Evidence storage follows
+  the redaction policy above.
 - **Version:** results are attributed by kit release and helper file hash (the helper reports no
   version of its own).
 - **Settled state** is the runner's declaration plus the existing font/animation checks; the

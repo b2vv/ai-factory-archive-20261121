@@ -73,9 +73,10 @@
         "Owner-authorized concept-fit pre-flight pointer, 2026-11-18; MIT notice and original identities retained.",
         "Owner-authorized concept-card plan line (concept fit), 2026-11-18; original identities retained.",
         "Owner-authorized owner-decision section, gating rule, concept-fit merge and opt-in audit mode, 2026-11-18; original identities retained.",
-        "Owner-authorized semantic-consistency and concept-fit pointers in \u00a72/\u00a74/\u00a75, 2026-11-18; \u00a73 priority unchanged; original identities retained."
+        "Owner-authorized semantic-consistency and concept-fit pointers in \u00a72/\u00a74/\u00a75, 2026-11-18; \u00a73 priority unchanged; original identities retained.",
+        "Owner-authorized ui-measurements review fixes record, 2026-11-18; original identities retained."
       ],
-      "new_sha256": "0db92ac661f7795d1f7d8aaee8dbe7960548a5d15671d3b7e7ac00841e50ee67"
+      "new_sha256": "f12f050dccd932f85a8bf9b16b45de8eaf20809d7c925bda904c38b0113f9053"
     },
     {
       "old_path": "README.md",

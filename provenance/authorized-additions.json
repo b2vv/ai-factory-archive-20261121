@@ -157,12 +157,12 @@
     },
     {
       "destination": "skills/ui-measurements/references/contract.md",
-      "sha256": "156a8010c6f0614c8d0cf600427c5697c963a85538b50a78c05bc42e14ca1b75",
+      "sha256": "4f9046af8feb106d85ae1be2f8b6da7453613dbb96e78184ff457f36913da2dd",
       "kind": "Owner-authorized original UI measurement helper and instructions; not upstream content; see PROVENANCE.md"
     },
     {
       "destination": "skills/ui-measurements/scripts/measure-ui.cjs",
-      "sha256": "5a223b02fd69397db639e091ebc5df916de170b43266280218d2fcb2d4d824a2",
+      "sha256": "1e1e60e3f6ce94b9dff1a796c11c4210bb5a7ea06fa444f0ecc95bb389639ccc",
       "kind": "Owner-authorized original UI measurement helper and instructions; not upstream content; see PROVENANCE.md"
     },
     {

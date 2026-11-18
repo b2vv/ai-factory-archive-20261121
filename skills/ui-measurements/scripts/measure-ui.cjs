@@ -36,7 +36,7 @@ function measureUI(config) {
     if (c.kind === 'contrast' && (!Number.isFinite(c.minimum) || c.minimum < 1 || c.minimum > 21 || !text(c.source))) invalid();
     if (c.kind === 'text' && !text(c.expected, 2048, true)) invalid();
     if (c.kind === 'style' && (!Array.isArray(c.properties) || c.properties.length < 1 || c.properties.length > 16
-      || !c.properties.every(p => typeof p === 'string' && STYLE_PROPERTIES.includes(p))
+      || Array.from(c.properties).some(p => typeof p !== 'string' || !STYLE_PROPERTIES.includes(p))
       || new Set(c.properties).size !== c.properties.length
       || (c.limit !== undefined && (!Number.isInteger(c.limit) || c.limit < 1 || c.limit > 50)))) invalid();
     if (c.fixture !== undefined && (!object(c.fixture) || !only(c.fixture, ['id', 'source', 'stable'])
@@ -45,11 +45,15 @@ function measureUI(config) {
       || (c.fixture.source !== undefined && !text(c.fixture.source)))) invalid();
   }
   const context = config.context;
+  const encoder = new TextEncoder();
+  const bytes = value => encoder.encode(value).length;
+  const REPORT_BYTES = 2097152, ROUTE_BYTES = 2048;
+  const pathname = window.location.pathname;
   const tolerance = config.tolerance === undefined ? 1 : config.tolerance;
   const report = {
     context: { ...context },
     actual: {
-      route: window.location.pathname,
+      route: bytes(JSON.stringify(pathname)) <= ROUTE_BYTES ? pathname : null,
       viewport: { width: window.innerWidth, height: window.innerHeight,
         dpr: window.devicePixelRatio, visualScale: window.visualViewport?.scale ?? null },
       frame: window === window.top ? 'top' : 'child'
@@ -119,13 +123,11 @@ function measureUI(config) {
   }
   const runtimeReason = !Number.isFinite(window.innerWidth) || !Number.isFinite(window.innerHeight)
     || window.innerWidth <= 0 || window.innerHeight <= 0 ? 'viewport-unavailable'
-    : context.route !== report.actual.route ? 'route-mismatch'
+    : context.route !== pathname ? 'route-mismatch'
     : !context.settled ? 'state-not-settled'
     : !document.fonts || document.fonts.status !== 'loaded' ? 'fonts-not-settled' : null;
   const STYLE_BYTES = 1048576, STYLE_ELEMENTS = 400;
   const SKIPS = ['non-html-target', 'unrendered-target', 'animation-state-unavailable', 'active-animation'];
-  const encoder = new TextEncoder();
-  const bytes = value => encoder.encode(value).length;
   const budgetRow = check => ({ id: check.id, kind: 'style', selector: check.selector, status: 'NOT_TESTED', reason: 'budget' });
   const styleChecks = config.checks.filter(c => c.kind === 'style');
   const reserve = [0];  // reserve[i]: bytes needed if the last i style checks all become budget rows
@@ -143,10 +145,22 @@ function measureUI(config) {
     return { ...untraversedCounts };
   }
   function firstFamily(value) {
-    const v = value.trim();
-    if (v[0] === '"' || v[0] === "'") { const end = v.indexOf(v[0], 1); return end < 0 ? v.slice(1) : v.slice(1, end); }
-    const comma = v.indexOf(',');
-    return (comma < 0 ? v : v.slice(0, comma)).trim();
+    // First family of a computed font-family list, with CSS escapes resolved (\" \\ \41 ).
+    const v = value.trim(), quote = v[0] === '"' || v[0] === "'" ? v[0] : null;
+    let out = '';
+    for (let i = quote ? 1 : 0; i < v.length; i++) {
+      const ch = v[i];
+      if (ch === '\\') {
+        const hex = /^[0-9a-fA-F]{1,6}/.exec(v.slice(i + 1));
+        if (hex) {
+          const cp = parseInt(hex[0], 16);
+          out += cp === 0 || cp > 0x10ffff || (cp >= 0xd800 && cp <= 0xdfff) ? '\ufffd' : String.fromCodePoint(cp);
+          i += hex[0].length; if (/\s/.test(v[i + 1] || '')) i++;
+        } else if (i + 1 < v.length) out += v[++i];
+      } else if (quote ? ch === quote : ch === ',') break;
+      else out += ch;
+    }
+    return quote ? out : out.trim();
   }
   function shadowLayers(value) {
     if (value.trim() === 'none' || !value.trim()) return 0;
@@ -201,11 +215,12 @@ function measureUI(config) {
     if (row.returned) row.status = 'OBSERVED'; else row.reason = SKIPS.find(k => row.skipped[k] > 0);
     return row;
   }
-  function admitStyle(check) {
+  function admitStyle(check, fitsReport) {
     let row = style.exhausted ? budgetRow(check) : styleRow(check);
     const total = r => style.rows === 0 ? 2 + bytes(JSON.stringify(r)) : style.bytes + 1 + bytes(JSON.stringify(r));
     const count = (row.elements || []).length;
-    if (!style.exhausted && (style.elements + count > STYLE_ELEMENTS || total(row) + reserve[style.index + 1] > STYLE_BYTES)) {
+    if (!style.exhausted && (style.elements + count > STYLE_ELEMENTS || total(row) + reserve[style.index + 1] > STYLE_BYTES
+      || !fitsReport(row))) {
       style.exhausted = true;
     }
     if (style.exhausted) row = budgetRow(check);
@@ -213,7 +228,7 @@ function measureUI(config) {
     return row;
   }
   for (const check of config.checks) {
-    if (check.kind === 'style') { report.checks.push(admitStyle(check)); continue; }
+    if (check.kind === 'style') { report.checks.push(budgetRow(check)); continue; }
     const result = { id: check.id, kind: check.kind, selector: check.selector,
       status: 'NOT_TESTED', expected: check.kind === 'contrast' ? { minimum: check.minimum, source: check.source }
         : check.kind === 'text' ? { value: check.expected, fixture: check.fixture?.id ?? null, source: check.fixture?.source ?? null }
@@ -256,18 +271,35 @@ function measureUI(config) {
     }
     report.checks.push(result);
   }
+  if (styleChecks.length || context.colorScheme !== undefined) {
+    const media = q => typeof window.matchMedia === 'function' ? window.matchMedia(q).matches : null;
+    const dark = media('(prefers-color-scheme: dark)'), light = media('(prefers-color-scheme: light)');
+    report.actual.media = { prefersColorScheme: dark === null ? null : dark ? 'dark' : light ? 'light' : 'no-preference',
+      forcedColors: media('(forced-colors: active)') === null ? null : media('(forced-colors: active)') ? 'active' : 'none' };
+  }
+  if (report.actual.route === null) report.actual.routeOversized = true;
+  // Whole-report byte bound: measure with every style row as its fixed budget row and the longest
+  // status strings; non-style rows that do not fit become NOT_TESTED report-budget (never PASS).
+  report.status = 'NOT_TESTED'; if (styleChecks.length) report.styleStatus = 'NOT_TESTED';
+  let reportBytes = bytes(JSON.stringify(report));
+  for (let i = report.checks.length - 1; i >= 0 && reportBytes > REPORT_BYTES; i--) {
+    const c = report.checks[i];
+    if (c.kind === 'style') continue;
+    report.checks[i] = { id: c.id, kind: c.kind, selector: c.selector, status: 'NOT_TESTED', reason: 'report-budget' };
+    reportBytes = bytes(JSON.stringify(report));
+  }
+  report.checks.forEach((c, i) => {
+    if (c.kind !== 'style') return;
+    const check = config.checks[i], placeholder = bytes(JSON.stringify(c));
+    const row = admitStyle(check, r => reportBytes + bytes(JSON.stringify(r)) - placeholder <= REPORT_BYTES);
+    reportBytes += bytes(JSON.stringify(row)) - placeholder; report.checks[i] = row;
+  });
   const measured = report.checks.filter(c => c.kind !== 'style');
   const styleRows = report.checks.filter(c => c.kind === 'style');
   report.status = !measured.length ? (styleRows.some(c => c.status === 'OBSERVED') ? 'OBSERVED' : 'NOT_TESTED')
     : measured.some(c => c.status === 'FAIL') ? 'FAIL'
     : measured.some(c => c.status === 'NOT_TESTED') ? 'NOT_TESTED' : 'PASS';
   if (styleRows.length) report.styleStatus = styleRows.every(c => c.status === 'OBSERVED') ? 'OBSERVED' : 'NOT_TESTED';
-  if (styleRows.length || context.colorScheme !== undefined) {
-    const media = q => typeof window.matchMedia === 'function' ? window.matchMedia(q).matches : null;
-    const dark = media('(prefers-color-scheme: dark)'), light = media('(prefers-color-scheme: light)');
-    report.actual.media = { prefersColorScheme: dark === null ? null : dark ? 'dark' : light ? 'light' : 'no-preference',
-      forcedColors: media('(forced-colors: active)') === null ? null : media('(forced-colors: active)') ? 'active' : 'none' };
-  }
   return report;
 }
 if (typeof module !== 'undefined') module.exports = measureUI;
