@@ -232,3 +232,187 @@ assert.equal(one(config()).status, 'FAIL');
 const allowedScroll = one({ ...config(), checks: [scroll] }); assert.equal(allowedScroll.expected.horizontal, 'fit-or-local-scroll'); assert.equal(allowedScroll.expected.vertical, 'fit');
 assert.equal(one({ ...config(), checks: [{ ...fit, axis: 'y' }] }).status, 'PASS');
 node.scrollWidth = 60; node.style = { ...baseStyle };
+
+/* style kind: deterministic boundaries with stubbed DOM (not browser rendering evidence). */
+(() => {
+const LIMIT = 1048576;
+const bytes = v => new TextEncoder().encode(v).length;
+const context = { revision: 'r1', state: 'ready', fixture: 'seed1', evidence: 'test:style', route: '/fixture', settled: true };
+const style = (over = {}) => ({ id: 's', kind: 'style', selector: '.t', properties: ['padding-top'], ...over });
+const cfg = (...checks) => ({ context: { ...context }, checks });
+const styleArray = r => bytes(JSON.stringify(r.checks.filter(c => c.kind === 'style')));
+
+// 1. Invalid configuration throws before any page read (recording proxies + control).
+const reads = [];
+const recorder = name => new Proxy(function () {}, { get(_, k) { reads.push(name + '.' + String(k)); return undefined; }, apply() { reads.push(name + '()'); return undefined; } });
+global.window = recorder('window'); global.document = recorder('document'); global.getComputedStyle = recorder('getComputedStyle');
+const invalid = [style({ properties: ['padding'] }), style({ properties: ['unknown-prop'] }), style({ properties: ['color', 'color'] }),
+  style({ properties: Array(17).fill(0).map((_, i) => ['color', 'opacity', 'display', 'position', 'width', 'height', 'min-width', 'min-height', 'row-gap', 'column-gap', 'font-size', 'font-weight', 'font-style', 'line-height', 'letter-spacing', 'text-transform', 'background-color'][i]) }),
+  style({ properties: [] }), style({ properties: 'color' }), style({ properties: [1] }), style({ limit: 0 }), style({ limit: 51 }), style({ limit: 1.5 }), style({ limit: '2' }),
+  style({ extra: true }), style({ properties: ['background-image'] }), style({ properties: ['--token'] })];
+for (const c of invalid) { reads.length = 0; assert.throws(() => measureUI(cfg(c)), /^Error: Invalid UI measurement config$/); assert.deepEqual(reads, [], 'no page reads before throw'); }
+for (const ctx of [{ colorScheme: 1 }, { colorScheme: '' }, { colorScheme: 'x'.repeat(513) }]) {
+  reads.length = 0; assert.throws(() => measureUI({ context: { ...context, ...ctx }, checks: [style()] }), /Invalid UI measurement config/); assert.deepEqual(reads, []);
+}
+reads.length = 0; try { measureUI(cfg(style())); } catch (_) {} assert.ok(reads.length > 0, 'control: the recorder detects page reads');
+console.log('PASS style config fails closed before page reads (with recorder control)');
+
+// Stub DOM.
+const HTML = 'http://www.w3.org/1999/xhtml';
+const base = { display: 'block', visibility: 'visible', opacity: '1', contentVisibility: 'visible' };
+let values = {};
+function el(over = {}) {
+  const inline = over.inline || [];
+  return { namespaceURI: HTML, localName: 'div', parentElement: null, clientWidth: 10, clientHeight: 10, shadowRoot: null,
+    getClientRects: () => [{}], getAnimations: () => [], getBoundingClientRect: () => ({ width: 112.4, height: 63.6 }),
+    getAttribute: k => (k === 'role' ? over.role ?? null : null), cs: { ...base, ...(over.cs || {}) },
+    style: { length: inline.length, item: i => inline[i] }, ...over };
+}
+let nodes = [];
+global.window = { location: { pathname: '/fixture' }, innerWidth: 390, innerHeight: 844, devicePixelRatio: 1, visualViewport: { scale: 1 },
+  matchMedia: q => ({ matches: q === '(prefers-color-scheme: light)' }) };
+window.top = window;
+global.document = { fonts: { status: 'loaded' }, adoptedStyleSheets: [],
+  querySelectorAll: sel => sel === '*' ? nodes : sel === 'iframe, frame' || sel === 'canvas' ? [] : sel === '((' ? (() => { throw new Error('bad'); })() : nodes };
+global.getComputedStyle = n => ({ ...n.cs, getPropertyValue: p => (p in (n.values || values) ? (n.values || values)[p] : '') });
+values = { 'padding-top': '9px', 'line-height': 'normal', 'font-family': '"Inter Display", system-ui, sans-serif', 'box-shadow': 'rgba(0, 0, 0, 0.2) 0px 1px 2px 0px, rgb(0, 0, 0) 0px 0px 0px 1px' };
+
+// 2. Exact values, derived fields, privacy-shaped output.
+nodes = [el({ role: 'group', inline: ['padding-top', 'padding-left'] })];
+let r = measureUI({ context: { ...context, colorScheme: 'dark' }, checks: [style({ properties: ['padding-top', 'line-height', 'font-family', 'box-shadow'] })] });
+let row = r.checks[0];
+assert.equal(row.status, 'OBSERVED'); assert.equal(row.reason, undefined); assert.equal(r.status, 'OBSERVED'); assert.equal(r.styleStatus, 'OBSERVED');
+assert.deepEqual(row.elements[0], { index: 0, tag: 'div', ariaRole: 'group', box: { width: 112, height: 64 },
+  values: { 'padding-top': '9px', 'line-height': 'normal' }, derived: { 'font-family-first': 'Inter Display', 'box-shadow-layers': 2 },
+  inlineProperties: ['padding-top', 'padding-left'], oversized: [] });
+assert.deepEqual(row.untraversed, { openShadowHosts: 0, iframes: 0, canvases: 0, constructedSheets: 0 });
+assert.equal(r.context.colorScheme, 'dark'); assert.deepEqual(r.actual.media, { prefersColorScheme: 'light', forcedColors: 'none' });
+values['box-shadow'] = 'none'; values['font-family'] = 'Arial'; row = measureUI(cfg(style({ properties: ['font-family', 'box-shadow'] }))).checks[0];
+assert.deepEqual(row.elements[0].derived, { 'font-family-first': 'Arial', 'box-shadow-layers': 0 }); assert.deepEqual(row.elements[0].values, {});
+console.log('PASS exact strings, derived fields, media echo');
+
+// 3. Matching per helper: raw count, limit-1 ambiguity, window consumed by skips, truncated, index.
+const hidden = () => el({ clientWidth: 0 });
+nodes = [el(), el(), el()]; row = measureUI(cfg(style())).checks[0];
+assert.equal(row.status, 'NOT_TESTED'); assert.equal(row.reason, 'ambiguous-target'); assert.equal(row.matched, 3);
+nodes = [el(), hidden()]; assert.equal(measureUI(cfg(style())).checks[0].reason, 'ambiguous-target');
+nodes = [el(), el(), el()]; row = measureUI(cfg(style({ limit: 2 }))).checks[0];
+assert.deepEqual([row.status, row.matched, row.returned, row.truncated], ['OBSERVED', 3, 2, true]);
+assert.equal(measureUI(cfg(style({ limit: 3 }))).checks[0].truncated, false);
+nodes = [hidden(), el(), el()]; row = measureUI(cfg(style({ limit: 2 }))).checks[0];
+assert.deepEqual([row.returned, row.skipped['unrendered-target'], row.elements[0].index, row.truncated], [1, 1, 1, true]);
+console.log('PASS raw-count matching, window and truncation');
+
+// 4. Skip buckets and reason order.
+const svg = () => el({ namespaceURI: 'http://www.w3.org/2000/svg' });
+const anim = () => el({ getAnimations: () => [{ playState: 'running' }] });
+const noAnim = () => el({ getAnimations: undefined });
+const contents = () => el({ getClientRects: () => [] });
+nodes = [hidden(), contents(), anim(), svg(), noAnim(), el()]; row = measureUI(cfg(style({ limit: 6 }))).checks[0];
+assert.equal(row.status, 'OBSERVED');
+assert.deepEqual(row.skipped, { 'non-html-target': 1, 'unrendered-target': 2, 'animation-state-unavailable': 1, 'active-animation': 1 });
+assert.equal(row.returned + Object.values(row.skipped).reduce((a, b) => a + b), 6);
+nodes = [anim(), hidden(), svg()]; row = measureUI(cfg(style({ limit: 3 }))).checks[0]; assert.equal(row.reason, 'non-html-target');
+nodes = [anim(), hidden()]; assert.equal(measureUI(cfg(style({ limit: 2 }))).checks[0].reason, 'unrendered-target');
+nodes = [anim(), noAnim()]; assert.equal(measureUI(cfg(style({ limit: 2 }))).checks[0].reason, 'animation-state-unavailable');
+nodes = [anim()]; assert.equal(measureUI(cfg(style())).checks[0].reason, 'active-animation');
+console.log('PASS skip buckets and fixed reason order');
+
+// 5. Existing reasons.
+nodes = []; assert.equal(measureUI(cfg(style())).checks[0].reason, 'missing-target');
+assert.equal(measureUI(cfg(style({ selector: '((' }))).checks[0].reason, 'invalid-selector');
+nodes = [el()]; assert.equal(measureUI({ context: { ...context, route: '/other' }, checks: [style()] }).checks[0].reason, 'route-mismatch');
+document.fonts.status = 'loading'; assert.equal(measureUI(cfg(style())).checks[0].reason, 'fonts-not-settled'); document.fonts.status = 'loaded';
+console.log('PASS existing reason strings');
+
+// 6/12/12a. Byte caps.
+const big = 'ж'.repeat(65);                 // 130 B (2-byte chars), > 128
+values = { 'font-family': big, 'padding-top': 'x'.repeat(256), 'margin-top': 'x'.repeat(257), color: 'rgb(0, 0, 0)' };
+nodes = [el({ localName: 'x-' + 'a'.repeat(63), role: 'r'.repeat(65), inline: ['--' + 'n'.repeat(63), ...Array(40).fill(0).map((_, i) => 'p' + i)] })];
+let e = measureUI(cfg(style({ properties: ['font-family', 'padding-top', 'margin-top', 'color'] }))).checks[0].elements[0];
+assert.equal(e.tag, null); assert.equal(e.ariaRole, null);
+assert.deepEqual(e.oversized.sort(), ['ariaRole', 'font-family-first', 'inlineProperties', 'margin-top', 'tag']);
+assert.equal(e.values['padding-top'].length, 256); assert.equal('margin-top' in e.values, false); assert.equal('font-family-first' in e.derived, false);
+assert.equal(e.inlineProperties.length, 32); assert.equal(e.inlinePropertiesTruncated, true);
+values = { 'font-family': 'a'.repeat(128) }; nodes = [el({ localName: 'x-' + 'a'.repeat(62), role: 'r'.repeat(64) })];
+e = measureUI(cfg(style({ properties: ['font-family'] }))).checks[0].elements[0];
+assert.equal(e.derived['font-family-first'].length, 128); assert.equal(e.tag.length, 64); assert.equal(e.ariaRole.length, 64); assert.deepEqual(e.oversized, []);
+console.log('PASS UTF-8 field caps at and over each bound');
+
+// 8. Element budget 400 / 401.
+nodes = Array(50).fill(0).map(() => el()); values = { 'padding-top': '1px' };
+const eight = n => Array(n).fill(0).map((_, i) => style({ id: 'b' + i, limit: 50 }));
+r = measureUI(cfg(...eight(8))); assert.ok(r.checks.every(c => c.status === 'OBSERVED')); assert.equal(r.checks.reduce((a, c) => a + c.returned, 0), 400);
+r = measureUI(cfg(...eight(8), style({ id: 'extra', limit: 2 }), style({ id: 'later', selector: '.other' })));
+nodes = Array(50).fill(0).map(() => el());
+assert.equal(r.checks[8].reason, 'budget'); assert.equal(r.checks[9].reason, 'budget'); assert.deepEqual(Object.keys(r.checks[8]), ['id', 'kind', 'selector', 'status', 'reason']);
+assert.ok(r.checks.slice(0, 8).every(c => c.status === 'OBSERVED'));
+console.log('PASS element budget at 400 and 401');
+
+// 13. Byte budget: exact bound, reserve, escaping.
+function sized(target, checks) {     // find a padding value length so the style array is exactly target bytes
+  for (let pad = 0; pad < 300; pad++) {
+    values = { 'padding-top': 'q'.repeat(pad) };
+    const r = measureUI(cfg(...checks));
+    if (styleArray(r) === target) return { r, pad };
+  }
+  return null;
+}
+nodes = Array(50).fill(0).map(() => el());
+// Each 50-element row is ~ 50 * per-element bytes; use many checks and stretch with long values via a big shared value set.
+values = {};
+const props = ['padding-top', 'padding-right', 'padding-bottom', 'padding-left', 'margin-top', 'margin-right', 'margin-bottom', 'margin-left', 'width', 'height', 'min-width', 'min-height', 'row-gap', 'column-gap', 'color', 'opacity'];
+const fat = (id, sel = '.t') => style({ id, selector: sel, limit: 50, properties: props });
+function fill(len) { values = Object.fromEntries(props.map(p => [p, 'v'.repeat(len)])); }
+fill(256);
+r = measureUI(cfg(...Array(8).fill(0).map((_, i) => fat('f' + i))));
+const perRow = bytes(JSON.stringify(r.checks[0]));
+assert.ok(styleArray(r) > LIMIT || r.checks.some(c => c.reason === 'budget'), 'fixture large enough to reach the byte budget');
+assert.ok(styleArray(r) <= LIMIT, 'serialized style array never exceeds the bound');
+const firstBudget = r.checks.findIndex(c => c.reason === 'budget'); assert.ok(firstBudget > 0);
+assert.ok(r.checks.slice(firstBudget).every(c => c.reason === 'budget'));
+// escaping and multibyte in ids/selectors are counted
+const tricky = (i) => fat('id"\\ж' + i, '.t');
+r = measureUI(cfg(...Array(8).fill(0).map((_, i) => tricky(i)), style({ id: '\u0001"\\'.repeat(20), selector: '.z' })));
+assert.ok(styleArray(r) <= LIMIT);
+// exact bound on the last row (reserve is 0 for the last style check)
+const route = map => { document.querySelectorAll = sel => sel === '*' || sel === 'iframe, frame' || sel === 'canvas' ? [] : (map[sel] || []); };
+const fatNodes = Array(50).fill(0).map(() => el()); const medNodes = Array(50).fill(0).map(() => el({ values: { color: 'm'.repeat(256) } }));
+const lastNodes = Array(50).fill(0).map(() => el({ values: Object.fromEntries(props.map(p => [p, ''])) }));
+route({ '.t': fatNodes, '.m': medNodes, '.last': lastNodes }); fill(256);
+const last = style({ id: 'last', selector: '.last', limit: 50, properties: props });
+const checks = [];
+while (true) {
+  const probe = measureUI(cfg(...checks, fat('f' + checks.length), last));
+  if (probe.checks.some(c => c.reason === 'budget')) break; checks.push(fat('f' + checks.length));
+}
+let probe, exact = false;
+while (true) {
+  probe = measureUI(cfg(...checks, last)); const gap = LIMIT - styleArray(probe);
+  if (gap <= 50 * 16 * 256) break; checks.push(style({ id: 'm' + checks.length, selector: '.m', limit: 50, properties: ['color'] }));
+}
+let left = LIMIT - styleArray(probe);
+for (const ln of lastNodes) for (const p of props) { const add = Math.min(256, left); ln.values[p] = 'c'.repeat(add); left -= add; }
+const hit = measureUI(cfg(...checks, last));
+assert.equal(styleArray(hit), LIMIT); assert.equal(hit.checks.at(-1).status, 'OBSERVED'); exact = true;
+const slot = lastNodes.flatMap(ln => props.map(p => [ln, p])).find(([ln, p]) => ln.values[p].length < 256);
+slot[0].values[slot[1]] += 'c';
+const over = measureUI(cfg(...checks, last)); assert.equal(over.checks.at(-1).reason, 'budget'); assert.ok(styleArray(over) <= LIMIT);
+// a row that fits alone but not with the reserve of later checks becomes budget, and later rows too
+const withTail = measureUI(cfg(...checks, last, style({ id: 'tail', selector: '.m', limit: 2 })));
+assert.equal(withTail.checks.at(-2).reason, 'budget'); assert.equal(withTail.checks.at(-1).reason, 'budget'); assert.ok(styleArray(withTail) <= LIMIT);
+assert.ok(exact, 'a last style row landing exactly on the byte bound is kept');
+console.log('PASS byte budget: bound never exceeded, exact last-row bound kept, overflow becomes budget, escaping counted');
+
+// 9/14. Aggregate.
+document.querySelectorAll = sel => sel === '*' ? [] : sel === 'iframe, frame' || sel === 'canvas' ? [] : sel === '#fit' ? [fitNode] : sel === '#none' ? [] : nodes;
+const fitNode = el({ textContent: '', children: [], scrollWidth: 10, scrollHeight: 10, cs: { ...base, overflowX: 'visible', overflowY: 'visible' } });
+values = { 'padding-top': '1px' }; nodes = [];
+r = measureUI(cfg({ id: 'fit', kind: 'fit', selector: '#fit' }, style()));
+assert.equal(r.status, 'PASS'); assert.equal(r.styleStatus, 'NOT_TESTED');
+r = measureUI(cfg(style())); assert.equal(r.status, 'NOT_TESTED'); assert.notEqual(r.status, 'PASS');
+nodes = [el()]; r = measureUI(cfg(style(), style({ id: 'm', selector: '#none' })));
+assert.equal(r.status, 'OBSERVED'); assert.equal(r.styleStatus, 'NOT_TESTED');
+r = measureUI(cfg({ id: 'fit', kind: 'fit', selector: '#fit' })); assert.equal(r.styleStatus, undefined); assert.equal(r.actual.media, undefined);
+console.log('PASS aggregate excludes style rows; style-only never PASS');
+})();

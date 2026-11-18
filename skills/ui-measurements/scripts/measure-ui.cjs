@@ -4,19 +4,29 @@ function measureUI(config) {
   const text = (v, max = 512, empty = false) => typeof v === 'string' && v.length <= max && (empty || v.trim().length > 0);
   const only = (v, keys) => Object.keys(v).every(k => keys.includes(k));
   const invalid = () => { throw new Error('Invalid UI measurement config'); };
+  const STYLE_PROPERTIES = ['font-size', 'font-weight', 'font-style', 'line-height', 'letter-spacing',
+    'text-transform', 'font-family', 'color', 'background-color', 'opacity',
+    'padding-top', 'padding-right', 'padding-bottom', 'padding-left',
+    'margin-top', 'margin-right', 'margin-bottom', 'margin-left', 'row-gap', 'column-gap',
+    'width', 'height', 'min-width', 'min-height',
+    'border-top-width', 'border-right-width', 'border-bottom-width', 'border-left-width',
+    'border-top-color', 'border-right-color', 'border-bottom-color', 'border-left-color',
+    'border-top-left-radius', 'border-top-right-radius', 'border-bottom-right-radius', 'border-bottom-left-radius',
+    'box-shadow', 'display', 'position'];
   if (!object(config) || !object(config.context) || !Array.isArray(config.checks)
     || config.checks.length < 1 || config.checks.length > 32
     || !only(config, ['context', 'checks', 'tolerance'])
-    || !only(config.context, ['revision', 'state', 'fixture', 'evidence', 'route', 'settled', 'declaredZoom'])) invalid();
+    || !only(config.context, ['revision', 'state', 'fixture', 'evidence', 'route', 'settled', 'declaredZoom', 'colorScheme'])) invalid();
   if (!['revision', 'state', 'fixture', 'evidence', 'route'].every(k => text(config.context[k]))
     || typeof config.context.settled !== 'boolean'
-    || (config.context.declaredZoom !== undefined && !text(config.context.declaredZoom))) invalid();
+    || (config.context.declaredZoom !== undefined && !text(config.context.declaredZoom))
+    || (config.context.colorScheme !== undefined && !text(config.context.colorScheme))) invalid();
   if (config.tolerance !== undefined && (!Number.isFinite(config.tolerance) || config.tolerance < 0 || config.tolerance > 2)) invalid();
   const ids = new Set();
   for (const c of config.checks) {
     if (!object(c) || !text(c.id, 80) || ids.has(c.id) || !text(c.selector, 256)
-      || !['fit', 'contrast', 'text'].includes(c.kind)) invalid();
-    const fields = { fit: ['axis', 'scrollX'], contrast: ['minimum', 'source'], text: ['expected', 'fixture'] };
+      || !['fit', 'contrast', 'text', 'style'].includes(c.kind)) invalid();
+    const fields = { fit: ['axis', 'scrollX'], contrast: ['minimum', 'source'], text: ['expected', 'fixture'], style: ['properties', 'limit'] };
     if (!only(c, ['id', 'kind', 'selector', ...fields[c.kind]])
       || (c.axis !== undefined && !['x', 'y', 'both'].includes(c.axis))) invalid();
     ids.add(c.id);
@@ -25,6 +35,10 @@ function measureUI(config) {
       || !text(c.scrollX.reason) || !text(c.scrollX.evidence))) invalid();
     if (c.kind === 'contrast' && (!Number.isFinite(c.minimum) || c.minimum < 1 || c.minimum > 21 || !text(c.source))) invalid();
     if (c.kind === 'text' && !text(c.expected, 2048, true)) invalid();
+    if (c.kind === 'style' && (!Array.isArray(c.properties) || c.properties.length < 1 || c.properties.length > 16
+      || !c.properties.every(p => typeof p === 'string' && STYLE_PROPERTIES.includes(p))
+      || new Set(c.properties).size !== c.properties.length
+      || (c.limit !== undefined && (!Number.isInteger(c.limit) || c.limit < 1 || c.limit > 50)))) invalid();
     if (c.fixture !== undefined && (!object(c.fixture) || !only(c.fixture, ['id', 'source', 'stable'])
       || (c.fixture.stable !== undefined && typeof c.fixture.stable !== 'boolean')
       || (c.fixture.id !== undefined && !text(c.fixture.id))
@@ -108,7 +122,98 @@ function measureUI(config) {
     : context.route !== report.actual.route ? 'route-mismatch'
     : !context.settled ? 'state-not-settled'
     : !document.fonts || document.fonts.status !== 'loaded' ? 'fonts-not-settled' : null;
+  const STYLE_BYTES = 1048576, STYLE_ELEMENTS = 400;
+  const SKIPS = ['non-html-target', 'unrendered-target', 'animation-state-unavailable', 'active-animation'];
+  const encoder = new TextEncoder();
+  const bytes = value => encoder.encode(value).length;
+  const budgetRow = check => ({ id: check.id, kind: 'style', selector: check.selector, status: 'NOT_TESTED', reason: 'budget' });
+  const styleChecks = config.checks.filter(c => c.kind === 'style');
+  const reserve = [0];  // reserve[i]: bytes needed if the last i style checks all become budget rows
+  for (let i = styleChecks.length - 1; i >= 0; i--) reserve.unshift(reserve[0] + 1 + bytes(JSON.stringify(budgetRow(styleChecks[i]))));
+  const style = { index: 0, rows: 0, bytes: 0, elements: 0, exhausted: false };
+  let untraversedCounts = null;
+  function untraversed() {
+    if (!untraversedCounts) {
+      let openShadowHosts = 0;
+      for (const element of document.querySelectorAll('*')) if (element.shadowRoot) openShadowHosts++;
+      untraversedCounts = { openShadowHosts, iframes: document.querySelectorAll('iframe, frame').length,
+        canvases: document.querySelectorAll('canvas').length,
+        constructedSheets: Array.isArray(document.adoptedStyleSheets) ? document.adoptedStyleSheets.length : 0 };
+    }
+    return { ...untraversedCounts };
+  }
+  function firstFamily(value) {
+    const v = value.trim();
+    if (v[0] === '"' || v[0] === "'") { const end = v.indexOf(v[0], 1); return end < 0 ? v.slice(1) : v.slice(1, end); }
+    const comma = v.indexOf(',');
+    return (comma < 0 ? v : v.slice(0, comma)).trim();
+  }
+  function shadowLayers(value) {
+    if (value.trim() === 'none' || !value.trim()) return 0;
+    let depth = 0, layers = 1;
+    for (const ch of value) { if (ch === '(') depth++; else if (ch === ')') depth--; else if (ch === ',' && depth === 0) layers++; }
+    return layers;
+  }
+  function readElement(node, index, properties) {
+    const computed = getComputedStyle(node);
+    const rect = node.getBoundingClientRect();
+    const element = { index, tag: node.localName, ariaRole: node.getAttribute('role'),
+      box: { width: Math.round(rect.width), height: Math.round(rect.height) },
+      values: {}, derived: {}, inlineProperties: [], oversized: [] };
+    if (typeof element.tag !== 'string' || bytes(element.tag) > 64) { element.tag = null; element.oversized.push('tag'); }
+    if (element.ariaRole !== null && bytes(element.ariaRole) > 64) { element.ariaRole = null; element.oversized.push('ariaRole'); }
+    for (const property of properties) {
+      const raw = computed.getPropertyValue(property);
+      const value = typeof raw === 'string' ? raw : '';
+      if (property === 'font-family') {
+        const first = firstFamily(value);
+        if (bytes(first) > 128) element.oversized.push('font-family-first'); else element.derived['font-family-first'] = first;
+      } else if (property === 'box-shadow') {
+        element.derived['box-shadow-layers'] = shadowLayers(value);
+      } else if (bytes(value) > 256) element.oversized.push(property);
+      else element.values[property] = value;
+    }
+    const inline = node.style && typeof node.style.length === 'number' && typeof node.style.item === 'function' ? node.style : null;
+    for (let i = 0; inline && i < inline.length; i++) {
+      const name = inline.item(i);
+      if (element.inlineProperties.length === 32) { element.inlinePropertiesTruncated = true; break; }
+      if (bytes(name) > 64) { if (!element.oversized.includes('inlineProperties')) element.oversized.push('inlineProperties'); }
+      else element.inlineProperties.push(name);
+    }
+    return element;
+  }
+  function styleRow(check) {
+    const row = { id: check.id, kind: 'style', selector: check.selector, status: 'NOT_TESTED' };
+    if (runtimeReason) { row.reason = runtimeReason; return row; }
+    let nodes;
+    try { nodes = document.querySelectorAll(check.selector); }
+    catch (_) { row.reason = 'invalid-selector'; return row; }
+    const limit = check.limit === undefined ? 1 : check.limit;
+    Object.assign(row, { matched: nodes.length, returned: 0, truncated: nodes.length > limit,
+      skipped: Object.fromEntries(SKIPS.map(k => [k, 0])), elements: [], untraversed: untraversed() });
+    if (!nodes.length) { row.reason = 'missing-target'; return row; }
+    if (limit === 1 && nodes.length > 1) { row.reason = 'ambiguous-target'; return row; }
+    for (let i = 0; i < Math.min(nodes.length, limit); i++) {
+      const skip = renderReason(nodes[i]);
+      if (skip) row.skipped[skip]++; else row.elements.push(readElement(nodes[i], i, check.properties));
+    }
+    row.returned = row.elements.length;
+    if (row.returned) row.status = 'OBSERVED'; else row.reason = SKIPS.find(k => row.skipped[k] > 0);
+    return row;
+  }
+  function admitStyle(check) {
+    let row = style.exhausted ? budgetRow(check) : styleRow(check);
+    const total = r => style.rows === 0 ? 2 + bytes(JSON.stringify(r)) : style.bytes + 1 + bytes(JSON.stringify(r));
+    const count = (row.elements || []).length;
+    if (!style.exhausted && (style.elements + count > STYLE_ELEMENTS || total(row) + reserve[style.index + 1] > STYLE_BYTES)) {
+      style.exhausted = true;
+    }
+    if (style.exhausted) row = budgetRow(check);
+    style.bytes = total(row); style.rows++; style.index++; style.elements += (row.elements || []).length;
+    return row;
+  }
   for (const check of config.checks) {
+    if (check.kind === 'style') { report.checks.push(admitStyle(check)); continue; }
     const result = { id: check.id, kind: check.kind, selector: check.selector,
       status: 'NOT_TESTED', expected: check.kind === 'contrast' ? { minimum: check.minimum, source: check.source }
         : check.kind === 'text' ? { value: check.expected, fixture: check.fixture?.id ?? null, source: check.fixture?.source ?? null }
@@ -151,8 +256,18 @@ function measureUI(config) {
     }
     report.checks.push(result);
   }
-  report.status = report.checks.some(c => c.status === 'FAIL') ? 'FAIL'
-    : report.checks.some(c => c.status === 'NOT_TESTED') ? 'NOT_TESTED' : 'PASS';
+  const measured = report.checks.filter(c => c.kind !== 'style');
+  const styleRows = report.checks.filter(c => c.kind === 'style');
+  report.status = !measured.length ? (styleRows.some(c => c.status === 'OBSERVED') ? 'OBSERVED' : 'NOT_TESTED')
+    : measured.some(c => c.status === 'FAIL') ? 'FAIL'
+    : measured.some(c => c.status === 'NOT_TESTED') ? 'NOT_TESTED' : 'PASS';
+  if (styleRows.length) report.styleStatus = styleRows.every(c => c.status === 'OBSERVED') ? 'OBSERVED' : 'NOT_TESTED';
+  if (styleRows.length || context.colorScheme !== undefined) {
+    const media = q => typeof window.matchMedia === 'function' ? window.matchMedia(q).matches : null;
+    const dark = media('(prefers-color-scheme: dark)'), light = media('(prefers-color-scheme: light)');
+    report.actual.media = { prefersColorScheme: dark === null ? null : dark ? 'dark' : light ? 'light' : 'no-preference',
+      forcedColors: media('(forced-colors: active)') === null ? null : media('(forced-colors: active)') ? 'active' : 'none' };
+  }
   return report;
 }
 if (typeof module !== 'undefined') module.exports = measureUI;

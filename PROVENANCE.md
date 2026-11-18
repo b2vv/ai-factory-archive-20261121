@@ -364,3 +364,15 @@ global/legacy wrapper duplication without storing prompt text. Explicit checkpoi
 snapshot, claim and resume contracts remain unchanged. No transcript content,
 third-party code, host path or model configuration is added to the release.
 Synthetic evidence does not prove live host delivery or actual compaction timing.
+
+## Semantic consistency in the design skills (2026-11-18)
+
+Owner-authorized first-party additions, landed as separate reviewed steps. The
+`ui-measurements` helper gains a read-only `style` kind that returns allowlisted
+computed values as facts (OBSERVED/NOT_TESTED, never PASS), with per-check and
+per-call element budgets and an exact serialized byte budget; style rows are
+excluded from the PASS/FAIL aggregate. Synthetic Node and Chrome child-frame
+fixtures cover configuration, matching, skip buckets, byte caps, budgets, privacy
+and untraversed regions; they do not establish real-product quality or native
+skill selection. The design was reviewed independently in drafts rev. 8–10 outside
+the package. No third-party source is copied; no host activation is included.

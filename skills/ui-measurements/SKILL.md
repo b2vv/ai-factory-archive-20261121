@@ -1,6 +1,6 @@
 ---
 name: ui-measurements
-description: Measure selected UI box fit, supported solid text contrast and explicitly stable fixture values through an existing browser runner. Use conditionally during design-pass or interface review when current project checks leave a relevant measurement gap.
+description: Measure selected UI box fit, supported solid text contrast and explicitly stable fixture values, and read selected computed style values as facts, through an existing browser runner or agent browser. Use conditionally during design-pass or interface review when current project checks leave a relevant measurement gap.
 ---
 
 # Selected UI measurements
@@ -24,7 +24,8 @@ helper. It does not authorize navigation, test data changes or host registration
    never infer settled state from a timeout alone.
 3. Evaluate `scripts/measure-ui.cjs` in that browser context. The function reads
    explicitly selected targets and returns expected/actual values, actual frame
-   viewport and PASS/FAIL/NOT_TESTED. It performs no DOM writes, network, scan of
+   viewport and PASS/FAIL/NOT_TESTED; `style` rows return observed values only
+   (OBSERVED/NOT_TESTED, never PASS). It performs no DOM writes, network, scan of
    all numbers, screenshot capture or evidence-file persistence.
 4. Interpret each result within its measured scope, inspect the relevant screen
    and merge it into the existing UX/visual finding. Fix and rerun the same state
@@ -69,6 +70,14 @@ helper. It does not authorize navigation, test data changes or host registration
   fixture with a source and agreed expected string. A number on a live page is not
   an invariant. Dynamic/unknown fixtures remain NOT_TESTED. This checks one UI
   observation, not backend integrity or all business data.
+
+- **Computed style values (`style`):** exact computed strings of allowlisted longhands
+  (spacing, type, color, border, radius, size, display) on the returned elements in the
+  declared context, plus integer boxes, tag, ARIA role and inline property names. They are
+  facts for a review lens to compare, not a verdict: an `OBSERVED` row never means the values
+  are correct, intended or consistent, and a style row never changes the PASS/FAIL aggregate.
+  Origin (token vs literal) is not read; establish it from the source. Skipped, truncated or
+  `oversized` elements are not observed; a check that needs them stays NOT_TESTED.
 
 Typography families, accent counts, radius variants and motion choices remain
 contextual design decisions under the facade's priority rules. A subjective

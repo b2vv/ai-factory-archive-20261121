@@ -40,7 +40,7 @@ visualViewport scale is not proof of browser zoom. Actual width/height are CSS
 pixels of the evaluated frame; `frame: child` is not top-level viewport acceptance.
 
 Each of 1–32 checks needs a unique ID (up to 80 characters), selector (up to 256)
-and kind `fit`, `contrast` or `text`. Context/other source strings are up to 512
+and kind `fit`, `contrast`, `text` or `style` (see below). Context/other source strings are up to 512
 characters; expected fixture text is up to 2048 and can be empty. Geometry tolerance
 is finite 0–2 CSS px, default 1 for integer CSSOM dimensions; do not use tolerance to
 excuse a visible defect. `axis` is x/y/both (default both). An intentional scroll-x
@@ -63,8 +63,183 @@ No inference is made about other text, numbers, timestamps, live totals or order
 Invalid/empty/unbounded configuration throws `Invalid UI measurement config`
 before DOM reads; record a failed measurement setup, not a UI PASS. Missing,
 ambiguous, unrendered or unsupported targets remain NOT_TESTED with a fixed reason.
-An aggregate FAIL takes precedence over NOT_TESTED, but every untested row remains
+`style` rows are excluded from the aggregate (see below). An aggregate FAIL takes precedence over NOT_TESTED, but every untested row remains
 visible and required gaps still block the existing gate. An all-PASS report proves
 only the selected numeric observations. Reuse the existing evidence artifact and
 redaction policy; exact fixture text is intentionally included only in text-check
 rows. Do not place secrets or private payloads in configuration or reports.
+
+## `style` kind — read selected computed values
+
+A `style` check returns **measured facts** about caller-selected targets. It has no expected
+value and never produces `PASS` or `FAIL`; design verdicts belong to the review lenses. It
+shares the contract above: same `context` object, 1–32 checks per call, unique `id` ≤ 80
+chars, `selector` ≤ 256 chars, invalid configuration throws `Invalid UI measurement config`
+before any DOM read, no DOM/style writes, no network, no navigation, no screenshots, no evidence
+persistence. It runs in the existing runner or an agent browser's page-evaluation facility
+(the "equivalent evaluation facility already available" above).
+
+In an agent-driven browser without a test runner, evaluate the helper source followed by
+`measureUI(config)` as one expression in the page's JavaScript evaluation tool, with `config`
+written inline; the returned object is the report. Nothing is injected into the page beyond that
+evaluation.
+
+### Configuration
+
+```js
+{ id: 'tile-padding', kind: 'style', selector: '[data-role="summary-tile"]',
+  properties: ['padding-top', 'padding-right', 'font-size', 'line-height'],
+  limit: 10 }          // integer 1–50, default 1
+```
+
+Context gains one optional field: `colorScheme` (non-empty string ≤ 512 chars, e.g. `'light'`,
+`'dark'`). The report echoes it and also reports the actual `prefers-color-scheme` and
+`forced-colors` media results, next to the existing `actual.viewport`. A declared scheme that
+differs from the media result is not an error (themes may be class-based); both are reported and
+callers key by the declared scheme.
+
+- **properties**: 1–16 unique entries per check, longhands from the allowlist; anything else
+  (shorthand, unknown name, duplicate, non-string) is invalid configuration, so results compare.
+- **limit**: an integer 1–50; a non-integer or out-of-range value is invalid configuration.
+- **Allowlist:** `font-size`, `font-weight`, `font-style`, `line-height`, `letter-spacing`,
+  `text-transform`, `font-family` (derived, see Output), `color`, `background-color`,
+  `opacity`, `padding-{top,right,bottom,left}`, `margin-{top,right,bottom,left}`, `row-gap`,
+  `column-gap`, `width`, `height`, `min-width`, `min-height`,
+  `border-{top,right,bottom,left}-width`, `border-{top,right,bottom,left}-color`,
+  `border-{top-left,top-right,bottom-right,bottom-left}-radius`, `box-shadow` (derived, see
+  Output), `display`, `position`.
+- **Never read:** `background-image`, `content`, `cursor`, `mask*`, `list-style-image`, custom
+  property values, rule selectors, stylesheet URLs, text content, any attribute value other than
+  ARIA `role`; from the `style` attribute only property names are reported.
+- **Origin is out of scope** for this kind. Where a value comes from (token, class, inline) is
+  established by reading the source; otherwise it is `source: unresolved`.
+
+### Matching (same selection code path as the existing kinds)
+
+Each check is processed in this fixed order; the first step that ends the check sets its reason.
+
+1. **Runtime reason.** The existing call-level reasons (`viewport-unavailable`,
+   `route-mismatch`, `state-not-settled`, `fonts-not-settled`) end every check, as today.
+2. **Budget.** If an earlier `style` check in the call already ended with `budget`, this check
+   is `NOT_TESTED: budget` (see Budgets).
+3. **Selector.** `document.querySelectorAll(selector)`; a throw → `invalid-selector`.
+4. **Raw match count.** `matched` = the number of raw matches, *before* any render or skip test
+   (hidden, zero-size and SVG elements are counted, exactly like the existing kinds' `nodes.length`).
+   - `matched` = 0 → `missing-target`.
+   - `limit` = 1 and `matched` > 1 → `ambiguous-target` — the existing kinds' rule
+     `nodes.length !== 1`, unchanged. A hidden duplicate therefore makes a `limit`-1 check
+     ambiguous; to read the visible one, use a more specific selector or `limit` > 1.
+5. **Window.** The first `min(matched, limit)` raw matches in document order are examined.
+   Skipped elements **consume the window**: the reader never looks past position `limit` to
+   find more readable elements. `truncated` = `matched` > `limit`.
+6. **Per element** in the window: the existing `renderReason` decides; a non-null reason skips
+   the element and increments its bucket in `skipped`: `non-html-target`, `unrendered-target`,
+   `animation-state-unavailable`, `active-animation`. Otherwise the element is read.
+   `returned` = the number of read elements; `returned` + sum of `skipped` = `min(matched, limit)`.
+7. **Check status.** `returned` ≥ 1 → `OBSERVED`. `returned` = 0 → `NOT_TESTED`, reason = the
+   first non-zero bucket in the order `non-html-target`, `unrendered-target`,
+   `animation-state-unavailable`, `active-animation` (the order `renderReason` tests them).
+   `skipped` always carries all counts.
+
+An `OBSERVED` row with non-zero `skipped` or `truncated: true` describes only the returned
+elements; callers must not count it as the full set (the calling review lens decides what a partial reading may support).
+
+### Output per check
+
+```js
+{ id, kind: 'style', selector, status: 'OBSERVED' | 'NOT_TESTED', reason,   // reason absent when OBSERVED
+  matched: 3, returned: 3, truncated: false,
+  skipped: { 'non-html-target': 0, 'unrendered-target': 0,
+             'animation-state-unavailable': 0, 'active-animation': 0 },
+  elements: [{ index: 0,                       // position among raw matches (0-based)
+               tag: 'div', ariaRole: 'group' | null,
+               box: { width: 112, height: 64 },                          // CSS px, integers
+               values: { 'padding-top': '9px', 'line-height': 'normal' }, // exact strings as returned
+               derived: { 'font-family-first': 'Inter', 'box-shadow-layers': 0 },
+               // font-family / box-shadow, when listed in properties, appear in derived instead of values
+               inlineProperties: ['padding-top', 'padding-left'],         // inline longhand names only, as the element's CSSOM style lists them
+               oversized: [] }],                                         // see Field size limits
+  untraversed: { openShadowHosts: 1, iframes: 0, canvases: 0, constructedSheets: 0 } }
+```
+
+**Reasons** reuse the existing helper strings; only `budget` is new:
+
+| Reason | When |
+|---|---|
+| `viewport-unavailable`, `route-mismatch`, `state-not-settled`, `fonts-not-settled` | call-level, as for the other kinds (step 1) |
+| `budget` | this check, or an earlier style check in the call, would exceed a budget (step 2, Budgets) |
+| `invalid-selector` | the selector does not parse (step 3) |
+| `missing-target` | no raw match (step 4). If `untraversed` counts are non-zero, the target may be inside them; callers treat it as not covered, not as absent |
+| `ambiguous-target` | `limit` 1 and more than one raw match (step 4) |
+| `non-html-target`, `unrendered-target`, `animation-state-unavailable`, `active-animation` | no element in the window could be read; the first non-zero bucket (step 7) |
+
+Unsupported properties or options are invalid configuration, not a runtime status.
+
+### Field size limits (UTF-8 bytes)
+
+Sizes are **UTF-8 bytes of the string value**, measured with `new TextEncoder().encode(s).length`,
+not characters:
+
+| Field | Cap | Over the cap |
+|---|---|---|
+| `tag` | 64 B | `tag: null`, `'tag'` listed in `oversized` |
+| `ariaRole` | 64 B | `ariaRole: null`, `'ariaRole'` listed in `oversized` |
+| each value in `values` | 256 B | the property is omitted from `values`, its name listed in `oversized` |
+| `derived.font-family-first` | 128 B | omitted from `derived`, `'font-family-first'` listed in `oversized` |
+| each name in `inlineProperties` | 64 B | the name is dropped, `'inlineProperties'` listed in `oversized` |
+| `inlineProperties` count | 32 | first 32 in declaration order, `inlinePropertiesTruncated: true` |
+| `reason`, keys of `skipped`, `untraversed`, `oversized` entries | fixed strings / integers | — |
+
+Nothing is truncated or guessed. Field caps only keep one element small; the **binding bound is
+on the serialized output**, below.
+
+### Budgets (deterministic)
+
+- **Elements:** at most 50 returned elements per check (`limit` ≤ 50) and 400 per call.
+- **Bytes:** the serialized style output of a call — `JSON.stringify` of the array of all style
+  result rows, measured in UTF-8 bytes with `TextEncoder` — is at most **1,048,576 bytes**.
+
+A **budget row** has exactly the fields `{ id, kind: 'style', selector, status: 'NOT_TESTED',
+reason: 'budget' }`, so its serialized size is known from the configuration before any DOM read.
+
+Before the first check, the reader computes for every style check *i* the reserve `R(i)` = the sum,
+over the style checks after *i*, of `1 + bytes(JSON.stringify(budgetRow))` (one comma plus the
+row). It then builds each style row completely, in call order, and admits it only if
+
+- the element total including this row is ≤ 400, **and**
+- `bytes(serialized array so far, with this row, including brackets and commas) + R(i)` ≤ 1,048,576.
+
+Otherwise that row is replaced by its budget row, and every later style row is a budget row as
+well; earlier rows are unaffected. Budget rows always fit, because their room was reserved, so the
+final serialized style array is ≤ 1,048,576 bytes by construction (JSON escaping included, since
+sizes are measured on `JSON.stringify` output). Exactly 400 elements are allowed; the byte total
+equals 1,048,576 only when no later style rows remain (otherwise their reserve is part of the
+bound). Non-style rows are not counted. There is no wall-clock budget. These numbers are initial
+defaults, changeable only by a contract change.
+
+### Aggregate
+
+`style` rows are excluded from the aggregate. The aggregate is computed over the other kinds as
+today. The report adds a separate summary `styleStatus`: `OBSERVED` if every style row is
+`OBSERVED`, `NOT_TESTED` if any style row is `NOT_TESTED`, absent if the call has no style rows.
+A caller that needs a style reading must check `styleStatus` or the row itself; an aggregate
+`PASS` never implies that a style reading exists. A call containing only `style` checks reports
+aggregate `OBSERVED` when at least one row is `OBSERVED`, otherwise `NOT_TESTED` — never `PASS`.
+`NOT_TESTED` style rows never change the aggregate of other kinds. `styleStatus: OBSERVED` still
+does not mean every required element was read: the caller checks that each required element was
+returned and each required property is present.
+
+### Boundaries
+
+- **Traversal:** only the evaluated document; shadow roots, iframes and canvas are not entered,
+  only counted in `untraversed`. Closed shadow roots cannot be counted; this is a named limitation.
+- **Unknown or custom elements** are read like any other element; their tag is reported.
+- **Privacy:** the output contains tags, ARIA roles, integer boxes, allowlisted computed values,
+  the two derived fields and inline property names only; evidence storage follows the redaction
+  policy above.
+- **Version:** results are attributed by kit release and helper file hash (the helper reports no
+  version of its own).
+- **Settled state** is the runner's declaration plus the existing font/animation checks; the
+  reader does not wait or drive the page.
+- **Meaning:** an `OBSERVED` row proves only the listed computed values on the returned elements
+  in the declared context. It is not a design PASS, not a role, not a reason.

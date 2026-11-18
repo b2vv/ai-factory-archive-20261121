@@ -134,7 +134,7 @@
     },
     {
       "path": "PROVENANCE.md",
-      "sha256": "280afd15e309a68cc05565494e89a46b2fd218be5159d2b9d0813568b8cd7188",
+      "sha256": "7e19683dba3a0294e69ef04e3259698a3bb7b19d6f341a1bae85f0c1400444cc",
       "component": "core"
     },
     {
@@ -529,7 +529,7 @@
     },
     {
       "path": "provenance/authorized-additions.json",
-      "sha256": "248b318c827e13105189f45d14720c1cb057a8269dd998c70a93ea0c1bdab9e5",
+      "sha256": "26433e36c143b90211b226b2483330b28d6030c24839ab151261bea164923640",
       "component": "core"
     },
     {
@@ -3945,17 +3945,17 @@
     {
       "path": "skills/ui-measurements/SKILL.md",
       "component": "skills",
-      "sha256": "991bff8dc27b8fdd9059cf4d00b74f05b60de7ee218911da68ca2c8794b7bb99"
+      "sha256": "965103ac329ff1358896fd741284588e9173e7e02137e7dcae3eadf9548d0d16"
     },
     {
       "path": "skills/ui-measurements/references/contract.md",
       "component": "skills",
-      "sha256": "fd96e0394a7ec8116f7579bb235f5b763b14f16dac3eaa8cfc02e9c405bd6c1f"
+      "sha256": "156a8010c6f0614c8d0cf600427c5697c963a85538b50a78c05bc42e14ca1b75"
     },
     {
       "path": "skills/ui-measurements/scripts/measure-ui.cjs",
       "component": "skills",
-      "sha256": "cab6c21ff5843f2cbdb500a050a663c972919b45d5c0e0157d9e839d8af3bb91"
+      "sha256": "5a223b02fd69397db639e091ebc5df916de170b43266280218d2fcb2d4d824a2"
     },
     {
       "path": "skills/utils/migrate-to-shoehorn/SKILL.md",
@@ -4360,12 +4360,12 @@
     {
       "path": "tests/ui-measurements/cases.cjs",
       "component": "core",
-      "sha256": "a3a54c19ff605211feef17b319dd5a242286da19499da4c3ccf1ec49c23900e4"
+      "sha256": "a249ff85d4fc62ed6f286efce4bd738e0bd206c9b4968a7c6c6ee9773c293042"
     },
     {
       "path": "tests/ui-measurements/test_browser.py",
       "component": "core",
-      "sha256": "97018aa2990e43c73544dda8c088eae2c565b5c19db9da6501881f863e24e2c8"
+      "sha256": "54e7b54e27935753557189e6ad5831f345ca79616ece9e8846732be2fbb45cd2"
     },
     {
       "path": "tests/ui-measurements/test_node.py",

@@ -11,14 +11,17 @@ class BrowserMeasurements(unittest.TestCase):
   if not cls.chrome:
    if os.environ.get('AI_FACTORY_REQUIRE_UI_BROWSER')=='1':raise RuntimeError('Required Chrome/Chromium unavailable; set CHROME_BIN')
    raise unittest.SkipTest('NOT_TESTED real browser: no existing Chrome/Chromium configured')
- def observe(self,checks,width=390,body=BODY,extra=''):
-  config={'context':{'revision':'synthetic-r1','state':'ready','fixture':'layout-v1','evidence':'fixture:rendered','route':'','settled':True},'checks':checks}
+ def observe(self,checks,width=390,body=BODY,extra='',context=None,expect_error=False):
+  config={'context':{'revision':'synthetic-r1','state':'ready','fixture':'layout-v1','evidence':'fixture:rendered','route':'','settled':True,**(context or {})},'checks':checks}
   with tempfile.TemporaryDirectory() as tmp:
    p=Path(tmp).resolve();script=HELPER.read_text();fixture='<!doctype html><meta charset=utf-8><style>body{margin:0}</style>'+body
-   driver="""const frame=document.createElement('iframe');frame.style.cssText='border:0;width:WIDTHpx;height:844px';document.body.append(frame);frame.onload=async()=>{await frame.contentDocument.fonts.ready;const w=frame.contentWindow;const config=w.JSON.parse(CONFIG);config.context.route=w.location.pathname;const measure=w.Function(SOURCE+';return measureUI;')();EXTRA;try{const before=w.document.documentElement.outerHTML;const report=measure(config);report.fixtureDomUnchanged=before===w.document.documentElement.outerHTML;document.getElementById('result').textContent=JSON.stringify(report);}catch(e){document.getElementById('result').textContent=JSON.stringify({error:e.message});}};frame.srcdoc=FIXTURE;""".replace('WIDTH',str(width)).replace('CONFIG',json.dumps(json.dumps(config))).replace('SOURCE',json.dumps(script)).replace('FIXTURE',json.dumps(fixture)).replace('EXTRA',extra)
+   driver="""const frame=document.createElement('iframe');frame.style.cssText='border:0;width:WIDTHpx;height:844px';document.body.append(frame);frame.onload=async()=>{await frame.contentDocument.fonts.ready;const w=frame.contentWindow;const config=w.JSON.parse(CONFIG);config.context.route=w.location.pathname;const measure=w.Function(SOURCE+';return measureUI;')();EXTRA;const before=w.document.documentElement.outerHTML;try{const report=measure(config);report.fixtureDomUnchanged=before===w.document.documentElement.outerHTML;document.getElementById('result').textContent=JSON.stringify(report);}catch(e){document.getElementById('result').textContent=JSON.stringify({error:e.message,fixtureDomUnchanged:before===w.document.documentElement.outerHTML});}};frame.srcdoc=FIXTURE;""".replace('WIDTH',str(width)).replace('CONFIG',json.dumps(json.dumps(config))).replace('SOURCE',json.dumps(script)).replace('FIXTURE',json.dumps(fixture)).replace('EXTRA',extra)
    f=p/'fixture.html';f.write_text('<!doctype html><pre id="result"></pre><script>'+driver.replace('</script',r'<\/script')+'</script>')
    r=subprocess.run([self.chrome,'--headless=new','--disable-gpu','--no-first-run','--no-default-browser-check','--disable-background-networking','--user-data-dir='+str(p/'profile'),'--virtual-time-budget=2000','--window-size=1600,1000','--dump-dom',f.as_uri()],capture_output=True,text=True,timeout=25)
-   self.assertEqual(r.returncode,0,r.stderr[-1000:]);match=re.search(r'<pre id="result">(.*?)</pre>',r.stdout,re.S);self.assertIsNotNone(match,r.stdout[-1000:]);result=json.loads(html.unescape(match[1]));self.assertNotIn('error',result);self.assertTrue(result['fixtureDomUnchanged']);artifact=os.environ.get('AI_FACTORY_UI_EVIDENCE_DIR')
+   self.assertEqual(r.returncode,0,r.stderr[-1000:]);match=re.search(r'<pre id="result">(.*?)</pre>',r.stdout,re.S);self.assertIsNotNone(match,r.stdout[-1000:]);result=json.loads(html.unescape(match[1]))
+   if expect_error:
+    self.assertIn('error',result);self.assertTrue(result['fixtureDomUnchanged']);return result
+   self.assertNotIn('error',result);self.assertTrue(result['fixtureDomUnchanged']);artifact=os.environ.get('AI_FACTORY_UI_EVIDENCE_DIR')
    if artifact:
     out=Path(artifact);self.assertTrue(out.is_absolute() and out.is_dir());(out/(self.id().split('.')[-1]+'-'+str(width)+'.json')).write_text(json.dumps({'helper_sha256':hashlib.sha256(script.encode()).hexdigest(),'browser':'configured Chrome headless, synthetic child frame','result':result},indent=2)+'\n')
    return result
@@ -83,4 +86,46 @@ class BrowserMeasurements(unittest.TestCase):
   expected='{"actionHit":"action","actionCalls":1,"wrapperHit":"wrapper","innerCalls":0}'
   r=self.observe([{'id':'routing','kind':'text','selector':'#evidence','expected':expected,'fixture':{'stable':True,'id':'layout-v1','source':'synthetic-coordinate-dispatch-v1'}}],body=body,extra=extra)
   self.assertEqual(r['checks'][0]['status'],'PASS')
+ def test_style_reads_exact_computed_values_without_a_verdict(self):
+  body='<div class="tile" role="group" style="padding:9px 4px;font-family:Georgia, serif;box-shadow:0 1px 2px black, 0 0 0 1px red;line-height:normal;width:112px;height:64px">Tile</div>'
+  r=self.observe([{'id':'tile','kind':'style','selector':'.tile','properties':['padding-top','padding-left','line-height','font-family','box-shadow']}],body=body)
+  row=r['checks'][0];e=row['elements'][0]
+  self.assertEqual((row['status'],r['status'],r['styleStatus']),('OBSERVED','OBSERVED','OBSERVED'))
+  self.assertEqual(e['values'],{'padding-top':'9px','padding-left':'4px','line-height':'normal'})
+  self.assertEqual(e['derived'],{'font-family-first':'Georgia','box-shadow-layers':2})
+  self.assertEqual((e['tag'],e['ariaRole'],e['box']['width']),('div','group',120))
+  self.assertIn('padding-top',e['inlineProperties']);self.assertNotIn('PASS',json.dumps(row))
+ def test_style_invalid_config_throws_and_leaves_dom_unchanged(self):
+  for check in [{'properties':['padding']},{'properties':['color'],'limit':51},{'properties':['color','color']}]:
+   r=self.observe([{'id':'bad','kind':'style','selector':'div',**check}],expect_error=True)
+   self.assertEqual(r['error'],'Invalid UI measurement config')
+ def test_style_matching_uses_raw_matches_and_skip_buckets(self):
+  body='<div class="m" style="display:none">h</div><div class="m" style="display:contents">c</div><svg class="m"></svg><div class="m" id="anim">a</div><div class="m">r</div>'
+  extra="w.document.getElementById('anim').animate([{opacity:1},{opacity:.5}],{duration:100000,iterations:Infinity})"
+  r=self.observe([{'id':'one','kind':'style','selector':'.m','properties':['color']},{'id':'all','kind':'style','selector':'.m','properties':['color'],'limit':5},{'id':'two','kind':'style','selector':'.m','properties':['color'],'limit':2}],body=body,extra=extra)
+  one,all_,two=r['checks']
+  self.assertEqual((one['status'],one['reason'],one['matched']),('NOT_TESTED','ambiguous-target',5))
+  self.assertEqual((all_['status'],all_['returned'],all_['elements'][0]['index']),('OBSERVED',1,4))
+  self.assertEqual(all_['skipped'],{'non-html-target':1,'unrendered-target':2,'animation-state-unavailable':0,'active-animation':1})
+  self.assertEqual((two['status'],two['reason'],two['truncated']),('NOT_TESTED','unrendered-target',True))
+ def test_style_does_not_enter_shadow_iframe_or_canvas_and_keeps_private_values_out(self):
+  body='<section id="secret-id" class="secret-class" data-owner="secret-data" style="background-image:url(https://x.test/a.png?token=secret-token)">secret-text</section><div id="host"></div><iframe srcdoc="<p class=inside>i</p>"></iframe><canvas></canvas>'
+  extra="w.document.getElementById('host').attachShadow({mode:'open'}).innerHTML='<p class=inside>s</p>'"
+  r=self.observe([{'id':'s','kind':'style','selector':'section','properties':['color','background-color']},{'id':'in','kind':'style','selector':'.inside','properties':['color']}],body=body,extra=extra)
+  out=json.dumps(r['checks'])
+  for secret in ['secret-id','secret-class','secret-data','secret-token','secret-text','x.test']:self.assertNotIn(secret,out)
+  self.assertEqual(r['checks'][0]['elements'][0]['inlineProperties'],['background-image'])
+  self.assertEqual(r['checks'][1]['reason'],'missing-target')
+  self.assertEqual(r['checks'][1]['untraversed'],{'openShadowHosts':1,'iframes':1,'canvases':1,'constructedSheets':0})
+ def test_style_reports_per_width_and_declared_scheme_with_media_state(self):
+  body='<style>.p{padding-top:4px}@media (min-width:768px){.p{padding-top:8px}}@media (min-width:1024px){.p{padding-top:12px}}.dark .p{color:rgb(255, 255, 255)}</style><div class="dark"><div class="p">x</div></div>'
+  seen=[]
+  for width in [390,768,1024,1440]:
+   r=self.observe([{'id':'p','kind':'style','selector':'.p','properties':['padding-top','color']}],width=width,body=body,context={'colorScheme':'dark'})
+   seen.append(r['checks'][0]['elements'][0]['values']['padding-top']);self.assertEqual(r['context']['colorScheme'],'dark')
+   self.assertIn(r['actual']['media']['prefersColorScheme'],['dark','light','no-preference']);self.assertIn(r['actual']['media']['forcedColors'],['active','none'])
+  self.assertEqual(seen,['4px','8px','12px','12px'])
+ def test_style_rows_never_hide_behind_an_aggregate_pass(self):
+  r=self.observe([{'id':'fit','kind':'fit','selector':'#fit'},{'id':'style','kind':'style','selector':'#absent','properties':['color']}])
+  self.assertEqual((r['status'],r['styleStatus'],r['checks'][1]['status']),('PASS','NOT_TESTED','NOT_TESTED'))
 if __name__=='__main__':unittest.main(verbosity=2)
