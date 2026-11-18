@@ -78,9 +78,10 @@
         "Owner-authorized ui-measurements second review fix record, 2026-11-18; original identities retained.",
         "Owner-authorized ui-measurements third review fix record, 2026-11-18; original identities retained.",
         "Owner-authorized semantic-consistency clarifications (source read vs rendered, compatible vs extends concept), 2026-11-18; original identities retained.",
-        "Owner-authorized layout binding refresh, 2026-11-18; original identities retained."
+        "Owner-authorized layout binding refresh, 2026-11-18; original identities retained.",
+        "Owner-authorized layout binding note, 2026-11-18; original identities retained."
       ],
-      "new_sha256": "61f673843af51e5f58ec262ed10903590901deb664324f7353270c7220b8eac6"
+      "new_sha256": "ce8faa4609738ec7ffbb8c2df33b9dd3207e2a554c24c5f823fb2d9e8ab6b8ac"
     },
     {
       "old_path": "README.md",
@@ -100,10 +101,9 @@
       "action": "regenerated-integrity-metadata",
       "transformations": [
         "Recomputed from current payload; self-referential hash omitted.",
-        "Owner-authorized S1 local extractive session aids and task index; immutable source identities retained.",
-        "Generated integrity metadata: current hash intentionally omitted (null) because the manifest and checksums hash this file; 2026-11-18."
+        "Owner-authorized S1 local extractive session aids and task index; immutable source identities retained."
       ],
-      "new_sha256": null
+      "new_sha256": "40295de3de1029b7f80359a39dea3f7879fb4228ed7cabe2f9679f05eb079499"
     },
     {
       "old_path": "collection/README.md",
@@ -3106,10 +3106,9 @@
       "action": "regenerated-integrity-metadata",
       "transformations": [
         "Recomputed from current payload; self-referential hash omitted.",
-        "Owner-authorized S1 local extractive session aids and task index; immutable source identities retained.",
-        "Generated integrity metadata: current hash intentionally omitted (null) because the manifest and checksums hash this file; 2026-11-18."
+        "Owner-authorized S1 local extractive session aids and task index; immutable source identities retained."
       ],
-      "new_sha256": null
+      "new_sha256": "c44f9a977ea0a2830eeb01010e6fe575afea3b7cc99c99ed79d963117800162a"
     },
     {
       "old_path": "review/manifest.example.json",

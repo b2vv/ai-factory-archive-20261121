@@ -134,7 +134,7 @@
     },
     {
       "path": "PROVENANCE.md",
-      "sha256": "61f673843af51e5f58ec262ed10903590901deb664324f7353270c7220b8eac6",
+      "sha256": "ce8faa4609738ec7ffbb8c2df33b9dd3207e2a554c24c5f823fb2d9e8ab6b8ac",
       "component": "core"
     },
     {
@@ -544,7 +544,7 @@
     },
     {
       "path": "provenance/layout-migration.json",
-      "sha256": "41eea35ebf709bffc79be13cda2079a9249eceeb73279619ca9daf7a4d4dd16f",
+      "sha256": "b62cd7bfa0aa51c07f40f899fa18fba1f27d8151fedd58ea8e8dfc2dfbc00c6e",
       "component": "core"
     },
     {
