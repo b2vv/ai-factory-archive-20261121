@@ -431,3 +431,9 @@ Third review fix: an escaped trailing space in an unquoted family is kept, and c
 are checked by string length before encoding, so a huge pathname or computed value
 is rejected without serializing it; the defensive fallbacks are tested with a reduced
 bound in an in-memory copy of the helper.
+
+Skill clarifications from behavioral checks: a source read (including fixture code)
+proves presence or absence in the code read, not the rendered state, and absence or
+non-use claims are scoped to the sampled screens and files; concept compatibility
+separates `compatible` (an existing emphasis means under the norm already accepted
+for that role and context) from `extends concept` (the accepted norm itself changes).

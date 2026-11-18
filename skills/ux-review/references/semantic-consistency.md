@@ -62,6 +62,12 @@ Fluid source expressions (`clamp()`, `vw`, custom properties) come from the sour
 - **Where.** In the agent-driven browser that already shows the page; a project test runner that
   already exists may run the same reader read-only for regression; do not add one.
 - **Settled state** follows the existing [browser-state evidence](../../design-pass/references/browser-state-evidence.md) rules; otherwise NOT_TESTED.
+- **Source read ≠ rendered observation.** Reading source (including a fixture's code) proves what
+  exists or is absent **in the code read**: definitions, usages, inline overrides. It does not stand
+  in for observing the rendered state; a check that needs the rendered result stays NOT_TESTED, and
+  a finding resting on source alone says `source only`. A claim of absence or non-use (a token no
+  sampled screen uses, a control not found) is scoped to the screens and files actually read and is
+  reported as such, not as a product defect.
 - **Origin** (token vs literal) comes from reading the source. Rules that need it are NOT_TESTED
   without a source read; origin is never inferred from rendered values.
 - **Untraversed regions** (shadow roots, iframes, canvas) reported by the reader are not covered.

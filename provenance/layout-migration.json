@@ -76,9 +76,10 @@
         "Owner-authorized semantic-consistency and concept-fit pointers in \u00a72/\u00a74/\u00a75, 2026-11-18; \u00a73 priority unchanged; original identities retained.",
         "Owner-authorized ui-measurements review fixes record, 2026-11-18; original identities retained.",
         "Owner-authorized ui-measurements second review fix record, 2026-11-18; original identities retained.",
-        "Owner-authorized ui-measurements third review fix record, 2026-11-18; original identities retained."
+        "Owner-authorized ui-measurements third review fix record, 2026-11-18; original identities retained.",
+        "Owner-authorized semantic-consistency clarifications (source read vs rendered, compatible vs extends concept), 2026-11-18; original identities retained."
       ],
-      "new_sha256": "bd9f81485708a7a267ae48fe97805f6a8046fa0d9e826994e42e6395bb541192"
+      "new_sha256": "58453d1e96795e1e1ea8c3a70b57d9ba6298cd3cd0e78adb947010d593a57da2"
     },
     {
       "old_path": "README.md",

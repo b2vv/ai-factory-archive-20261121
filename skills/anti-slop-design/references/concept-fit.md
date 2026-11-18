@@ -64,8 +64,8 @@ visual fit: NOT_TESTED`.
 
 | Outcome | Means | Effect |
 |---|---|---|
-| `compatible` | names the card lines it relies on, uses only the emphasis vocabulary, nothing from "does not do" | may go to visual fit or, where showing is not warranted, to implementation |
-| `extends concept` | needs a new device or a change to a card line | owner approval of the extension before implementation; then visual fit |
+| `compatible` | names the card lines it relies on; uses an existing emphasis means **under the norm already accepted for this role and context**; nothing from "does not do" | may go to visual fit or, where showing is not warranted, to implementation |
+| `extends concept` | needs a new device, a change to a card line, or **changes the accepted norm itself** even with an existing means (e.g. size becomes the main emphasis for this role for the first time) | owner approval of the extension before implementation; then visual fit |
 | `conflicts` | uses something from "does not do" or an emphasis outside the vocabulary | not implemented as is; revise, or propose `extends concept` |
 | `NOT_TESTED` | no card, or the card lines this proposal touches are `unknown`/`inferred` and unconfirmed | not reported as `compatible`; card lines go to the owner |
 

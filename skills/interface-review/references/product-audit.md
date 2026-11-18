@@ -28,7 +28,10 @@ Read the [semantic-consistency reference](../../ux-review/references/semantic-co
 
 **Source first.** Read the component library, tokens/theme and shared styles; count usage of
 components, classes and tokens by searching the source. Count CSS-in-JS by component, not by
-generated class. Label these counts `in source` (they include dead or flagged code). This read
+generated class. Label these counts `in source` (they include dead or flagged code). A source read
+proves presence or absence in the code read only (semantic-consistency §1, *Source read ≠ rendered
+observation*): an unused token or a missing control is reported for the sampled screens and files,
+not as a defect of the product. This read
 also provides value origin for the reference rule "Values through the system".
 
 **Render second.** On each sampled key, read candidate elements with the `style` kind of [ui-measurements](../../ui-measurements/references/contract.md)
