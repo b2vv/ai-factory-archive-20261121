@@ -2045,14 +2045,15 @@
       "source": "~/.agents/skills/ship/frontend-design/SKILL.md",
       "destination": "skills/ship/frontend-design/SKILL.md",
       "source_sha256": "0bf4156e15de358351d8964a85cf38a67b518d79f678bd2cce41a2fbd4495450",
-      "sha256": "e65df615c31a49a562794f27e66e538c933a051761c1118c6e3fd4c3080fb007",
+      "sha256": "744ff720d1ddb9ba7920679676597fd931e0d3a01031dc7473fa29b7affde481",
       "source_mode": "0o644",
       "transformations": [
         "Owner-authorized English translation; original identities/digests, compatibility literals and normative contracts preserved; translation is an authored adaptation, not original bytes.",
         "Owner-authorized complete English adaptation: current historical documents, aliases, protocol labels and examples use English; immutable source identities and prior transformation history are retained in authenticated external evidence. See residual-english.json and english-translations.json schema 2.",
         "Inherited WIP adaptation reviewed under current user-authorized takeover; historical date/authorship unverified. Portable anti-pattern/process guidance; immutable source identity preserved.",
         "Inherited historical attribution remains unverified; reviewed current takeover qualifies the portable adaptation.",
-        "Owner-authorized conditional UI measurements and requirement-versus-preference alignment; immutable upstream/source identity retained."
+        "Owner-authorized conditional UI measurements and requirement-versus-preference alignment; immutable upstream/source identity retained.",
+        "Owner-authorized concept-card plan line (concept fit), 2026-11-18; original identities retained."
       ],
       "category": "shared",
       "previous_release_destination": "collection/agents/skills/ship/frontend-design/SKILL.md"

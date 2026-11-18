@@ -70,9 +70,10 @@
         "Owner-authorized semantic-consistency rules added as rules.md \u00a712 (2026-11-18); original identities retained.",
         "Owner-authorized semantic-consistency rule-pass outcomes (drift, owner decisions) and gate, 2026-11-18; original identities retained.",
         "Owner-authorized role-map and observation-status pointers (semantic consistency), 2026-11-18; original identities retained.",
-        "Owner-authorized concept-fit pre-flight pointer, 2026-11-18; MIT notice and original identities retained."
+        "Owner-authorized concept-fit pre-flight pointer, 2026-11-18; MIT notice and original identities retained.",
+        "Owner-authorized concept-card plan line (concept fit), 2026-11-18; original identities retained."
       ],
-      "new_sha256": "b2ea79c504969ee53523a96ec79437699d860ea19915e83e935e2c37d5fb41b9"
+      "new_sha256": "82e85df6c565b95633119ef67b138583e2c5103b2fce3eaa172cf634016cbe06"
     },
     {
       "old_path": "README.md",
@@ -1388,9 +1389,10 @@
         "Owner-authorized English translation; original identities/digests, compatibility literals and normative contracts preserved; translation is an authored adaptation, not original bytes.",
         "Owner-authorized complete English adaptation: current historical documents, aliases, protocol labels and examples use English; immutable source identities and prior transformation history are retained in authenticated external evidence. See residual-english.json and english-translations.json schema 2.",
         "Current user-authorized takeover correction; immutable original hash retained.",
-        "Owner-authorized UI measurement integration; original historical hash retained."
+        "Owner-authorized UI measurement integration; original historical hash retained.",
+        "Owner-authorized concept-card plan line (concept fit), 2026-11-18; original identities retained."
       ],
-      "new_sha256": "e65df615c31a49a562794f27e66e538c933a051761c1118c6e3fd4c3080fb007"
+      "new_sha256": "744ff720d1ddb9ba7920679676597fd931e0d3a01031dc7473fa29b7affde481"
     },
     {
       "old_path": "collection/agents/skills/ship/frontend-design/WRITING.md",

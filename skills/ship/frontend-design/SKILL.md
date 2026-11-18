@@ -53,6 +53,8 @@ Reuse the project token system and typography roles found in step 2. Draft only 
   - **Page:** the hero is a thesis. Open with the most characteristic thing in the subject's world, in whatever form fits — a headline, an image, an animation, a live demo, an interactive moment. A big number with a small label, supporting stats, and a gradient accent is the template answer; use it only if it is genuinely the best one.
   - **System: the signature is a system, not a splash.** There is no hero. Character lives in what *repeats* — density and rhythm; the type scale and how tightly it is set; how a control behaves at rest, focus, and error; the vocabulary of empty, loading, partial, and failed; the motif of transitions; the one structural device present on every screen. The test is recognition by repetition: a screenshot of *any* screen should be identifiable as this product. A decorated dashboard bolted onto otherwise default screens fails this test.
 
+- **Concept card** (existing product) — from what steps 2–3 already found, write the short evidenced card of [concept fit](../../anti-slop-design/references/concept-fit.md) §1: design read, closed axes, what repeats (the system signature above, by reference), emphasis vocabulary, what the product does not do. A line without evidence is `absent` or `unknown`; a small change fills only the lines it touches. Proposals are then checked against this card, not against taste.
+
 **Done when:** every value above is written, and the signature is one nameable thing rather than a mood.
 
 ## 4. Check the plan against the defaults

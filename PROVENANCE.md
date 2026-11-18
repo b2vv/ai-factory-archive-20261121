@@ -398,3 +398,6 @@ S8 adds `skills/anti-slop-design/references/concept-fit.md` (concept card, separ
 concept-compatibility and visual-fit outcomes, evidence record, accessibility rule)
 and states in the anti-slop pre-flight that it also applies to a shown variant
 before implementation. The distilled taste-skill notice in anti-slop is unchanged.
+
+S9 adds the concept-card line to the frontend-design plan, built from evidence its
+plan already gathers and pointing to the anti-slop concept-fit reference.
