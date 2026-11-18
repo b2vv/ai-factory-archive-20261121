@@ -437,3 +437,8 @@ proves presence or absence in the code read, not the rendered state, and absence
 non-use claims are scoped to the sampled screens and files; concept compatibility
 separates `compatible` (an existing emphasis means under the norm already accepted
 for that role and context) from `extends concept` (the accepted norm itself changes).
+
+Layout-migration bindings for generated integrity metadata (`checksums.sha256`,
+`release-manifest.json`) are recorded as explicitly omitted (`null`), since those files
+hash the migration record itself; the `provenance/source-map.json` binding is updated
+to its current bytes.
