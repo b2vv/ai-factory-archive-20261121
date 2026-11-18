@@ -232,7 +232,9 @@ the report stays under the bound. The reader also measures the report with every
 budget row and the longest status strings, replaces non-style rows from the last backwards by
 `{ id, kind, selector, status: 'NOT_TESTED', reason: 'report-budget' }` if that ever exceeded the
 bound, and admits each style row only if the whole report stays within it; under the current caps
-these two fallbacks are defensive and not reached. A required observation that did not fit is
+these two fallbacks are defensive and not reached (tests exercise them with a reduced bound).
+Every cap is checked by length first (UTF-8 bytes ≥ UTF-16 length), so an oversized string is
+rejected before it is encoded or serialized. A required observation that did not fit is
 `NOT_TESTED`, never `PASS`. These numbers are initial defaults, changeable only by
 a contract change.
 

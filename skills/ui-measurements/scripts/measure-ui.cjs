@@ -47,13 +47,15 @@ function measureUI(config) {
   const context = config.context;
   const encoder = new TextEncoder();
   const bytes = value => encoder.encode(value).length;
+  // UTF-8 bytes >= UTF-16 length, so the length test rejects huge strings before encoding them.
+  const fits = (value, max) => typeof value === 'string' && value.length <= max && bytes(value) <= max;
   const REPORT_BYTES = 2097152, ROUTE_BYTES = 2048;
   const pathname = window.location.pathname;
   const tolerance = config.tolerance === undefined ? 1 : config.tolerance;
   const report = {
     context: { ...context },
     actual: {
-      route: bytes(JSON.stringify(pathname)) <= ROUTE_BYTES ? pathname : null,
+      route: fits(pathname, ROUTE_BYTES) && bytes(JSON.stringify(pathname)) <= ROUTE_BYTES ? pathname : null,
       viewport: { width: window.innerWidth, height: window.innerHeight,
         dpr: window.devicePixelRatio, visualScale: window.visualViewport?.scale ?? null },
       frame: window === window.top ? 'top' : 'child'
@@ -106,7 +108,7 @@ function measureUI(config) {
     };
     const a = luminance(foreground), b = luminance(background);
     const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-    if (bytes(String(style.fontSize)) > 64 || bytes(String(style.fontWeight)) > 64) { result.reason = 'oversized-value'; return; }
+    if (!fits(style.fontSize, 64) || !fits(style.fontWeight, 64)) { result.reason = 'oversized-value'; return; }
     result.actual = { foreground, background, ratio, fontSize: style.fontSize, fontWeight: style.fontWeight };
     result.status = ratio >= check.minimum ? 'PASS' : 'FAIL';
   }
@@ -149,10 +151,9 @@ function measureUI(config) {
     // First family of a computed font-family list, with CSS escapes resolved (\" \\ \41 ).
     // CSS whitespace only (space, tab, LF, CR, FF); NBSP and other Unicode spaces are name characters.
     const ws = c => c === ' ' || c === '\t' || c === '\n' || c === '\r' || c === '\f';
-    let a = 0, z = value.length;
-    while (a < z && ws(value[a])) a++;
-    while (z > a && ws(value[z - 1])) z--;
-    const v = value.slice(a, z), quote = v[0] === '"' || v[0] === "'" ? v[0] : null;
+    let a = 0;
+    while (a < value.length && ws(value[a])) a++;
+    const v = value.slice(a), quote = v[0] === '"' || v[0] === "'" ? v[0] : null;
     let out = '', kept = 0;   // kept: out length up to the last escaped character (never trimmed)
     for (let i = quote ? 1 : 0; i < v.length; i++) {
       const ch = v[i];
@@ -185,24 +186,24 @@ function measureUI(config) {
     const element = { index, tag: node.localName, ariaRole: node.getAttribute('role'),
       box: { width: Math.round(rect.width), height: Math.round(rect.height) },
       values: {}, derived: {}, inlineProperties: [], oversized: [] };
-    if (typeof element.tag !== 'string' || bytes(element.tag) > 64) { element.tag = null; element.oversized.push('tag'); }
-    if (element.ariaRole !== null && bytes(element.ariaRole) > 64) { element.ariaRole = null; element.oversized.push('ariaRole'); }
+    if (!fits(element.tag, 64)) { element.tag = null; element.oversized.push('tag'); }
+    if (element.ariaRole !== null && !fits(element.ariaRole, 64)) { element.ariaRole = null; element.oversized.push('ariaRole'); }
     for (const property of properties) {
       const raw = computed.getPropertyValue(property);
       const value = typeof raw === 'string' ? raw : '';
       if (property === 'font-family') {
         const first = firstFamily(value);
-        if (bytes(first) > 128) element.oversized.push('font-family-first'); else element.derived['font-family-first'] = first;
+        if (!fits(first, 128)) element.oversized.push('font-family-first'); else element.derived['font-family-first'] = first;
       } else if (property === 'box-shadow') {
         element.derived['box-shadow-layers'] = shadowLayers(value);
-      } else if (bytes(value) > 256) element.oversized.push(property);
+      } else if (!fits(value, 256)) element.oversized.push(property);
       else element.values[property] = value;
     }
     const inline = node.style && typeof node.style.length === 'number' && typeof node.style.item === 'function' ? node.style : null;
     for (let i = 0; inline && i < inline.length; i++) {
       const name = inline.item(i);
       if (element.inlineProperties.length === 32) { element.inlinePropertiesTruncated = true; break; }
-      if (bytes(name) > 64) { if (!element.oversized.includes('inlineProperties')) element.oversized.push('inlineProperties'); }
+      if (!fits(name, 64)) { if (!element.oversized.includes('inlineProperties')) element.oversized.push('inlineProperties'); }
       else element.inlineProperties.push(name);
     }
     return element;
@@ -259,7 +260,7 @@ function measureUI(config) {
         const style = getComputedStyle(node);
         const x = node.scrollWidth - node.clientWidth;
         const y = node.scrollHeight - node.clientHeight;
-        if (bytes(String(style.overflowX)) > 64 || bytes(String(style.overflowY)) > 64) {
+        if (!fits(style.overflowX, 64) || !fits(style.overflowY, 64)) {
           result.reason = 'oversized-value'; report.checks.push(result); continue;
         }
         const localScroll = !!check.scrollX && ['auto', 'scroll'].includes(style.overflowX);

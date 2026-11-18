@@ -426,3 +426,8 @@ other Unicode spaces stay part of the name; escaped spaces are kept), and comput
 strings echoed by fit/contrast rows are capped at 64 UTF-8 bytes (`oversized-value`),
 so every row is bounded before serialization; the whole-report fallbacks are
 defensive under the current caps.
+
+Third review fix: an escaped trailing space in an unquoted family is kept, and caps
+are checked by string length before encoding, so a huge pathname or computed value
+is rejected without serializing it; the defensive fallbacks are tested with a reduced
+bound in an in-memory copy of the helper.

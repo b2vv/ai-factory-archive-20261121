@@ -75,9 +75,10 @@
         "Owner-authorized owner-decision section, gating rule, concept-fit merge and opt-in audit mode, 2026-11-18; original identities retained.",
         "Owner-authorized semantic-consistency and concept-fit pointers in \u00a72/\u00a74/\u00a75, 2026-11-18; \u00a73 priority unchanged; original identities retained.",
         "Owner-authorized ui-measurements review fixes record, 2026-11-18; original identities retained.",
-        "Owner-authorized ui-measurements second review fix record, 2026-11-18; original identities retained."
+        "Owner-authorized ui-measurements second review fix record, 2026-11-18; original identities retained.",
+        "Owner-authorized ui-measurements third review fix record, 2026-11-18; original identities retained."
       ],
-      "new_sha256": "a836b1c22be88f7ca32df900d74b1623c79d14bede1f0c01382cf7b5e02ca32c"
+      "new_sha256": "bd9f81485708a7a267ae48fe97805f6a8046fa0d9e826994e42e6395bb541192"
     },
     {
       "old_path": "README.md",

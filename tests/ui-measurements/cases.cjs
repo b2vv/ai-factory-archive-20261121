@@ -465,6 +465,8 @@ assert.equal(fam('"\\41\u00a0B", serif'), 'A\u00a0B');
 assert.equal(fam('"\\41\r\nB", serif'), 'AB');
 assert.equal(fam('Foo\\ , serif'), 'Foo ');
 assert.equal(fam(' \t Inter ,serif'), 'Inter');
+assert.equal(fam('Foo\\ '), 'Foo '); assert.notEqual(fam('Foo\\ '), fam('Foo'));
+assert.equal(fam('Foo\\\t'), 'Foo\t');
 console.log('PASS escaped font-family names resolved and kept distinct');
 
 // Route echo: full pathname still decides route-mismatch; the echoed route is capped at 2048 JSON bytes.
@@ -481,6 +483,11 @@ assert.equal(r.actual.route, null); assert.equal(r.actual.routeOversized, true);
 const huge = '/' + 'ж"\\\u0001'.repeat(200000);
 setPage(huge); r = measureUI({ context: ctx({ route: '/' + 'x'.repeat(511) }), checks: [sc, { id: 'fit', kind: 'fit', selector: '.a' }] });
 assert.equal(r.actual.route, null); assert.ok(sizeOf(r) < 10000); assert.notEqual(r.status, 'PASS');
+// A huge pathname is rejected by length before any serialization (JSON.stringify of it would throw).
+const realStringify = JSON.stringify;
+JSON.stringify = (v, ...rest) => { if (typeof v === 'string' && v.length > 4096) throw new RangeError('Invalid string length'); return realStringify(v, ...rest); };
+try { setPage('/' + '"'.repeat(1000000)); r = measureUI({ context: ctx(), checks: [sc] }); } finally { JSON.stringify = realStringify; }
+assert.equal(r.actual.route, null); assert.equal(r.actual.routeOversized, true); assert.equal(r.checks[0].reason, 'route-mismatch');
 console.log('PASS route echo capped; full pathname still binds or mismatches the declared route');
 
 // Worst-case configuration within every config cap stays under the report bound with all rows intact.
@@ -523,5 +530,36 @@ assert.ok(styleRows.some(c => c.status === 'OBSERVED') && styleRows.at(-1).reaso
 assert.ok(big.every((_, i) => r.checks[i].status === 'PASS'), 'non-style rows kept');
 assert.ok(sizeOf(styleRows) <= 1048576 && sizeOf(r) <= REPORT, sizeOf(styleRows) + ' / ' + sizeOf(r));
 console.log('PASS worst mixed case (27 max text rows + 5 style rows over the style cap): ' + sizeOf(r) + ' bytes <= ' + REPORT);
+})();
+
+/* Defensive whole-report fallbacks, exercised with a reduced bound patched into an in-memory copy. */
+(() => {
+const fs = require('node:fs'), path = require('node:path');
+const source = fs.readFileSync(path.join(__dirname, '../../skills/ui-measurements/scripts/measure-ui.cjs'), 'utf8');
+const withBound = n => { const src = source.replace('REPORT_BYTES = 2097152', 'REPORT_BYTES = ' + n); assert.ok(source.includes('REPORT_BYTES = 2097152')); return new Function('module', src + ';return measureUI;')(undefined); };
+const bytes = v => new TextEncoder().encode(v).length;
+const HTML = 'http://www.w3.org/1999/xhtml';
+const el = () => ({ namespaceURI: HTML, localName: 'div', parentElement: null, children: [], clientWidth: 5, clientHeight: 5, scrollWidth: 5, scrollHeight: 5,
+  textContent: 'x'.repeat(2000), getClientRects: () => [{}], getAnimations: () => [], getBoundingClientRect: () => ({ width: 5, height: 5 }), getAttribute: () => null, style: { length: 0, item: () => null } });
+global.window = { location: { pathname: '/x' }, innerWidth: 390, innerHeight: 844, devicePixelRatio: 1, visualViewport: { scale: 1 } }; window.top = window;
+global.document = { fonts: { status: 'loaded' }, adoptedStyleSheets: [], querySelectorAll: s => s === '*' || s === 'iframe, frame' || s === 'canvas' ? [] : [el()] };
+global.getComputedStyle = () => ({ display: 'block', visibility: 'visible', opacity: '1', contentVisibility: 'visible', overflowX: 'visible', overflowY: 'visible', getPropertyValue: () => '9px' });
+const context = { revision: 'r', state: 's', fixture: 'f', evidence: 'e', route: '/x', settled: true };
+const text = i => ({ id: 't' + i, kind: 'text', selector: '.t', expected: 'x'.repeat(2000), fixture: { id: 'f', source: 'seed', stable: true } });
+// (a) non-style rows that do not fit are replaced from the end by report-budget rows; never PASS
+let m = withBound(6000), r = m({ context, checks: [0, 1, 2, 3, 4].map(text) });
+const dropped = r.checks.filter(c => c.reason === 'report-budget');
+assert.ok(dropped.length >= 3 && r.checks[0].status === 'PASS' && r.checks.at(-1).reason === 'report-budget');
+assert.ok(dropped.every(c => c.status === 'NOT_TESTED' && Object.keys(c).join() === 'id,kind,selector,status,reason'));
+assert.equal(r.status, 'NOT_TESTED'); assert.ok(bytes(JSON.stringify(r)) <= 6000, String(bytes(JSON.stringify(r))));
+// (b) a style row that fits the style budget but not the whole report becomes a budget row
+const st = { id: 's', kind: 'style', selector: '.s', properties: ['padding-top', 'padding-left'], limit: 20 };
+global.document.querySelectorAll = s => s === '*' || s === 'iframe, frame' || s === 'canvas' ? [] : s === '.s' ? Array(20).fill(0).map(el) : [el()];
+const full = bytes(JSON.stringify(withBound(2097152)({ context, checks: [text(0), st] })));
+r = withBound(full - 1)({ context, checks: [text(0), st] });
+assert.equal(r.checks[1].reason, 'budget'); assert.equal(r.checks[0].status, 'PASS');
+assert.ok(bytes(JSON.stringify(r)) <= full - 1);
+r = withBound(2097152)({ context, checks: [text(0), st] }); assert.equal(r.checks[1].status, 'OBSERVED');
+console.log('PASS defensive whole-report fallbacks (report-budget rows, style admission) under a reduced bound');
 })();
 
