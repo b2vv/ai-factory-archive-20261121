@@ -118,13 +118,21 @@ class BrowserMeasurements(unittest.TestCase):
   self.assertEqual(r['checks'][1]['reason'],'missing-target')
   self.assertEqual(r['checks'][1]['untraversed'],{'openShadowHosts':1,'iframes':1,'canvases':1,'constructedSheets':0})
  def test_style_reports_per_width_and_declared_scheme_with_media_state(self):
-  body='<style>.p{padding-top:4px}@media (min-width:768px){.p{padding-top:8px}}@media (min-width:1024px){.p{padding-top:12px}}.dark .p{color:rgb(255, 255, 255)}</style><div class="dark"><div class="p">x</div></div>'
-  seen=[]
-  for width in [390,768,1024,1440]:
-   r=self.observe([{'id':'p','kind':'style','selector':'.p','properties':['padding-top','color']}],width=width,body=body,context={'colorScheme':'dark'})
-   seen.append(r['checks'][0]['elements'][0]['values']['padding-top']);self.assertEqual(r['context']['colorScheme'],'dark')
-   self.assertIn(r['actual']['media']['prefersColorScheme'],['dark','light','no-preference']);self.assertIn(r['actual']['media']['forcedColors'],['active','none'])
-  self.assertEqual(seen,['4px','8px','12px','12px'])
+  # Class-based themes: the same selector is read under a declared light key and a declared dark key at
+  # every baseline width. Values are keyed by the declared scheme; the media state is reported, not asserted.
+  css='<style>.p{padding-top:4px}@media (min-width:768px){.p{padding-top:8px}}@media (min-width:1024px){.p{padding-top:12px}}.light .p{color:rgb(17, 24, 39);background-color:rgb(255, 255, 255)}.dark .p{color:rgb(255, 255, 255);background-color:rgb(17, 24, 39)}</style>'
+  seen={}
+  for scheme in ['light','dark']:
+   for width in [390,768,1024,1440]:
+    r=self.observe([{'id':'p','kind':'style','selector':'.p','properties':['padding-top','color','background-color']}],width=width,body=css+'<div class="'+scheme+'"><div class="p">x</div></div>',context={'colorScheme':scheme})
+    self.assertEqual((r['context']['colorScheme'],r['styleStatus']),(scheme,'OBSERVED'))
+    self.assertIn(r['actual']['media']['prefersColorScheme'],['dark','light','no-preference']);self.assertIn(r['actual']['media']['forcedColors'],['active','none'])
+    seen[(scheme,width)]=r['checks'][0]['elements'][0]['values']
+  for scheme in ['light','dark']:
+   self.assertEqual([seen[(scheme,w)]['padding-top'] for w in [390,768,1024,1440]],['4px','8px','12px','12px'])
+  for w in [390,768,1024,1440]:
+   self.assertEqual((seen[('light',w)]['color'],seen[('light',w)]['background-color']),('rgb(17, 24, 39)','rgb(255, 255, 255)'))
+   self.assertEqual((seen[('dark',w)]['color'],seen[('dark',w)]['background-color']),('rgb(255, 255, 255)','rgb(17, 24, 39)'))
  def test_style_resolves_escaped_font_family_names_from_real_css(self):
   body='<p class="a" style="font-family:\'Alpha\\\' Beta\', serif">a</p><p class="b" style="font-family:\'Alpha\\\\\', serif">b</p>'
   r=self.observe([{'id':'a','kind':'style','selector':'.a','properties':['font-family']},{'id':'b','kind':'style','selector':'.b','properties':['font-family']}],body=body)

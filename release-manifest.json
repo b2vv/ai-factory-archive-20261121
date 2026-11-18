@@ -4129,7 +4129,7 @@
     },
     {
       "path": "tests/collection/test_design_semantics_text.py",
-      "sha256": "f06ba51ba7c2e7e830e950fc37c767b3544f93ecf2a758aa8b925ef291eaea1b",
+      "sha256": "d0760d2d2acb4481e9231cde17748d540ccd0d5a3caaee48e898243781d4c66a",
       "component": "core"
     },
     {
@@ -4385,7 +4385,7 @@
     {
       "path": "tests/ui-measurements/test_browser.py",
       "component": "core",
-      "sha256": "8c90c4d9f956e165e15b9fbefb6745214ff0de768e931e839a3e459e1569a1d2"
+      "sha256": "ed2f2a1cc0211ce19846b4647d7a81d6a5c9c460a176be3db258551d935b7325"
     },
     {
       "path": "tests/ui-measurements/test_node.py",
