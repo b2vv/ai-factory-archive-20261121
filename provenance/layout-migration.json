@@ -66,9 +66,10 @@
         "Owner-authorized managed non-Docker native handoff adapter, profile-bound CLI and guarded registration; historical source hash retained; no implicit host activation.",
         "Owner-authorized S1 local extractive session aids and task index; immutable source identities retained.",
         "Owner-authorized native-context correction; historical source identities retained.",
-        "Owner-authorized semantic-consistency guidance for the design skills, 2026-11-18; original identities retained."
+        "Owner-authorized semantic-consistency guidance for the design skills, 2026-11-18; original identities retained.",
+        "Owner-authorized semantic-consistency rules added as rules.md \u00a712 (2026-11-18); original identities retained."
       ],
-      "new_sha256": "6708c74e5e9c1b92eabe22e0a3ef1fb46d5e80cdfbf7567a0ac8c780f3f1ad52"
+      "new_sha256": "fd56f27fad0a101f6b3638805b916d02a543205838a1b27bcdd9c9d5bdcc1b6c"
     },
     {
       "old_path": "README.md",
@@ -2888,9 +2889,10 @@
       "transformations": [
         "Owner-authorized English translation; original identities/digests, compatibility literals and normative contracts preserved; translation is an authored adaptation, not original bytes.",
         "Owner-authorized English section-anchor migration: redundant Cyrillic compatibility anchors removed and actual internal fragments migrated to existing English heading IDs; immutable original identities and prior adaptation history retained. See english-translations.json anchor_migration for exact source-bound mappings and removed historical literal records.",
-        "Current user-authorized takeover correction; immutable original hash retained."
+        "Current user-authorized takeover correction; immutable original hash retained.",
+        "Owner-authorized semantic-consistency rules added as rules.md \u00a712 (2026-11-18); original identities retained."
       ],
-      "new_sha256": "5861726dc1a52a444767793b17fb6901adbbe2dd31e4a15a4f8f925b332fa76d"
+      "new_sha256": "a377050e8a0cee34c01130ad0712f742884f4b575f713bd459473090e7126c58"
     },
     {
       "old_path": "collection/manifest.json",

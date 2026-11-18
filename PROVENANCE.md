@@ -382,3 +382,7 @@ method for finding, understanding and separating design values by component role
 with verdicts, owner decisions and cited review rules. Cited sources (NN/g, Carbon,
 Material, W3C, research papers, Figma, Brad Frost) are paraphrased with links; no
 text is copied. `tests/collection/test_design_semantics_text.py` adds static checks.
+
+S3 moves the eight review rules (seven `[consistency]`, `[wcag] 1.4.1`) into
+`skills/ux-review/references/rules.md` §12 in its native one-line form; the
+reference keeps only their shared criteria, severity and dedup.

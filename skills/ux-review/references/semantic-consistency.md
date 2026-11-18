@@ -205,8 +205,9 @@ a sorted list of numbers.
 
 ## 6. Rules for review
 
-ux-review applies the rules below in its rule pass, together with the criteria, severity and
-dedup text of this section.
+The rules themselves are in [rules.md](rules.md) §12 (seven `[consistency]` rules and
+`[wcag] 1.4.1`), in its native form `principle → violation: <observable check> → URL`. This
+section holds what they share: violation criteria, severity and dedup.
 
 **Violation criteria by rule type:**
 - *Consistency* rules — a departure from an agreed norm with role `confirmed`/`supported` is
@@ -217,55 +218,8 @@ dedup text of this section.
   rendered treatment does not allow it. With an inferred role or task → `unexplained`.
 - *Accessibility* criteria — ux-review severity directly; never through this gate.
 
-In rules.md these rules use its native form `principle → violation: <observable check> → URL`;
-every hit is classified as `violation`, `drift` or a decision per semantic-consistency §4, and
-cross-role rules per the cross-role criteria in semantic-consistency §6. References below are
-file-qualified so they stay correct after the move.
-
-[consistency] Same role, same treatment — *specializes* `[heuristic] Consistency & standards`
-(behavior and labels) to visual treatment → violation: within one key, ≥2 non-truncated instances
-of one role with different treatments; classify per semantic-consistency §4 →
-https://www.nngroup.com/articles/consistency-and-standards/
-
-[consistency] Distinguishable roles — *new*; different roles users must tell apart do not share
-one treatment → violation: two roles with one treatment where a sourced task requires telling them
-apart; not a hit when they never need to be distinguished or the shared look is deliberate (a
-family of related actions); classify per semantic-consistency §6 cross-role criteria →
-https://www.nngroup.com/articles/gestalt-similarity/
-
-[consistency] Variants follow context — *new*; a variant is tied to an evidenced context and one
-task/region keeps one variant → violation: a difference presented as a variant without an
-evidenced context, or two variants of one role inside one task/region; classify per
-semantic-consistency §4 → https://carbondesignsystem.com/elements/typography/style-strategies/
-
-[consistency] Values through the system — *new*; repeated decisions use purpose-named
-tokens/component styles → violation: a role mixing
-system values with literals/overrides (needs a source read, otherwise NOT_TESTED); an override can be a fix, a missing capability or a
-deliberate exception; `drift` only where a project rule requires the system value, otherwise a
-decision → https://www.designtokens.org/tr/drafts/format/
-
-[consistency] Sizes map to roles — *new*; every text size maps to a purpose-named role (e.g.
-display for short important text or numerals, label for text inside components) → violation: a
-text size with no role, or one role with two sizes in one key; classify per semantic-consistency
-§4 → https://m3.material.io/styles/typography/applying-type
-
-[consistency] Importance follows weight — *specializes* `[law] Von Restorff` from primary actions
-to all roles → violation: within one screen and one user role, a lower-importance role (importance
-with a stated source) visually outweighs a higher one (size, weight, contrast, saturation,
-position, space), and no state or urgency justifies it (error, warning, time-limited action, new
-item); classify per semantic-consistency §6 cross-role criteria →
-https://www.nngroup.com/articles/visual-hierarchy-ux-definition/
-
-[consistency] Affordance consistency — *new*; interactive and static roles are visually
-distinguishable → violation: an element shares the treatment of interactive roles but does not
-respond, or an interactive element shares the treatment of static roles; classify per
-semantic-consistency §6 cross-role criteria → https://www.nngroup.com/articles/consistency-and-standards/
-
-[wcag] 1.4.1 Use of Color A — color is not the only visual means of conveying information,
-indicating an action, prompting a response or distinguishing an element → violation: a status,
-required field, error or link distinguished only by color, with no text, icon, pattern or other
-visual cue (accessibility criterion; ux-review severity) →
-https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html
+Every hit is classified as `violation`, `drift` or a decision per §4, and cross-role rules per
+the cross-role criteria above.
 
 **Severity** (ux-review ranking applies): consistency findings (`drift`, cross-role `violation`)
 are minor by default, major when the inconsistency changes what users understand (a status reads
