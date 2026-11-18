@@ -3906,7 +3906,7 @@
       "source": "~/.agents/skills/ux-review/SKILL.md",
       "destination": "skills/ux-review/SKILL.md",
       "source_sha256": "af2e4fddf30ce8465f332de91d1f4360dfe140e474e1027d92f10e557a5f5462",
-      "sha256": "60feceeddc321595e0208c80222610da1dd8b3f192e728b26e14afbfdae54408",
+      "sha256": "7c5f67c94e1f6fee29239dd1c6aa17b961c6c2b5e13a11773c5653303ad3cc78",
       "source_mode": "0o644",
       "transformations": [
         "source/alias local links mapped to included portable destination",
@@ -3917,7 +3917,8 @@
         "Inherited WIP adaptation reviewed under current user-authorized takeover; historical date/authorship unverified. Portable anti-pattern/process guidance; immutable source identity preserved.",
         "Inherited WIP adaptation reviewed under current user-authorized takeover; historical date/authorship unverified. Portable anti-pattern/process guidance; immutable source identity preserved.",
         "Inherited historical attribution remains unverified; reviewed current takeover qualifies the portable adaptation.",
-        "Owner-authorized conditional UI measurements and requirement-versus-preference alignment; immutable upstream/source identity retained."
+        "Owner-authorized conditional UI measurements and requirement-versus-preference alignment; immutable upstream/source identity retained.",
+        "Owner-authorized semantic-consistency rule-pass outcomes (drift, owner decisions) and gate, 2026-11-18; original identities retained."
       ],
       "category": "shared",
       "previous_release_destination": "collection/agents/skills/ux-review/SKILL.md"

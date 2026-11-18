@@ -44,12 +44,20 @@ a final interface-readiness gate before delivery. Not palette/typography selecti
    perform its HOW TO CHECK against the artifact → `pass` / `violation` with evidence (exactly what and where).
    Skip rules inapplicable to this screen type (e.g. table rules on a form), and state what
    you skipped.
+   For the semantic-consistency rules (rules.md §12), the outcome is `pass`, `violation`,
+   `drift` or a `decision` for the owner, by the precedence and criteria in
+   [semantic-consistency](references/semantic-consistency.md) §4 and §6; compare values only by
+   component role within one comparison key, and read them as that reference §1 describes. A
+   `decision` is *stylistic* or *gating*; a check that depends on a gating decision stays
+   BLOCKED / NOT_TESTED until the owner decides, never `pass`.
 
 Before ranking, record the target accessibility level from project requirements; if absent, say so. Failure of an AAA criterion is not automatically a blocker for an AA target. Distinguish a verified defect from an untested criterion.
 
 3. **Rank.** Each violation → **blocker** (blocks the task / data loss / unreachable control /
    failure of an applicable mandatory WCAG criterion, considering target level and exceptions) · **major** (substantial friction, confusion, high cognitive load) ·
    **minor** (polish). A finding without an observable check is not a finding; remove it.
+   A `drift` is ranked and reported like a violation of the same severity (severity per
+   semantic-consistency §6); decisions are not ranked.
    **Dedup:** one observed defect = one finding under the MOST SPECIFIC rule; cite other matching rules as corroboration within the same finding, and do NOT add their severities. (The ruleset deliberately repeats across categories—recognition-over-recall, consistent-identification, error-prevention, target-size, proximity, latency—so do not count one defect multiple times.)
 
 4. **Report.** Ranked list, most severe first. Each finding:
@@ -57,13 +65,16 @@ Before ranking, record the target accessibility level from project requirements;
    - **violation**: what was observed and where (element/screen/step), with evidence;
    - **source**: primary-source URL for the rule;
    - **fix**: a specific change.
-   End with a short summary of `pass` results and explicitly skipped categories.
+   End with a short summary of `pass` results and explicitly skipped categories, then a separate,
+   unranked **Decisions for the owner** list (grouped by role and cause; gating vs stylistic).
 
 
 ## Gate mode (readiness pre-flight)
 
 As in `anti-slop-design`, the interface is not “ready” until the blocker+major list is empty **or** each
 item is a dated limitation explicitly accepted by the user (magnitude or mechanism, not “we will fix it later”).
+A major `drift` counts like a major violation. An open gating decision keeps the gate BLOCKED;
+open stylistic decisions do not block it.
 Run against a screenshot/live screen, not from memory; if you could not capture it, say so honestly.
 
 

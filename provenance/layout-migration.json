@@ -67,9 +67,10 @@
         "Owner-authorized S1 local extractive session aids and task index; immutable source identities retained.",
         "Owner-authorized native-context correction; historical source identities retained.",
         "Owner-authorized semantic-consistency guidance for the design skills, 2026-11-18; original identities retained.",
-        "Owner-authorized semantic-consistency rules added as rules.md \u00a712 (2026-11-18); original identities retained."
+        "Owner-authorized semantic-consistency rules added as rules.md \u00a712 (2026-11-18); original identities retained.",
+        "Owner-authorized semantic-consistency rule-pass outcomes (drift, owner decisions) and gate, 2026-11-18; original identities retained."
       ],
-      "new_sha256": "fd56f27fad0a101f6b3638805b916d02a543205838a1b27bcdd9c9d5bdcc1b6c"
+      "new_sha256": "ddd0420479f73b9ec80fa5258a05350866074b1a9d930138654c8f252be6d054"
     },
     {
       "old_path": "README.md",
@@ -2877,9 +2878,10 @@
         "Owner-authorized English section-anchor migration: redundant Cyrillic compatibility anchors removed and actual internal fragments migrated to existing English heading IDs; immutable original identities and prior adaptation history retained. See english-translations.json anchor_migration for exact source-bound mappings and removed historical literal records.",
         "Owner-authorized complete English adaptation: current historical documents, aliases, protocol labels and examples use English; immutable source identities and prior transformation history are retained in authenticated external evidence. See residual-english.json and english-translations.json schema 2.",
         "Current user-authorized takeover correction; immutable original hash retained.",
-        "Owner-authorized UI measurement integration; original historical hash retained."
+        "Owner-authorized UI measurement integration; original historical hash retained.",
+        "Owner-authorized semantic-consistency rule-pass outcomes (drift, owner decisions) and gate, 2026-11-18; original identities retained."
       ],
-      "new_sha256": "60feceeddc321595e0208c80222610da1dd8b3f192e728b26e14afbfdae54408"
+      "new_sha256": "7c5f67c94e1f6fee29239dd1c6aa17b961c6c2b5e13a11773c5653303ad3cc78"
     },
     {
       "old_path": "collection/agents/skills/ux-review/references/rules.md",

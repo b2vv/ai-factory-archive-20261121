@@ -386,3 +386,7 @@ text is copied. `tests/collection/test_design_semantics_text.py` adds static che
 S3 moves the eight review rules (seven `[consistency]`, `[wcag] 1.4.1`) into
 `skills/ux-review/references/rules.md` §12 in its native one-line form; the
 reference keeps only their shared criteria, severity and dedup.
+
+S4 extends the ux-review rule pass with `drift` and owner `decision` outcomes
+(stylistic or gating) for the §12 rules: drift is ranked like a violation, major
+drift counts in the readiness gate, gating decisions keep it BLOCKED.
