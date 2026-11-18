@@ -164,6 +164,11 @@
       "destination": "skills/ui-measurements/scripts/measure-ui.cjs",
       "sha256": "5a223b02fd69397db639e091ebc5df916de170b43266280218d2fcb2d4d824a2",
       "kind": "Owner-authorized original UI measurement helper and instructions; not upstream content; see PROVENANCE.md"
+    },
+    {
+      "destination": "skills/ux-review/references/semantic-consistency.md",
+      "sha256": "a011648f844442ef5e4f00d5fa5911dc9aaaf31811a7cfb2c267108f81f4d0e3",
+      "kind": "Owner-authorized original semantic-consistency guidance (design skills); not upstream content; see PROVENANCE.md"
     }
   ],
   "adaptations": [

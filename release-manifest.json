@@ -134,7 +134,7 @@
     },
     {
       "path": "PROVENANCE.md",
-      "sha256": "7e19683dba3a0294e69ef04e3259698a3bb7b19d6f341a1bae85f0c1400444cc",
+      "sha256": "6708c74e5e9c1b92eabe22e0a3ef1fb46d5e80cdfbf7567a0ac8c780f3f1ad52",
       "component": "core"
     },
     {
@@ -529,7 +529,7 @@
     },
     {
       "path": "provenance/authorized-additions.json",
-      "sha256": "26433e36c143b90211b226b2483330b28d6030c24839ab151261bea164923640",
+      "sha256": "452a4396004dbfae4eafa5a7b9f4b92f8ecd226cf39ff3e1b95f056ab4e97244",
       "component": "core"
     },
     {
@@ -544,7 +544,7 @@
     },
     {
       "path": "provenance/layout-migration.json",
-      "sha256": "3f4d2e4004f8e6a4fc87718a2c853106b56933e17bd9f3bb8bede938b059459f",
+      "sha256": "72b725eebcac92336022b50babbbea16bc2f776dc4cd00c6f562d65da0fd15c9",
       "component": "core"
     },
     {
@@ -4068,6 +4068,11 @@
       "component": "skills"
     },
     {
+      "path": "skills/ux-review/references/semantic-consistency.md",
+      "sha256": "a011648f844442ef5e4f00d5fa5911dc9aaaf31811a7cfb2c267108f81f4d0e3",
+      "component": "skills"
+    },
+    {
       "path": "templates/acceptance-full.md",
       "sha256": "a1dbde842e097aa064d009a1bf098a4781f2abf1fa3bbef980b891b7f4136209",
       "component": "core"
@@ -4110,6 +4115,11 @@
     {
       "path": "tests/collection/test_collection.py",
       "sha256": "0c1582100560d04802d2534ce7d725041a84b559525ec875ced8f470333772b9",
+      "component": "core"
+    },
+    {
+      "path": "tests/collection/test_design_semantics_text.py",
+      "sha256": "f06ba51ba7c2e7e830e950fc37c767b3544f93ecf2a758aa8b925ef291eaea1b",
       "component": "core"
     },
     {

@@ -65,9 +65,10 @@
         "Owner-authorized UI state coverage and measurement interpretation clarification; original identities retained.",
         "Owner-authorized managed non-Docker native handoff adapter, profile-bound CLI and guarded registration; historical source hash retained; no implicit host activation.",
         "Owner-authorized S1 local extractive session aids and task index; immutable source identities retained.",
-        "Owner-authorized native-context correction; historical source identities retained."
+        "Owner-authorized native-context correction; historical source identities retained.",
+        "Owner-authorized semantic-consistency guidance for the design skills, 2026-11-18; original identities retained."
       ],
-      "new_sha256": "280afd15e309a68cc05565494e89a46b2fd218be5159d2b9d0813568b8cd7188"
+      "new_sha256": "6708c74e5e9c1b92eabe22e0a3ef1fb46d5e80cdfbf7567a0ac8c780f3f1ad52"
     },
     {
       "old_path": "README.md",
