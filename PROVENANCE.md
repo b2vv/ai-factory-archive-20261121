@@ -420,3 +420,9 @@ serialized report is bounded at 2 MiB (non-style rows that do not fit become
 pathname is capped at 2048 JSON bytes while the full pathname still decides the
 route. Recorded limitation: step commit S1 (f5d0cd7) left the layout-migration hash
 of PROVENANCE.md stale; S2 (b4cff7b) repaired it; history is not rewritten.
+
+Second review fix: the first font family uses CSS whitespace rules only (NBSP and
+other Unicode spaces stay part of the name; escaped spaces are kept), and computed
+strings echoed by fit/contrast rows are capped at 64 UTF-8 bytes (`oversized-value`),
+so every row is bounded before serialization; the whole-report fallbacks are
+defensive under the current caps.

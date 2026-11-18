@@ -74,9 +74,10 @@
         "Owner-authorized concept-card plan line (concept fit), 2026-11-18; original identities retained.",
         "Owner-authorized owner-decision section, gating rule, concept-fit merge and opt-in audit mode, 2026-11-18; original identities retained.",
         "Owner-authorized semantic-consistency and concept-fit pointers in \u00a72/\u00a74/\u00a75, 2026-11-18; \u00a73 priority unchanged; original identities retained.",
-        "Owner-authorized ui-measurements review fixes record, 2026-11-18; original identities retained."
+        "Owner-authorized ui-measurements review fixes record, 2026-11-18; original identities retained.",
+        "Owner-authorized ui-measurements second review fix record, 2026-11-18; original identities retained."
       ],
-      "new_sha256": "f12f050dccd932f85a8bf9b16b45de8eaf20809d7c925bda904c38b0113f9053"
+      "new_sha256": "a836b1c22be88f7ca32df900d74b1623c79d14bede1f0c01382cf7b5e02ca32c"
     },
     {
       "old_path": "README.md",

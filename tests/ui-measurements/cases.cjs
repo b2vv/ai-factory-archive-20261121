@@ -460,6 +460,11 @@ assert.equal(fam('"\\41 BC", serif'), 'ABC');
 assert.equal(fam('Foo\\,Bar, serif'), 'Foo,Bar');
 assert.equal(fam('Inter, system-ui'), 'Inter');
 assert.notEqual(fam('"Alpha\\" Beta", serif'), fam('"Alpha\\\\", serif'));
+assert.equal(fam('\u00a0Alpha, serif'), '\u00a0Alpha'); assert.notEqual(fam('\u00a0Alpha, serif'), fam('Alpha, serif'));
+assert.equal(fam('"\\41\u00a0B", serif'), 'A\u00a0B');
+assert.equal(fam('"\\41\r\nB", serif'), 'AB');
+assert.equal(fam('Foo\\ , serif'), 'Foo ');
+assert.equal(fam(' \t Inter ,serif'), 'Inter');
 console.log('PASS escaped font-family names resolved and kept distinct');
 
 // Route echo: full pathname still decides route-mismatch; the echoed route is capped at 2048 JSON bytes.
@@ -488,35 +493,35 @@ setPage('/x'); r = measureUI({ context: ctxMax, checks: textChecks });
 assert.ok(r.checks.every(c => c.status === 'PASS'), 'no row dropped at the config maximum'); assert.ok(sizeOf(r) <= REPORT, String(sizeOf(r)));
 console.log('PASS worst-case text config: ' + sizeOf(r) + ' bytes <= ' + REPORT + ', all rows kept');
 
-// Over the bound (an implausibly large computed font size on contrast rows): trailing non-style rows
-// become NOT_TESTED report-budget, the report fits, and a missing required row is never PASS.
-text = 'x'; computed = { fontSize: 'x'.repeat(100000) };
+// Echoed computed strings are capped (64 bytes) so every row is bounded by construction: huge values
+// (2 Mi control characters) give NOT_TESTED oversized-value, serialization never throws, never PASS.
+text = 'x'; computed = { fontSize: '\u0001'.repeat(2097152), fontWeight: '\u0001'.repeat(2097152) };
 const cc = Array(32).fill(0).map((_, i) => ({ id: 'c' + i, kind: 'contrast', selector: '.a', minimum: 4.5, source: 'agreed' }));
 r = measureUI({ context: ctx(), checks: cc });
-const dropped = r.checks.filter(c => c.reason === 'report-budget');
-assert.ok(dropped.length > 0 && r.checks[0].status === 'PASS' && r.checks.at(-1).reason === 'report-budget');
-assert.ok(dropped.every(c => c.status === 'NOT_TESTED' && Object.keys(c).join() === 'id,kind,selector,status,reason'));
+assert.ok(r.checks.every(c => c.status === 'NOT_TESTED' && c.reason === 'oversized-value' && c.actual === null));
 assert.equal(r.status, 'NOT_TESTED'); assert.ok(sizeOf(r) <= REPORT, String(sizeOf(r)));
-console.log('PASS over-bound non-style rows become report-budget; report ' + sizeOf(r) + ' bytes');
+computed = { overflowX: 'v'.repeat(65), overflowY: 'visible' };
+r = measureUI({ context: ctx(), checks: [{ id: 'fit', kind: 'fit', selector: '.a' }] });
+assert.equal(r.checks[0].reason, 'oversized-value'); assert.notEqual(r.status, 'PASS');
+computed = { fontSize: 'x'.repeat(64) };
+assert.equal(measureUI({ context: ctx(), checks: cc.slice(0, 1) }).checks[0].status, 'PASS', '64 bytes is kept');
+console.log('PASS echoed computed strings capped; huge values are NOT_TESTED oversized-value, report ' + sizeOf(r) + ' bytes');
 
-// Style rows are admitted against the whole report too: with large non-style rows the style rows that
-// would cross the report bound become budget rows; both bounds hold.
+// Worst mixed case: maximal escaped non-style rows plus style rows filling the style cap stay under the
+// whole-report bound (the runtime admission and report-budget fallback are defensive under these caps).
 pv = Object.fromEntries(['padding-top','padding-right','padding-bottom','padding-left','margin-top','margin-right','margin-bottom','margin-left','width','height','min-width','min-height','row-gap','column-gap','color','opacity'].map(p => [p, 'ж'.repeat(128)]));
-computed = { fontSize: 'x'.repeat(54000) }; text = 'x';
+computed = { fontSize: 'x'.repeat(64) }; text = ctrl(2048);
 const many = Array(50).fill(0).map(() => el());
 setPage('/x', many);
-global.document.querySelectorAll = s => s === '*' || s === 'iframe, frame' || s === 'canvas' ? [] : s === '.one' ? [el()] : many;
+global.document.querySelectorAll = s => s === '*' || s === 'iframe, frame' || s === 'canvas' ? [] : s.startsWith('.one') ? [el()] : many;
 const props = Object.keys(pv);
 const fat = i => ({ id: 'st' + i, kind: 'style', selector: '.a', limit: 50, properties: props });
-const big = Array(28).fill(0).map((_, i) => ({ id: 'c' + i, kind: 'contrast', selector: '.one', minimum: 4.5, source: 'agreed' }));
-r = measureUI({ context: ctx(), checks: [...big, ...Array(4).fill(0).map((_, i) => fat(i))] });
+const big = Array(27).fill(0).map((_, i) => ({ id: String(i).padEnd(80, '"'), kind: 'text', selector: '.one' + ' '.repeat(240) + String(i).padStart(6, '0'), expected: ctrl(2048), fixture: { id: 'f', source: ctrl(512), stable: true } }));
+r = measureUI({ context: ctx(), checks: [...big, ...Array(5).fill(0).map((_, i) => fat(i))] });
 const styleRows = r.checks.filter(c => c.kind === 'style');
-const observed = styleRows.filter(c => c.status === 'OBSERVED');
-assert.ok(observed.length >= 1 && styleRows.at(-1).reason === 'budget');
+assert.ok(styleRows.some(c => c.status === 'OBSERVED') && styleRows.at(-1).reason === 'budget');
 assert.ok(big.every((_, i) => r.checks[i].status === 'PASS'), 'non-style rows kept');
-// the style-array cap alone would have admitted the next row: the whole-report bound is what rejected it
-assert.ok(sizeOf(styleRows) + sizeOf(observed[0]) < 1048576, 'style cap not binding here');
-assert.ok(sizeOf(r) <= REPORT, String(sizeOf(r)));
-console.log('PASS style admission respects the whole-report bound: ' + sizeOf(r) + ' bytes');
+assert.ok(sizeOf(styleRows) <= 1048576 && sizeOf(r) <= REPORT, sizeOf(styleRows) + ' / ' + sizeOf(r));
+console.log('PASS worst mixed case (27 max text rows + 5 style rows over the style cap): ' + sizeOf(r) + ' bytes <= ' + REPORT);
 })();
 

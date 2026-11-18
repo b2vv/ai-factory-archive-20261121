@@ -134,7 +134,7 @@
     },
     {
       "path": "PROVENANCE.md",
-      "sha256": "f12f050dccd932f85a8bf9b16b45de8eaf20809d7c925bda904c38b0113f9053",
+      "sha256": "a836b1c22be88f7ca32df900d74b1623c79d14bede1f0c01382cf7b5e02ca32c",
       "component": "core"
     },
     {
@@ -529,7 +529,7 @@
     },
     {
       "path": "provenance/authorized-additions.json",
-      "sha256": "75e71f49accd7c16b2be36993b842191bbedf849f811b8ebe41faaf2c5fe59bf",
+      "sha256": "2f71c3368be3de47c4b3722cdd458979981cc82011e0e2bec2fc71f24effafee",
       "component": "core"
     },
     {
@@ -544,7 +544,7 @@
     },
     {
       "path": "provenance/layout-migration.json",
-      "sha256": "273f0833ff9d1aa6947384c5b10fca6e9db01c1cc7e2c8e33c6b9990148f39c5",
+      "sha256": "ee7bcad77e558baac28306826916a04b0fadab126f84dc0b4e1b113f1fffeb3a",
       "component": "core"
     },
     {
@@ -3960,12 +3960,12 @@
     {
       "path": "skills/ui-measurements/references/contract.md",
       "component": "skills",
-      "sha256": "4f9046af8feb106d85ae1be2f8b6da7453613dbb96e78184ff457f36913da2dd"
+      "sha256": "15c7c16fbdd950a9cf389d8947cb05921c225cdb1f00e514b84a7a03fcebad8e"
     },
     {
       "path": "skills/ui-measurements/scripts/measure-ui.cjs",
       "component": "skills",
-      "sha256": "1e1e60e3f6ce94b9dff1a796c11c4210bb5a7ea06fa444f0ecc95bb389639ccc"
+      "sha256": "db3c1fcdfb3b72586d9ec977d990c50111b205c0d4cad56efd8912e2dff6a356"
     },
     {
       "path": "skills/utils/migrate-to-shoehorn/SKILL.md",
@@ -4380,7 +4380,7 @@
     {
       "path": "tests/ui-measurements/cases.cjs",
       "component": "core",
-      "sha256": "53326b339f5417eec1bb1b77ab04e1a24bbcb852bff68a7b7e2dad89d74ff2cc"
+      "sha256": "c148627235a45ff38381ca90a2cb61d8140102c358e1d6da06279545b11ba4ef"
     },
     {
       "path": "tests/ui-measurements/test_browser.py",

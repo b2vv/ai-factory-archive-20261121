@@ -106,6 +106,7 @@ function measureUI(config) {
     };
     const a = luminance(foreground), b = luminance(background);
     const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    if (bytes(String(style.fontSize)) > 64 || bytes(String(style.fontWeight)) > 64) { result.reason = 'oversized-value'; return; }
     result.actual = { foreground, background, ratio, fontSize: style.fontSize, fontWeight: style.fontWeight };
     result.status = ratio >= check.minimum ? 'PASS' : 'FAIL';
   }
@@ -146,8 +147,13 @@ function measureUI(config) {
   }
   function firstFamily(value) {
     // First family of a computed font-family list, with CSS escapes resolved (\" \\ \41 ).
-    const v = value.trim(), quote = v[0] === '"' || v[0] === "'" ? v[0] : null;
-    let out = '';
+    // CSS whitespace only (space, tab, LF, CR, FF); NBSP and other Unicode spaces are name characters.
+    const ws = c => c === ' ' || c === '\t' || c === '\n' || c === '\r' || c === '\f';
+    let a = 0, z = value.length;
+    while (a < z && ws(value[a])) a++;
+    while (z > a && ws(value[z - 1])) z--;
+    const v = value.slice(a, z), quote = v[0] === '"' || v[0] === "'" ? v[0] : null;
+    let out = '', kept = 0;   // kept: out length up to the last escaped character (never trimmed)
     for (let i = quote ? 1 : 0; i < v.length; i++) {
       const ch = v[i];
       if (ch === '\\') {
@@ -155,12 +161,17 @@ function measureUI(config) {
         if (hex) {
           const cp = parseInt(hex[0], 16);
           out += cp === 0 || cp > 0x10ffff || (cp >= 0xd800 && cp <= 0xdfff) ? '\ufffd' : String.fromCodePoint(cp);
-          i += hex[0].length; if (/\s/.test(v[i + 1] || '')) i++;
+          i += hex[0].length;
+          if (v[i + 1] === '\r' && v[i + 2] === '\n') i += 2; else if (ws(v[i + 1] || '')) i++;
         } else if (i + 1 < v.length) out += v[++i];
+        kept = out.length;
       } else if (quote ? ch === quote : ch === ',') break;
       else out += ch;
     }
-    return quote ? out : out.trim();
+    if (quote) return out;
+    let end = out.length;
+    while (end > kept && ws(out[end - 1])) end--;
+    return out.slice(0, end);
   }
   function shadowLayers(value) {
     if (value.trim() === 'none' || !value.trim()) return 0;
@@ -248,6 +259,9 @@ function measureUI(config) {
         const style = getComputedStyle(node);
         const x = node.scrollWidth - node.clientWidth;
         const y = node.scrollHeight - node.clientHeight;
+        if (bytes(String(style.overflowX)) > 64 || bytes(String(style.overflowY)) > 64) {
+          result.reason = 'oversized-value'; report.checks.push(result); continue;
+        }
         const localScroll = !!check.scrollX && ['auto', 'scroll'].includes(style.overflowX);
         result.actual = { clientWidth: node.clientWidth, scrollWidth: node.scrollWidth,
           clientHeight: node.clientHeight, scrollHeight: node.scrollHeight,

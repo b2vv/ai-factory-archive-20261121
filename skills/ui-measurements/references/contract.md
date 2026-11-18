@@ -172,7 +172,8 @@ elements; callers must not count it as the full set (the calling review lens dec
 |---|---|
 | `viewport-unavailable`, `route-mismatch`, `state-not-settled`, `fonts-not-settled` | call-level, as for the other kinds (step 1) |
 | `budget` | this check, or an earlier style check in the call, would exceed a budget (step 2, Budgets) |
-| `report-budget` | a non-style row that would push the whole report over its byte bound (Budgets) |
+| `report-budget` | a non-style row that would push the whole report over its byte bound (Budgets; defensive) |
+| `oversized-value` | a fit/contrast row whose echoed computed string exceeds 64 UTF-8 bytes (Budgets) |
 | `invalid-selector` | the selector does not parse (step 3) |
 | `missing-target` | no raw match (step 4). If `untraversed` counts are non-zero, the target may be inside them; callers treat it as not covered, not as absent |
 | `ambiguous-target` | `limit` 1 and more than one raw match (step 4) |
@@ -222,13 +223,17 @@ equals 1,048,576 only when no later style rows remain (otherwise their reserve i
 bound). Non-style rows are not counted in this style budget. There is no wall-clock budget.
 
 **Whole report.** `JSON.stringify(report)` is at most **2,097,152 UTF-8 bytes** (escaping and
-non-ASCII included). The reader first serializes the report with every style row as its budget
-row and the longest status strings. If that exceeds the bound, non-style rows are replaced from
-the last one backwards by `{ id, kind, selector, status: 'NOT_TESTED', reason: 'report-budget' }`
-until it fits; with the configuration caps above this happens only for implausibly large
-computed values. Each style row is then admitted only if it also keeps the whole report within the
-bound; otherwise it and all later style rows are budget rows. A required observation that did not
-fit is therefore `NOT_TESTED`, never `PASS`. These numbers are initial defaults, changeable only by
+non-ASCII included). Every row is bounded by construction: configuration strings have the caps
+above, the echoed pathname is capped, style values have their byte caps, and computed strings that
+fit/contrast rows echo (`overflowX`, `overflowY`, `fontSize`, `fontWeight`) are kept only up to 64
+UTF-8 bytes — a longer one makes that row `NOT_TESTED: oversized-value`. With all caps at their
+maximum and worst-case escaping, non-style rows stay near 1 MiB and the style array is ≤ 1 MiB, so
+the report stays under the bound. The reader also measures the report with every style row as its
+budget row and the longest status strings, replaces non-style rows from the last backwards by
+`{ id, kind, selector, status: 'NOT_TESTED', reason: 'report-budget' }` if that ever exceeded the
+bound, and admits each style row only if the whole report stays within it; under the current caps
+these two fallbacks are defensive and not reached. A required observation that did not fit is
+`NOT_TESTED`, never `PASS`. These numbers are initial defaults, changeable only by
 a contract change.
 
 ### Aggregate
