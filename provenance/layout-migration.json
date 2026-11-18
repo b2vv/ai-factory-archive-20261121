@@ -72,9 +72,10 @@
         "Owner-authorized role-map and observation-status pointers (semantic consistency), 2026-11-18; original identities retained.",
         "Owner-authorized concept-fit pre-flight pointer, 2026-11-18; MIT notice and original identities retained.",
         "Owner-authorized concept-card plan line (concept fit), 2026-11-18; original identities retained.",
-        "Owner-authorized owner-decision section, gating rule, concept-fit merge and opt-in audit mode, 2026-11-18; original identities retained."
+        "Owner-authorized owner-decision section, gating rule, concept-fit merge and opt-in audit mode, 2026-11-18; original identities retained.",
+        "Owner-authorized semantic-consistency and concept-fit pointers in \u00a72/\u00a74/\u00a75, 2026-11-18; \u00a73 priority unchanged; original identities retained."
       ],
-      "new_sha256": "44034f0ed0d1a5dcadd9c3d1f88f5f2ced4ed836a2cc0dd1539e79e9c77b8e0e"
+      "new_sha256": "0db92ac661f7795d1f7d8aaee8dbe7960548a5d15671d3b7e7ac00841e50ee67"
     },
     {
       "old_path": "README.md",
@@ -930,9 +931,10 @@
         "Owner-authorized complete English adaptation: current historical documents, aliases, protocol labels and examples use English; immutable source identities and prior transformation history are retained in authenticated external evidence. See residual-english.json and english-translations.json schema 2.",
         "Current user-authorized takeover correction; immutable original hash retained.",
         "Owner-authorized UI measurement integration; original historical hash retained.",
-        "Owner-authorized UI state coverage and measurement interpretation clarification; original identities retained."
+        "Owner-authorized UI state coverage and measurement interpretation clarification; original identities retained.",
+        "Owner-authorized semantic-consistency and concept-fit pointers in \u00a72/\u00a74/\u00a75, 2026-11-18; \u00a73 priority unchanged; original identities retained."
       ],
-      "new_sha256": "203f7a6ed2a93a02c58ff68fa529b333a6a680651624959d8aa52989a937ec4a"
+      "new_sha256": "a2b8c8c5875d7f4a495d6b55bc60ab33a93e010a1b87954a206cb56d195d894c"
     },
     {
       "old_path": "collection/agents/skills/entity-e2e-coverage/SKILL.md",

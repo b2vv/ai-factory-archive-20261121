@@ -184,10 +184,10 @@
   "adaptations": [
     {
       "destination": "skills/design-pass/SKILL.md",
-      "before_sha256": "eec1ec78c448511c7e5b3e4932bac7eb4579ea9da7f0b1a0eaaf9a78e057c7dc",
+      "before_sha256": "b5e8f37db63c882d771558b46d582e99c99b9e833beb1df5363659928bd29adb",
       "append": "\n## Browser evidence refinement\n\nFor permission/session/error recovery states and action-correlated DOM, console or network evidence, use [browser state evidence](references/browser-state-evidence.md). Reuse the existing entity coverage and reviewer route; this adds no tool installation or second checklist.\n",
       "append_sha256": "b1289f6eebe53f41715667250c6e3b0df66566a2a98c3471a40d03e9ae199ce3",
-      "after_sha256": "203f7a6ed2a93a02c58ff68fa529b333a6a680651624959d8aa52989a937ec4a"
+      "after_sha256": "a2b8c8c5875d7f4a495d6b55bc60ab33a93e010a1b87954a206cb56d195d894c"
     },
     {
       "destination": "skills/plan/plan-critique/SKILL.md",

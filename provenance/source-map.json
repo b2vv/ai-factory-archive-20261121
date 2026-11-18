@@ -1477,7 +1477,7 @@
       "source": "~/.agents/skills/design-pass/SKILL.md",
       "destination": "skills/design-pass/SKILL.md",
       "source_sha256": "07122d78ab13c894ac9399686d00a63cfd682c6048780652cf2d200987958c6e",
-      "sha256": "203f7a6ed2a93a02c58ff68fa529b333a6a680651624959d8aa52989a937ec4a",
+      "sha256": "a2b8c8c5875d7f4a495d6b55bc60ab33a93e010a1b87954a206cb56d195d894c",
       "source_mode": "0o644",
       "transformations": [
         "source/alias local links mapped to included portable destination",
@@ -1490,7 +1490,8 @@
         "Inherited WIP adaptation reviewed under current user-authorized takeover; historical date/authorship unverified. Portable anti-pattern/process guidance; immutable source identity preserved.",
         "Inherited historical attribution remains unverified; reviewed current takeover qualifies the portable adaptation.",
         "Owner-authorized conditional UI measurements and requirement-versus-preference alignment; immutable upstream/source identity retained.",
-        "Owner-authorized UI state coverage and measurement interpretation clarification; original identities retained."
+        "Owner-authorized UI state coverage and measurement interpretation clarification; original identities retained.",
+        "Owner-authorized semantic-consistency and concept-fit pointers in \u00a72/\u00a74/\u00a75, 2026-11-18; \u00a73 priority unchanged; original identities retained."
       ],
       "category": "shared",
       "previous_release_destination": "collection/agents/skills/design-pass/SKILL.md"

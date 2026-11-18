@@ -407,3 +407,8 @@ the gating/stylistic gate rule, merged concept-fit outcomes under the visual len
 and an opt-in audit mode with `references/product-audit.md` (scope, discovery, role
 inventory, proposals; read-only). NN/g, Park et al. (arXiv) and Figma are cited,
 paraphrased, with links.
+
+S7 adds one pointer each to design-pass §2 (role reading, concept compatibility and
+visual-fit showing before implementation), the §4 Hierarchy row and §5 Compare (a role
+compared with itself, style readings, post-implementation concept re-check). The §3
+priority contract and the appended browser-evidence block are unchanged.
