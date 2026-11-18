@@ -134,7 +134,7 @@
     },
     {
       "path": "PROVENANCE.md",
-      "sha256": "ddd0420479f73b9ec80fa5258a05350866074b1a9d930138654c8f252be6d054",
+      "sha256": "0e9357ac44e0ca333de61c45b81aae98e201b883fabce69705e311027ec89b72",
       "component": "core"
     },
     {
@@ -544,7 +544,7 @@
     },
     {
       "path": "provenance/layout-migration.json",
-      "sha256": "c307e5c57d596662cab274432e52348b0c46a93f9dab83f039618c067197ea36",
+      "sha256": "889b22c101fc30f30a60f562aa23f9e71698d4c34af28357e7b4e6569baf73cc",
       "component": "core"
     },
     {
@@ -599,7 +599,7 @@
     },
     {
       "path": "provenance/source-map.json",
-      "sha256": "ff176848b5436c3fee3712af66b3763292334ac4d76206b57ec759f3add7f709",
+      "sha256": "7f057d41e6baadb7c835dbfe08242015bd104469af20c4bd28ad51ee7c6d3ac7",
       "component": "core"
     },
     {
@@ -3124,7 +3124,7 @@
     },
     {
       "path": "skills/reference-ui-reconstruction/SKILL.md",
-      "sha256": "022f21acf136fac39270e9e9dea3cf2e753728341672ff3b0ab076492cd5fa17",
+      "sha256": "5bc9f40e8f53b1e50b86d921adda85c32bec5ee6c65528c3cbb5403973b552d4",
       "component": "skills"
     },
     {

@@ -38,6 +38,8 @@ Create a compact reference sheet before writing components. At minimum capture:
 
 Prefer relative measurements and repeated relationships over guesses such as “roughly a card.” Use tokens for repeated values. If a property cannot be observed, label it `unknown` instead of inventing precision.
 
+Record each value against the component **role** it serves (the role map of [semantic-consistency](../ux-review/references/semantic-consistency.md) §1–§2), with its observation status: `observed`, `approx` with its scale and precision, or `unknown`. Compare and tokenize values per role within one comparison key, not per class or selector; a value whose reason has no evidence stays unexplained rather than receiving an invented one.
+
 **Done when:** every major visible region has a measured or explicitly uncertain description, and repeated values have candidate tokens.
 
 ## 3. Inspect the project before creating a system
@@ -100,6 +102,8 @@ For a multi-screen product, promote stable observations into a reference-backed 
 - a small set of reference screenshots used as parity fixtures.
 
 Keep a `reference-parity.md` or equivalent note when the work is substantial. It should distinguish observed facts, project constraints, deliberate deviations, and unresolved questions.
+
+The reference is a norm for intent, not for its own internal conflicts: where it draws one role two ways, record each conflict with an owner decision (semantic-consistency §3–§4) instead of copying both or picking one silently.
 
 **Done when:** another screen can reuse the extracted system without re-guessing the reference decisions.
 

@@ -390,3 +390,6 @@ reference keeps only their shared criteria, severity and dedup.
 S4 extends the ux-review rule pass with `drift` and owner `decision` outcomes
 (stylistic or gating) for the §12 rules: drift is ranked like a violation, major
 drift counts in the readiness gate, gating decisions keep it BLOCKED.
+
+S6 points reference-ui-reconstruction §2/§6 to the role map and observation statuses
+of the shared reference and records internal reference conflicts with owner decisions.

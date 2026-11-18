@@ -2020,11 +2020,12 @@
       "source": "~/.agents/skills/reference-ui-reconstruction/SKILL.md",
       "destination": "skills/reference-ui-reconstruction/SKILL.md",
       "source_sha256": "ed6723c80f0d694cf670e2919b7321b4742b81340cde827783ba9760cf45b3c8",
-      "sha256": "022f21acf136fac39270e9e9dea3cf2e753728341672ff3b0ab076492cd5fa17",
+      "sha256": "5bc9f40e8f53b1e50b86d921adda85c32bec5ee6c65528c3cbb5403973b552d4",
       "source_mode": "0o644",
       "transformations": [
         "Owner-authorized English translation; original identities/digests, compatibility literals and normative contracts preserved; translation is an authored adaptation, not original bytes.",
-        "Owner-authorized conditional UI measurements and requirement-versus-preference alignment; immutable upstream/source identity retained."
+        "Owner-authorized conditional UI measurements and requirement-versus-preference alignment; immutable upstream/source identity retained.",
+        "Owner-authorized role-map and observation-status pointers (semantic consistency), 2026-11-18; original identities retained."
       ],
       "category": "shared",
       "previous_release_destination": "collection/agents/skills/reference-ui-reconstruction/SKILL.md"
