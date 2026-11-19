@@ -69,6 +69,10 @@ visual fit: NOT_TESTED`.
 | `conflicts` | uses something from "does not do" or an emphasis outside the vocabulary | not implemented as is; revise, or propose `extends concept` |
 | `NOT_TESTED` | no card, or the card lines this proposal touches are `unknown`/`inferred` and unconfirmed | not reported as `compatible`; card lines go to the owner |
 
+If compatibility depends on an unresolved norm or role decision, report `NOT_TESTED` and name
+that dependency. A conditional scenario after resolution may be described separately, never
+as the current final `compatible` verdict. An unrelated open decision does not block compatibility.
+
 **Visual fit** (a concrete variant actually seen):
 
 | Outcome | Scope | Effect |
@@ -89,9 +93,11 @@ criteria or required evidence do not become PASS by being listed as decisions
 
 ## 4. Accessibility
 
-A requirement is never weakened for the concept. The fix is sought within the concept first (for
-example contrast through existing palette tokens). If no fix exists within it, the proposal is an
-explicit concept change (compatibility `extends concept`) for the owner, and the requirement is met either way.
+A requirement is never weakened for the concept. Contrast PASS alone establishes neither role
+preservation nor visual fit. Seek an accessible solution within the concept that preserves the
+required role distinctions (for example through existing palette tokens). If none exists, propose
+an explicit concept change (compatibility `extends concept`) for the owner; never silently remove
+a required role distinction. Accessibility requirements remain mandatory either way.
 
 ## 5. Where it attaches
 

@@ -529,7 +529,7 @@
     },
     {
       "path": "provenance/authorized-additions.json",
-      "sha256": "4d71f1524725826879fb7a7fb6b74d2add780af7f6dce9a0d7b348991cc1043d",
+      "sha256": "6a20f1af8ded30768aa0ebe3ba1d5ff4a39ec33aef043a9cb9d7072c2d8cc1dd",
       "component": "core"
     },
     {
@@ -544,7 +544,7 @@
     },
     {
       "path": "provenance/layout-migration.json",
-      "sha256": "b62cd7bfa0aa51c07f40f899fa18fba1f27d8151fedd58ea8e8dfc2dfbc00c6e",
+      "sha256": "22489399adcf651404fd0cdc56fd81e531ac4eb6b620fdcc0a45dd0573d12a98",
       "component": "core"
     },
     {
@@ -599,7 +599,7 @@
     },
     {
       "path": "provenance/source-map.json",
-      "sha256": "fdff620ac32b9c74b7e8f328645d2c351454b0ee7c7c9c8f20179e8108a3ddc2",
+      "sha256": "f6ccd8d7118078bb213b272d2077a027463b659ebb926d12aa337985a1643d5a",
       "component": "core"
     },
     {
@@ -2599,7 +2599,7 @@
     },
     {
       "path": "skills/anti-slop-design/references/concept-fit.md",
-      "sha256": "b07764c30a056de032d8a9bff18ee7c499ce1d35f123ff7c92f959ee3d4e2c2f",
+      "sha256": "54573826ad63e3b090b5dfaa9dceffc9c08e18aa82e9e55f9016313eb656d578",
       "component": "skills"
     },
     {
@@ -3004,7 +3004,7 @@
     },
     {
       "path": "skills/interface-review/SKILL.md",
-      "sha256": "7338bbc82aaf74920a380e4ea7c956f457703c9e04df92e735aac7a9c885c90f",
+      "sha256": "d24a0e8aa6c63bef7c096024f3c05c200796dd409acb5191233cf0efca748ea0",
       "component": "skills"
     },
     {
@@ -3955,12 +3955,12 @@
     {
       "path": "skills/ui-measurements/SKILL.md",
       "component": "skills",
-      "sha256": "965103ac329ff1358896fd741284588e9173e7e02137e7dcae3eadf9548d0d16"
+      "sha256": "a15a2875787b81a913842127d404f00bd0aab4dde4f304a7d5dda470466bde70"
     },
     {
       "path": "skills/ui-measurements/references/contract.md",
       "component": "skills",
-      "sha256": "d216abd2c8369226b0007f1b635b0c90e3a61495e1e593708b6ca6dba0ed9162"
+      "sha256": "8e718683db20e4b1f13919faa1355117d81302180c39f62abced329ca6c5f931"
     },
     {
       "path": "skills/ui-measurements/scripts/measure-ui.cjs",
@@ -4079,7 +4079,7 @@
     },
     {
       "path": "skills/ux-review/references/semantic-consistency.md",
-      "sha256": "ba7a63d663535afa68332bd61a7b0e7c54dfb0b57dafe141f9436cdab4579d16",
+      "sha256": "2d9b7e0bfd5182f5492597424e8044cad09286d3e0cdfe6061c1bfd67c5198f5",
       "component": "skills"
     },
     {

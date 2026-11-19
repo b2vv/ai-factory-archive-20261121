@@ -152,12 +152,12 @@
     },
     {
       "destination": "skills/ui-measurements/SKILL.md",
-      "sha256": "965103ac329ff1358896fd741284588e9173e7e02137e7dcae3eadf9548d0d16",
+      "sha256": "a15a2875787b81a913842127d404f00bd0aab4dde4f304a7d5dda470466bde70",
       "kind": "Owner-authorized original UI measurement helper and instructions; not upstream content; see PROVENANCE.md"
     },
     {
       "destination": "skills/ui-measurements/references/contract.md",
-      "sha256": "d216abd2c8369226b0007f1b635b0c90e3a61495e1e593708b6ca6dba0ed9162",
+      "sha256": "8e718683db20e4b1f13919faa1355117d81302180c39f62abced329ca6c5f931",
       "kind": "Owner-authorized original UI measurement helper and instructions; not upstream content; see PROVENANCE.md"
     },
     {
@@ -167,12 +167,12 @@
     },
     {
       "destination": "skills/ux-review/references/semantic-consistency.md",
-      "sha256": "ba7a63d663535afa68332bd61a7b0e7c54dfb0b57dafe141f9436cdab4579d16",
+      "sha256": "2d9b7e0bfd5182f5492597424e8044cad09286d3e0cdfe6061c1bfd67c5198f5",
       "kind": "Owner-authorized original semantic-consistency guidance (design skills); not upstream content; see PROVENANCE.md"
     },
     {
       "destination": "skills/anti-slop-design/references/concept-fit.md",
-      "sha256": "b07764c30a056de032d8a9bff18ee7c499ce1d35f123ff7c92f959ee3d4e2c2f",
+      "sha256": "54573826ad63e3b090b5dfaa9dceffc9c08e18aa82e9e55f9016313eb656d578",
       "kind": "Owner-authorized original semantic-consistency guidance (design skills); not upstream content; see PROVENANCE.md"
     },
     {

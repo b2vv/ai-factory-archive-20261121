@@ -27,6 +27,8 @@ helper. It does not authorize navigation, test data changes or host registration
    viewport and PASS/FAIL/NOT_TESTED; `style` rows return observed values only
    (OBSERVED/NOT_TESTED, never PASS). It performs no DOM writes, network, scan of
    all numbers, screenshot capture or evidence-file persistence.
+   A `frame: child` viewport is not top-level viewport acceptance; see the
+   [invocation contract](references/contract.md).
 4. Interpret each result within its measured scope, inspect the relevant screen
    and merge it into the existing UX/visual finding. Fix and rerun the same state
    after edits. Keep a required unsupported check BLOCKED/NOT_TESTED; use N/A only

@@ -43,6 +43,12 @@ state is NOT_TESTED. `declaredZoom` is optional and explicitly declared: DPR or
 visualViewport scale is not proof of browser zoom. Actual width/height are CSS
 pixels of the evaluated frame; `frame: child` is not top-level viewport acceptance.
 
+State labels retain their attribution: `context.state` is caller-declared, not independently
+observed by the helper. A data state such as `loaded` says nothing about interaction state
+(`rest`, hover, focus, active); never automatically map `loaded` to `rest`. To compare against a
+rest-state norm, record interaction-state evidence, or explicitly justify state invariance for
+a noninteractive target in the existing evidence record. Otherwise that comparison is `NOT_TESTED`.
+
 Each of 1–32 checks needs a unique ID (up to 80 characters), selector (up to 256)
 and kind `fit`, `contrast`, `text` or `style` (see below). Context/other source strings are up to 512
 characters; expected fixture text is up to 2048 and can be empty. Geometry tolerance

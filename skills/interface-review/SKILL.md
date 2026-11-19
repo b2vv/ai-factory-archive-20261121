@@ -70,6 +70,12 @@ accepted by the user (magnitude/mechanism). An open **gating** decision blocks P
 BLOCKED / NOT_TESTED); open **stylistic** decisions do not. Moving an open acceptance criterion or required
 evidence into the decisions section does not make it pass. Run on a screenshot/live screen, not from memory.
 
+Approval of an `extends concept` proposal gates that proposal's implementation, not unrelated
+audit checks. A required main-task control proven missing within the relevant scope is a
+`violation`; a source-only not-found observation stays limited to the files read. An unverified
+required journey stays `NOT_TESTED` and gating, not stylistic. Inferred tasks retain the
+[semantic-consistency](../ux-review/references/semantic-consistency.md) §6 limits.
+
 ## Audit mode (opt-in)
 
 Only when the task is an audit of an existing product (find logical inconsistencies across its components

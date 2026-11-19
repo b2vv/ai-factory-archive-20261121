@@ -152,6 +152,14 @@ request; mandatory accessibility and functional requirements; then authoritative
 project > method > generic defaults) and record the conflict. This reference does not change
 that priority.
 
+Within that priority, compare scope, provenance and explicit supersession, not just file
+location or recency: neither a task record nor the latest timestamp automatically wins.
+A verified accepted decision applicable to the same role/context is not canceled solely
+because its copied standards entry is missing; report that synchronization gap separately.
+For genuinely conflicting norms left unresolved by the priority contract, report both sources
+and scopes, keep the dependent verdict `NOT_TESTED`, and ask the owner to resolve them; do not
+silently choose a norm.
+
 A dominant value among instances is a **candidate norm** only. External guidelines inform
 proposals but are not a product norm. If most or all instances depart from a design-system
 definition, report one **norm conflict: system vs product**, not per-instance drift.

@@ -1126,9 +1126,10 @@
         "Owner-authorized complete English adaptation: current historical documents, aliases, protocol labels and examples use English; immutable source identities and prior transformation history are retained in authenticated external evidence. See residual-english.json and english-translations.json schema 2.",
         "Current user-authorized takeover correction; immutable original hash retained.",
         "Owner-authorized UI measurement integration; original historical hash retained.",
-        "Owner-authorized owner-decision section, gating rule, concept-fit merge and opt-in audit mode, 2026-11-18; original identities retained."
+        "Owner-authorized owner-decision section, gating rule, concept-fit merge and opt-in audit mode, 2026-11-18; original identities retained.",
+        "Owner-authorized A1-A6 design-semantics clarification, 2026-11-19; scoped norm/dependency and evidence interpretation, no helper or source-priority change; historical identities retained."
       ],
-      "new_sha256": "7338bbc82aaf74920a380e4ea7c956f457703c9e04df92e735aac7a9c885c90f"
+      "new_sha256": "d24a0e8aa6c63bef7c096024f3c05c200796dd409acb5191233cf0efca748ea0"
     },
     {
       "old_path": "collection/agents/skills/pattern-architecture-review/SKILL.md",
@@ -2942,7 +2943,7 @@
         "Owner-authorized S1 local extractive session aids and task index; immutable source identities retained.",
         "Owner-authorized layout binding refresh, 2026-11-18; original identities retained."
       ],
-      "new_sha256": "fdff620ac32b9c74b7e8f328645d2c351454b0ee7c7c9c8f20179e8108a3ddc2"
+      "new_sha256": "f6ccd8d7118078bb213b272d2077a027463b659ebb926d12aa337985a1643d5a"
     },
     {
       "old_path": "docs/capabilities.md",
