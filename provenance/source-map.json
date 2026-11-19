@@ -1347,14 +1347,15 @@
       "source": "~/.agents/skills/deliver/spec-flow/SKILL.md",
       "destination": "skills/deliver/spec-flow/SKILL.md",
       "source_sha256": "5809c7a8c53b13d2bbcca2788c641c3dc56ebe670ed376059f323d8118675e57",
-      "sha256": "310621766723d5eb34099e79f5e02527452e517d113ef63a2e4f85e0a349a1ff",
+      "sha256": "8359b4059b6dac572e021f182e3978f7e7c754ffd53ba608b57363b006bfd27f",
       "source_mode": "0o644",
       "transformations": [
         "Owner-authorized English translation; original identities/digests, compatibility literals and normative contracts preserved; translation is an authored adaptation, not original bytes.",
         "Owner-authorized English section-anchor migration: redundant Cyrillic compatibility anchors removed and actual internal fragments migrated to existing English heading IDs; immutable original identities and prior adaptation history retained. See english-translations.json anchor_migration for exact source-bound mappings and removed historical literal records.",
         "Owner-authorized complete English adaptation: current historical documents, aliases, protocol labels and examples use English; immutable source identities and prior transformation history are retained in authenticated external evidence. See residual-english.json and english-translations.json schema 2.",
         "Inherited WIP adaptation reviewed under current user-authorized takeover; historical date/authorship unverified. Portable anti-pattern/process guidance; immutable source identity preserved.",
-        "Inherited historical attribution remains unverified; reviewed current takeover qualifies the portable adaptation."
+        "Inherited historical attribution remains unverified; reviewed current takeover qualifies the portable adaptation.",
+        "Owner-authorized narrow portable rule/document references and selected-skill script paths; historical source identities, operational home examples and existing policy boundaries preserved."
       ],
       "category": "shared",
       "previous_release_destination": "collection/agents/skills/deliver/spec-flow/SKILL.md"
@@ -1491,7 +1492,7 @@
         "Inherited historical attribution remains unverified; reviewed current takeover qualifies the portable adaptation.",
         "Owner-authorized conditional UI measurements and requirement-versus-preference alignment; immutable upstream/source identity retained.",
         "Owner-authorized UI state coverage and measurement interpretation clarification; original identities retained.",
-        "Owner-authorized semantic-consistency and concept-fit pointers in \u00a72/\u00a74/\u00a75, 2026-11-18; \u00a73 priority unchanged; original identities retained."
+        "Owner-authorized semantic-consistency and concept-fit pointers in §2/§4/§5, 2026-11-18; §3 priority unchanged; original identities retained."
       ],
       "category": "shared",
       "previous_release_destination": "collection/agents/skills/design-pass/SKILL.md"
@@ -1546,11 +1547,12 @@
       "source": "~/.agents/skills/entity-e2e-coverage/references/matrix.md",
       "destination": "skills/entity-e2e-coverage/references/matrix.md",
       "source_sha256": "648ab6d93481e8695a752b2b18d725b9dd21635c5ba52b1f1d38257539e79a9a",
-      "sha256": "7a19b54979c16106bb75b78ce99e76c5370840524bdfdc0a35ad1a23da6cc116",
+      "sha256": "108fe6914850fafe4950754957fe075b49c2be0a8e93871febf252ed69cc96d0",
       "source_mode": "0o644",
       "transformations": [
         "Owner-authorized English translation; original identities/digests, compatibility literals and normative contracts preserved; translation is an authored adaptation, not original bytes.",
-        "Owner-authorized English section-anchor migration: redundant Cyrillic compatibility anchors removed and actual internal fragments migrated to existing English heading IDs; immutable original identities and prior adaptation history retained. See english-translations.json anchor_migration for exact source-bound mappings and removed historical literal records."
+        "Owner-authorized English section-anchor migration: redundant Cyrillic compatibility anchors removed and actual internal fragments migrated to existing English heading IDs; immutable original identities and prior adaptation history retained. See english-translations.json anchor_migration for exact source-bound mappings and removed historical literal records.",
+        "Owner-authorized narrow portable rule/document references and selected-skill script paths; historical source identities, operational home examples and existing policy boundaries preserved."
       ],
       "category": "shared",
       "previous_release_destination": "collection/agents/skills/entity-e2e-coverage/references/matrix.md"
@@ -1985,11 +1987,12 @@
       "source": "~/.agents/skills/pt/ponytail-help/SKILL.md",
       "destination": "skills/pt/ponytail-help/SKILL.md",
       "source_sha256": "d276824909822db400e04ca12c868b8b2c913ef0bf0015700f980c7986233878",
-      "sha256": "5f58cc60243b59339dd51d60c9835ad4294e25a06f70a177e80c9223b6e0b102",
+      "sha256": "0c742938e7ad49ae664dc7fc7f0f249150ff032aacfbec20e0350334e501ef4a",
       "source_mode": "0o644",
       "transformations": [
         "Owner-authorized English translation; original identities/digests, compatibility literals and normative contracts preserved; translation is an authored adaptation, not original bytes.",
-        "Owner-authorized complete English adaptation: current historical documents, aliases, protocol labels and examples use English; immutable source identities and prior transformation history are retained in authenticated external evidence. See residual-english.json and english-translations.json schema 2."
+        "Owner-authorized complete English adaptation: current historical documents, aliases, protocol labels and examples use English; immutable source identities and prior transformation history are retained in authenticated external evidence. See residual-english.json and english-translations.json schema 2.",
+        "Owner-authorized narrow portable rule/document references and selected-skill script paths; historical source identities, operational home examples and existing policy boundaries preserved."
       ],
       "category": "shared",
       "previous_release_destination": "collection/agents/skills/pt/ponytail-help/SKILL.md"
@@ -3713,14 +3716,15 @@
       "source": "~/.agents/skills/utils/repo-bootstrap/SKILL.md",
       "destination": "skills/utils/repo-bootstrap/SKILL.md",
       "source_sha256": "f23264994ee42ce507b32b287d2045a4b1ee9061f9927651fbfe9b54c99877d0",
-      "sha256": "fa239aa14d59487fd62490916703ba798a2f4d11fd4d1fc5a4207b1bd34cf56b",
+      "sha256": "8d9724bd4f4315e6cbad418524d1ebc47345562b6076a8f4a471e59120bfc37b",
       "source_mode": "0o644",
       "transformations": [
         "Owner-authorized English translation; original identities/digests, compatibility literals and normative contracts preserved; translation is an authored adaptation, not original bytes.",
         "Owner-authorized English section-anchor migration: redundant Cyrillic compatibility anchors removed and actual internal fragments migrated to existing English heading IDs; immutable original identities and prior adaptation history retained. See english-translations.json anchor_migration for exact source-bound mappings and removed historical literal records.",
         "Owner-authorized complete English adaptation: current historical documents, aliases, protocol labels and examples use English; immutable source identities and prior transformation history are retained in authenticated external evidence. See residual-english.json and english-translations.json schema 2.",
         "Inherited WIP adaptation reviewed under current user-authorized takeover; historical date/authorship unverified. Portable anti-pattern/process guidance; immutable source identity preserved.",
-        "Inherited historical attribution remains unverified; reviewed current takeover qualifies the portable adaptation."
+        "Inherited historical attribution remains unverified; reviewed current takeover qualifies the portable adaptation.",
+        "Owner-authorized narrow portable rule/document references and selected-skill script paths; historical source identities, operational home examples and existing policy boundaries preserved."
       ],
       "category": "shared",
       "previous_release_destination": "collection/agents/skills/utils/repo-bootstrap/SKILL.md"
@@ -3941,7 +3945,7 @@
         "Inherited WIP adaptation reviewed under current user-authorized takeover; historical date/authorship unverified. Portable anti-pattern/process guidance; immutable source identity preserved.",
         "Current user-authorized takeover correction; original source digest retained.",
         "Inherited historical attribution remains unverified; reviewed current takeover qualifies the portable adaptation.",
-        "Owner-authorized semantic-consistency rules added as rules.md \u00a712 (2026-11-18); original identities retained."
+        "Owner-authorized semantic-consistency rules added as rules.md §12 (2026-11-18); original identities retained."
       ],
       "category": "shared",
       "previous_release_destination": "collection/agents/skills/ux-review/references/rules.md"

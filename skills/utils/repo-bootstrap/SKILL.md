@@ -47,7 +47,7 @@ The skill is **idempotent**: a second run on the same repository creates nothing
 
 | # | Artifact | How to check | Content source |
 |---|---|---|---|
-| 1 | `.claude/standards.md` — criteria | file exists; all nine headings present | discovered documents, scripts, CI; format: `~/.agents/rules/repo-standards-manifest.md` |
+| 1 | `.claude/standards.md` — criteria | file exists; all nine headings present | discovered documents, scripts, CI; format: [repository standards manifest](../../../rules/repo-standards-manifest.md) |
 | 2 | Briefing (`work/CTO-RESEARCH.md` / `CONTEXT.md`) | file exists; **header with date and commit** | delegate `cto-research` |
 | 3 | Contract file (`AGENT.md` / `AGENTS.md` / `CLAUDE.md`) | contains pointers to 1, 2 and orchestration rules | a pointer line, not a copy of content |
 | 4 | `CLAUDE.local.md` — persistence channel | file exists; **in `.gitignore`** | live-note channel + fallback to artifacts home |
@@ -56,7 +56,7 @@ The skill is **idempotent**: a second run on the same repository creates nothing
 | 6 | Machine gates | which scripts actually exist: lint, typecheck, test, e2e, formatter | manifest section; **record missing ones as gaps** |
 | 7 | Task tracker and triage labels | `docs/agents/issue-tracker.md` | delegate `setup-matt-pocock-skills` — do not duplicate |
 | 8 | CRG code graph (optional) | existing configuration paths; separately registration/availability, root/revision/hash/coverage | inventory only; stale/unavailable → file-based fallback. No install/build/registration in this onboarding |
-| 9 | Obsidian vault (optional) | vault exists, MCP port unique | runbook `~/.agents/obsidian-cheatsheet.md` |
+| 9 | Obsidian vault (optional) | vault exists, MCP port unique | runbook [Obsidian cheat sheet](../../../docs/guides/obsidian-cheatsheet.md) |
 | 10 | `work/AGENDA.md` — move queue | file exists | delegate `cto-agenda`; skip for an empty repository |
 
 Rows 8–10 are optional: their absence is a choice, not a gap. Say so instead of marking them

@@ -67,21 +67,22 @@
         "Owner-authorized S1 local extractive session aids and task index; immutable source identities retained.",
         "Owner-authorized native-context correction; historical source identities retained.",
         "Owner-authorized semantic-consistency guidance for the design skills, 2026-11-18; original identities retained.",
-        "Owner-authorized semantic-consistency rules added as rules.md \u00a712 (2026-11-18); original identities retained.",
+        "Owner-authorized semantic-consistency rules added as rules.md §12 (2026-11-18); original identities retained.",
         "Owner-authorized semantic-consistency rule-pass outcomes (drift, owner decisions) and gate, 2026-11-18; original identities retained.",
         "Owner-authorized role-map and observation-status pointers (semantic consistency), 2026-11-18; original identities retained.",
         "Owner-authorized concept-fit pre-flight pointer, 2026-11-18; MIT notice and original identities retained.",
         "Owner-authorized concept-card plan line (concept fit), 2026-11-18; original identities retained.",
         "Owner-authorized owner-decision section, gating rule, concept-fit merge and opt-in audit mode, 2026-11-18; original identities retained.",
-        "Owner-authorized semantic-consistency and concept-fit pointers in \u00a72/\u00a74/\u00a75, 2026-11-18; \u00a73 priority unchanged; original identities retained.",
+        "Owner-authorized semantic-consistency and concept-fit pointers in §2/§4/§5, 2026-11-18; §3 priority unchanged; original identities retained.",
         "Owner-authorized ui-measurements review fixes record, 2026-11-18; original identities retained.",
         "Owner-authorized ui-measurements second review fix record, 2026-11-18; original identities retained.",
         "Owner-authorized ui-measurements third review fix record, 2026-11-18; original identities retained.",
         "Owner-authorized semantic-consistency clarifications (source read vs rendered, compatible vs extends concept), 2026-11-18; original identities retained.",
         "Owner-authorized layout binding refresh, 2026-11-18; original identities retained.",
-        "Owner-authorized layout binding note, 2026-11-18; original identities retained."
+        "Owner-authorized layout binding note, 2026-11-18; original identities retained.",
+        "Current authored provenance binding refreshed for the owner-authorized narrow portable-reference correction; historical identities retained."
       ],
-      "new_sha256": "ce8faa4609738ec7ffbb8c2df33b9dd3207e2a554c24c5f823fb2d9e8ab6b8ac"
+      "new_sha256": "d0cc96e56c4bec47b7ca8a7a455b21ad91815980a690a2a727354891d22b40dc"
     },
     {
       "old_path": "README.md",
@@ -829,9 +830,10 @@
         "Owner-authorized English translation; original identities/digests, compatibility literals and normative contracts preserved; translation is an authored adaptation, not original bytes.",
         "Owner-authorized English section-anchor migration: redundant Cyrillic compatibility anchors removed and actual internal fragments migrated to existing English heading IDs; immutable original identities and prior adaptation history retained. See english-translations.json anchor_migration for exact source-bound mappings and removed historical literal records.",
         "Owner-authorized complete English adaptation: current historical documents, aliases, protocol labels and examples use English; immutable source identities and prior transformation history are retained in authenticated external evidence. See residual-english.json and english-translations.json schema 2.",
-        "Current user-authorized takeover correction; immutable original hash retained."
+        "Current user-authorized takeover correction; immutable original hash retained.",
+        "Owner-authorized narrow portable rule/document references and selected-skill script paths; historical source identities, operational home examples and existing policy boundaries preserved."
       ],
-      "new_sha256": "310621766723d5eb34099e79f5e02527452e517d113ef63a2e4f85e0a349a1ff"
+      "new_sha256": "8359b4059b6dac572e021f182e3978f7e7c754ffd53ba608b57363b006bfd27f"
     },
     {
       "old_path": "collection/agents/skills/deliver/to-spec/SKILL.md",
@@ -938,7 +940,7 @@
         "Current user-authorized takeover correction; immutable original hash retained.",
         "Owner-authorized UI measurement integration; original historical hash retained.",
         "Owner-authorized UI state coverage and measurement interpretation clarification; original identities retained.",
-        "Owner-authorized semantic-consistency and concept-fit pointers in \u00a72/\u00a74/\u00a75, 2026-11-18; \u00a73 priority unchanged; original identities retained."
+        "Owner-authorized semantic-consistency and concept-fit pointers in §2/§4/§5, 2026-11-18; §3 priority unchanged; original identities retained."
       ],
       "new_sha256": "a2b8c8c5875d7f4a495d6b55bc60ab33a93e010a1b87954a206cb56d195d894c"
     },
@@ -985,9 +987,10 @@
       "action": "moved",
       "transformations": [
         "Owner-authorized English translation; original identities/digests, compatibility literals and normative contracts preserved; translation is an authored adaptation, not original bytes.",
-        "Owner-authorized English section-anchor migration: redundant Cyrillic compatibility anchors removed and actual internal fragments migrated to existing English heading IDs; immutable original identities and prior adaptation history retained. See english-translations.json anchor_migration for exact source-bound mappings and removed historical literal records."
+        "Owner-authorized English section-anchor migration: redundant Cyrillic compatibility anchors removed and actual internal fragments migrated to existing English heading IDs; immutable original identities and prior adaptation history retained. See english-translations.json anchor_migration for exact source-bound mappings and removed historical literal records.",
+        "Owner-authorized narrow portable rule/document references and selected-skill script paths; historical source identities, operational home examples and existing policy boundaries preserved."
       ],
-      "new_sha256": "7a19b54979c16106bb75b78ce99e76c5370840524bdfdc0a35ad1a23da6cc116"
+      "new_sha256": "108fe6914850fafe4950754957fe075b49c2be0a8e93871febf252ed69cc96d0"
     },
     {
       "old_path": "collection/agents/skills/entity-e2e-coverage/references/scoped-cases.json",
@@ -1345,9 +1348,10 @@
       "action": "moved",
       "transformations": [
         "Owner-authorized English translation; original identities/digests, compatibility literals and normative contracts preserved; translation is an authored adaptation, not original bytes.",
-        "Owner-authorized complete English adaptation: current historical documents, aliases, protocol labels and examples use English; immutable source identities and prior transformation history are retained in authenticated external evidence. See residual-english.json and english-translations.json schema 2."
+        "Owner-authorized complete English adaptation: current historical documents, aliases, protocol labels and examples use English; immutable source identities and prior transformation history are retained in authenticated external evidence. See residual-english.json and english-translations.json schema 2.",
+        "Owner-authorized narrow portable rule/document references and selected-skill script paths; historical source identities, operational home examples and existing policy boundaries preserved."
       ],
-      "new_sha256": "5f58cc60243b59339dd51d60c9835ad4294e25a06f70a177e80c9223b6e0b102"
+      "new_sha256": "0c742938e7ad49ae664dc7fc7f0f249150ff032aacfbec20e0350334e501ef4a"
     },
     {
       "old_path": "collection/agents/skills/pt/ponytail-review/SKILL.md",
@@ -2733,9 +2737,10 @@
         "Owner-authorized English translation; original identities/digests, compatibility literals and normative contracts preserved; translation is an authored adaptation, not original bytes.",
         "Owner-authorized English section-anchor migration: redundant Cyrillic compatibility anchors removed and actual internal fragments migrated to existing English heading IDs; immutable original identities and prior adaptation history retained. See english-translations.json anchor_migration for exact source-bound mappings and removed historical literal records.",
         "Owner-authorized complete English adaptation: current historical documents, aliases, protocol labels and examples use English; immutable source identities and prior transformation history are retained in authenticated external evidence. See residual-english.json and english-translations.json schema 2.",
-        "Current user-authorized takeover correction; immutable original hash retained."
+        "Current user-authorized takeover correction; immutable original hash retained.",
+        "Owner-authorized narrow portable rule/document references and selected-skill script paths; historical source identities, operational home examples and existing policy boundaries preserved."
       ],
-      "new_sha256": "fa239aa14d59487fd62490916703ba798a2f4d11fd4d1fc5a4207b1bd34cf56b"
+      "new_sha256": "8d9724bd4f4315e6cbad418524d1ebc47345562b6076a8f4a471e59120bfc37b"
     },
     {
       "old_path": "collection/agents/skills/utils/scaffold-exercises/SKILL.md",
@@ -2909,7 +2914,7 @@
         "Owner-authorized English translation; original identities/digests, compatibility literals and normative contracts preserved; translation is an authored adaptation, not original bytes.",
         "Owner-authorized English section-anchor migration: redundant Cyrillic compatibility anchors removed and actual internal fragments migrated to existing English heading IDs; immutable original identities and prior adaptation history retained. See english-translations.json anchor_migration for exact source-bound mappings and removed historical literal records.",
         "Current user-authorized takeover correction; immutable original hash retained.",
-        "Owner-authorized semantic-consistency rules added as rules.md \u00a712 (2026-11-18); original identities retained."
+        "Owner-authorized semantic-consistency rules added as rules.md §12 (2026-11-18); original identities retained."
       ],
       "new_sha256": "a377050e8a0cee34c01130ad0712f742884f4b575f713bd459473090e7126c58"
     },
@@ -2941,9 +2946,10 @@
         "Owner-authorized UI measurement integration; original historical hash retained.",
         "Owner-authorized read-only archive routing; historical source hash retained.",
         "Owner-authorized S1 local extractive session aids and task index; immutable source identities retained.",
-        "Owner-authorized layout binding refresh, 2026-11-18; original identities retained."
+        "Owner-authorized layout binding refresh, 2026-11-18; original identities retained.",
+        "Current authored provenance binding refreshed for the owner-authorized narrow portable-reference correction; historical identities retained."
       ],
-      "new_sha256": "f6ccd8d7118078bb213b272d2077a027463b659ebb926d12aa337985a1643d5a"
+      "new_sha256": "bd87179d8222832ebb99a3a8f444377db7fe535708958d3da6ce4d37e95aefd3"
     },
     {
       "old_path": "docs/capabilities.md",

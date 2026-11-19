@@ -65,12 +65,13 @@ Resolution: env var > config file > `full`.
 
 ## Update
 
-> **Local note (this machine):** these six skills are installed as plain folders in
+> **Historical local note:** these six skills are installed as plain folders in
 > `~/.agents/skills`, not as the marketplace plugin. The `/plugin` flow below therefore does
 > **not** apply here, and neither do the two Node lifecycle hooks: there is no auto-activation
 > at session start and no `PONYTAIL_DEFAULT_MODE` / `~/.config/ponytail/config.json` resolution
 > — invoke `/ponytail` explicitly. Updating means re-copying `skills/*/SKILL.md` from the repo
-> (see `~/.agents/skills-cheatsheet.md`, section “⚙️ Maintenance”).
+> (historical manual-copy route; see the [skill cheat sheet](../../../docs/guides/skills-cheatsheet.md), section “⚙️ Maintenance”).
+> For a managed Factory kit, use the [managed kit update contract](../../../docs/managed-kit-connections.md) instead.
 
 Enable auto-update once: open `/plugin`, go to Marketplaces, pick ponytail, Enable auto-update. Claude Code then pulls new versions at startup (run `/reload-plugins` when it prompts). Manual refresh: `/plugin marketplace update ponytail` then `/reload-plugins`.
 

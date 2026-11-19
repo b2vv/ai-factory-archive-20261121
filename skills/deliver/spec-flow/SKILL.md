@@ -13,7 +13,7 @@ sequence and gates. Performing a role inline here instead of delegating creates
 duplication that will diverge from the original.
 
 Source of truth: code + **repository manifest** (`.claude/standards.md`,
-format: `~/.agents/rules/repo-standards-manifest.md`). The manifest supplies everything repository-specific:
+format: [repository standards manifest](../../../rules/repo-standards-manifest.md)). The manifest supplies everything repository-specific:
 threshold, placement, branches, artifacts home, constitution.
 
 
@@ -71,7 +71,7 @@ Three checks, all mandatory (two delegated and one inline):
 | Constitution | inline, per manifest | any violation |
 
 The plan verdict comes from **someone other than its author** — a fresh subagent with clean context
-(`~/.agents/rules/multi-model-roles.md` §3). A red gate blocks progression to tasks.
+([model roles](../../../rules/multi-model-roles.md) §3). A red gate blocks progression to tasks.
 
 ## 6. tasks → `tasks.md` + `work/`
 
@@ -88,13 +88,13 @@ comes from the manifest's `## Artifacts` (manifest section heading). Do two thin
   where the result is) — not a copy or deletion. Deleting a task removes the decision trail.
 
 If there are more than a few tasks or they run in parallel, maintain a durable ledger
-(`~/.agents/rules/subagent-orchestration-ledger.md`).
+([orchestration ledger](../../../rules/subagent-orchestration-ledger.md)).
 
 
 ## 7. implement → delegate `tdd`
 
 Task by task, red-green-refactor. Update checkboxes in `tasks.md`. Decisions → live note;
-each subagent writes its own separate working file under `~/.agents/AGENTS.md`; the coordinator consolidates results and links into the live note. Parallel subagents do not write to a shared file.
+each subagent writes its own separate working file following [agent-stream-to-file](../../../rules/agent-stream-to-file.md) §2 (pipeline step: `<artifact home>/_agent-<role>-<n>.md`); the coordinator consolidates results and links into the live note. Parallel subagents do not write to a shared file.
 
 
 ## 8. verify → delegate `code-review`

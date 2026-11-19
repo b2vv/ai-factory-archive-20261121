@@ -16,11 +16,15 @@ Report: current `revision`, `diff`, `run_id`, `environment`, `fixture_id`, `resu
 
 `diff` is the tested diff fingerprint, including relevant untracked files, not just a branch or the word “dirty”. Check it against the checkout and test deployment; the report cannot itself prove that the stated revision was actually open. For a rerun, record a new run and new evidence; preserve baseline acceptance and explicitly update its tested identity.
 
-Invocation (Python 3, no additional libraries):
+Invocation (Python 3, no additional libraries): set `SKILL_DIR` to the absolute directory
+containing the selected `entity-e2e-coverage/SKILL.md` (resolve any discovery symlink).
+In a source checkout, exported package or installed kit, this is
+`<selected root>/skills/entity-e2e-coverage`. Verify both scripts exist there; run
+from the directory containing your actual `contract.json` and `report.json`.
 
 ```sh
-python3 ~/.agents/skills/entity-e2e-coverage/scripts/validate_matrix.py contract.json report.json
-python3 ~/.agents/skills/entity-e2e-coverage/scripts/test_validate_matrix.py
+python3 "$SKILL_DIR/scripts/validate_matrix.py" contract.json report.json
+python3 "$SKILL_DIR/scripts/test_validate_matrix.py"
 ```
 
 Exit 0: bookkeeping complete for the supplied baseline. Exit 1: malformed/incomplete/FAIL/BLOCKED or suspicious inconsistency; reasons are in JSON. `browser_execution_proven` is always false. The script does not open artifacts, compare the DOM, run a browser, infer expected/observed correctness from text or verify metadata truthfulness. Matching but fabricated metadata will pass; review the actual test/trace and independent source.

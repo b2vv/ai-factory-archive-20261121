@@ -443,3 +443,14 @@ layout entries for generated integrity metadata (`checksums.sha256`,
 `release-manifest.json`) stay at their historical values: those files hash the migration
 record itself, so no current hash can be stored, and the translation metadata proof
 accepts only unchanged or current values (a `null` omission was tried and reverted).
+
+
+## Narrow portable skill references
+
+Owner-authorized first-party corrections replace stale rule/document links in
+spec-flow, repo-bootstrap and ponytail-help, and resolve matrix validator commands
+from the selected entity-e2e-coverage skill directory. Agent progress files follow
+the existing kit rule placement guidance; the ponytail manual-copy note remains
+historical, with managed updates routed to the current contract. Operational home
+directory examples, immutable source identities and prior review limits remain.
+No runtime, host configuration, installed kit or release baseline is changed.
