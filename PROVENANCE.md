@@ -454,3 +454,37 @@ the existing kit rule placement guidance; the ponytail manual-copy note remains
 historical, with managed updates routed to the current contract. Operational home
 directory examples, immutable source identities and prior review limits remain.
 No runtime, host configuration, installed kit or release baseline is changed.
+
+
+## Skill review corrections (2026-11-19)
+
+Owner-authorized first-party corrections after a read of the kit's own skills.
+code-review names the repository standards manifest as its first standards source,
+numbers its coverage and decision steps, replaces the 400-word brief cap with a
+one-line finding format and counts launched against returned axes. Skills that
+dispatch subagents point to the existing agent stream-to-file rule. ask-matt gains
+routing to spec-flow, the gates, reviews and interface skills. implement states its
+completion criteria positively. The shared reference anti-pattern pointer is removed
+from ten skills where its template and cross-cutting rules do not apply and kept in
+the interface and writing skills. Fourteen descriptions are narrowed or given a
+"Use when" condition, and two descriptions that were not valid YAML are quoted. The
+runtime contract repeated in the four crg skills moves to `ai-factory/crg.md`. A
+definition-only skill-routing evaluation set is added under `evals/skill-routing/`;
+it is NOT_RUN. Author checks only: no independent review, live model run, installed
+kit update or release baseline change is claimed.
+
+The same owner-authorized correction restores design-pass as the orchestrator: a
+scale table decides which helper skills a change reads, the helpers run once in a
+stated order, state-inventory caveats move to its browser-state-evidence reference
+and the CLI invocation note is reduced to the helper-link rule. frontend-design,
+reference-ui-reconstruction, ux-review and interface-review defer discovery,
+pre-flight timing and rule priority to design-pass §3; the §3 priority line and the
+appended browser-evidence block are byte-identical.
+
+`skills/ui-audit/SKILL.md` is an owner-authorized authored first-party skill: a
+read-only finder of UI/UX problems on a rendered screen that sweeps in eight named
+looks, reports numbered and located problems the owner confirms by number, and
+offers candidate diagnoses when the owner points at a region. It hands confirmed
+problems to interface-review (gate) and design-pass (fix); interface-review gives
+up its "UI audit" trigger to it. It is registered as an authorized addition in the
+`skills` component; native discovery and live behavior are NOT_TESTED.

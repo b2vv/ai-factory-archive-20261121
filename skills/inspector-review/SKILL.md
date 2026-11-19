@@ -1,6 +1,6 @@
 ---
 name: inspector-review
-description: Independently inspects whether completed, "done"-claimed work actually delivered the required result and fits this project — not just that isolated tests or the author's report pass. Runs a single clean inspector (fresh context, no author history) against the primary task, authoritative requirements and a fixed commit/diff. Narrow by design — it does not replace step-back-review (plan/boundary lens) or code-review (standards). Use when implementation is claimed ready and real integration, delivery (commit→package→installed→used) or a suspected local-PASS gap needs an outside check, or when the owner asks for an independent look at finished work. Triggers: "inspector-review", "did this actually land", "is it really integrated", "independent check of finished work", "local PASS but is the task done".
+description: "Independently inspects whether work claimed done actually delivered the required result and fits this project, beyond passing local tests or the author's report. One clean-context inspector checks the primary task, authoritative requirements and a fixed commit/diff. Narrower than step-back-review (plan fit) and code-review (standards). Use when implementation is claimed ready and integration or delivery (commit→package→installed→used) needs an outside check, or the owner asks for an independent look. Triggers: \"inspector-review\", \"did this actually land\", \"is it really integrated\", \"local PASS but is the task done\"."
 ---
 
 # Inspector review
@@ -152,7 +152,12 @@ requirements, the project path, and the exact commit or frozen diff — then ask
 
     claude -p "Run inspector-review. Primary task: <requirements>. Project: <path>. \
     Inspect commit <sha> (or the attached diff). Permitted checks: read-only plus isolated \
-    tests in a temp dir. Report the short result."
+    tests in a temp dir. WORKING FILE: <path>; append FACT/DECISION/NEXT/QUESTION after \
+    every step. Report the short result."
 
 Do not seed that initial prompt with the author's conclusions or GREEN summary; reconcile those
 only after the first independent pass.
+
+The working file follows [agent stream-to-file](../../rules/agent-stream-to-file.md) §2. An empty
+or crashed run is NOT_TESTED, not a clean result: read the working file, then retry once in a
+fresh context, continuing from any partial findings.

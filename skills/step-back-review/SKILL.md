@@ -1,6 +1,6 @@
 ---
 name: step-back-review
-description: Steps back from a task or subtask to judge it against the agreed parent plan and the right responsibility boundaries before recommending a change. Applies two lenses in one skill — parent-plan/downstream awareness and forest-level SOLID (responsibility ownership across modules). Use when reviewing whether a locally correct change still fits the overall plan, duplicates another task's responsibility, contradicts an agreed contract, or forces avoidable downstream rework; or to check that a simple task is not over-engineered for a hypothetical future. Not a separate "tree-solid" skill — SOLID here is the boundary lens of this one skill. Triggers: "step back", "step-back-review", "does this fit the plan", "responsibility boundary", "forest-level SOLID", "right owner".
+description: "Steps back to judge a task or subtask against the agreed parent plan and the right responsibility boundaries before recommending a change. Two lenses in one skill: parent-plan/downstream awareness and forest-level SOLID (which module owns the responsibility). Use when a locally correct change may not fit the overall plan, duplicates another task, contradicts an agreed contract or forces downstream rework, or when a simple task looks over-engineered for a hypothetical future. Triggers: \"step back\", \"does this fit the plan\", \"responsibility boundary\", \"right owner\"."
 ---
 
 # Step-back review

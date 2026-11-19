@@ -1,6 +1,6 @@
 ---
 name: frontend-design
-description: "Visual interface design so it reads as intentional rather than templated. Use when the user builds or reworks the appearance of a web system, portal, app, site or individual screen; asks that it not look AI-generated; or asks about palette, typography, density or design direction. Additional trigger phrases: \"avoid an AI-generated look\"."
+description: "Visual interface design method so a web system, portal, app, site or screen reads as intentional rather than templated. Use when the user builds or reworks an interface's appearance or asks about design direction, palette, typography or density. For the catalog of templated tells and the pre-flight check, use anti-slop-design."
 license: Complete terms in LICENSE.txt
 ---
 
@@ -25,7 +25,7 @@ If the brief does not pin down the subject, pin it yourself: name one concrete s
 
 ## 2. Find what is already decided
 
-Skip only for a genuine greenfield. Any existing product has decisions you do not get to make again, and overriding them silently is the most common way this work goes wrong.
+Skip for a genuine greenfield, or when `design-pass` §1 already recorded these for this task: reuse that record. Any existing product has decisions you do not get to make again, and overriding them silently is the most common way this work goes wrong.
 
 Look for, and name what you find:
 
@@ -73,7 +73,7 @@ Now review the plan: work through a similar brief in your head and see whether y
 
 **Done when:** each axis either differs from the defaults above, or carries a written reason for matching one.
 
-> **Pair (added 2026-09-29):** the concrete, itemised version of these defaults — the AI-tell catalogue (Inter/serif bans, the LILA purple-glow rule, the premium-consumer beige+brass ban, decoration clichés, copy clichés, motion rules) plus a mechanical pre-flight gate — lives in [`anti-slop-design`](../../anti-slop-design/SKILL.md). This skill owns the *method* (branch, find-what's-decided, spend-the-remaining-axes, take one risk); that skill owns the *contextual visual catalog and gate*. Applicable accessibility/function requirements take priority over aesthetic defaults. Load it here and run its §3 pre-flight before step 6. In a project, the project's own token/stack facts win over both.
+> **Pair (added 2026-09-29):** the concrete, itemised version of these defaults — the AI-tell catalogue (Inter/serif bans, the LILA purple-glow rule, the premium-consumer beige+brass ban, decoration clichés, copy clichés, motion rules) plus a mechanical pre-flight gate — lives in [`anti-slop-design`](../../anti-slop-design/SKILL.md). This skill owns the *method* (branch, find-what's-decided, spend-the-remaining-axes, take one risk); that skill owns the *contextual visual catalog and gate*. Applicable accessibility/function requirements take priority over aesthetic defaults. Standalone, load it here and run its §3 pre-flight before step 6; under `design-pass` the orchestrator schedules it: on a variant shown for visual fit before implementation, and on the implemented result in its final pass. In a project, the project's own token/stack facts win over both.
 
 ## 5. Build to the plan
 
@@ -91,7 +91,7 @@ Critique it as you build, not after. A picture is worth a thousand tokens: take 
 
 Inspect appearance at the relevant viewport rather than from memory. Verify keyboard focus and reduced-motion behavior with actual interactions/settings and their expected outcomes; a screenshot alone proves neither. In the system branch also check the states — empty, loading, error, and the longest realistic content — because those are where systems actually break and where a design that looked finished stops being one.
 
-Run the [`anti-slop-design`](../../anti-slop-design/SKILL.md) §3 pre-flight as a contextual final lens. Typography, accent/radius counts and motion defaults are preferences; preserve justified project/reference choices. Applicable functional/accessibility requirements and agreed acceptance remain blocking. For a supported measurement gap, reuse [ui-measurements](../../ui-measurements/SKILL.md) through the existing browser evidence route; do not duplicate scans or infer behavior from a screenshot.
+Standalone, run the [`anti-slop-design`](../../anti-slop-design/SKILL.md) §3 pre-flight as a contextual final lens (under `design-pass` the orchestrator runs it on the implemented result in its final pass, in addition to the pre-implementation check on a shown variant). Typography, accent/radius counts and motion defaults are preferences; preserve justified project/reference choices. Applicable functional/accessibility requirements and agreed acceptance remain blocking. For a supported measurement gap, reuse [ui-measurements](../../ui-measurements/SKILL.md) through the existing browser evidence route; do not duplicate scans or infer behavior from a screenshot.
 
 Then apply Chanel's advice: before leaving the house, look in the mirror and take one accessory off. Cut the decoration that does not serve the brief.
 

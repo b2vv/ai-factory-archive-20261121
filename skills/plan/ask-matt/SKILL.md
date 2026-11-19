@@ -10,6 +10,15 @@ You don't remember every skill, so ask.
 
 A **flow** is a path through the skills. Most paths run along one **main flow**, and two **on-ramps** merge onto it. Everything else is standalone, or a vocabulary layer that runs underneath.
 
+## First branch: which flow?
+
+Ask this before the main flow:
+
+- **Repository not wired for the pipeline yet** → **`/repo-bootstrap`** (standards manifest, briefing, artifacts home, gates). Tracker and labels for the flow below → **`/setup-matt-pocock-skills`** (see Precondition).
+- **Unfamiliar repository, or a substantial feature is about to be planned** → **`/cto-research`** builds the sourced briefing first. **Nothing queued, or several directions compete** → **`/cto-agenda`** picks the next move.
+- **Above the manifest's pipeline threshold** (new subsystem, new slice, public API or cross-cutting change) → **`/spec-flow`**. It runs spec → gate → plan → gate → tasks → implement → verify, delegating to `/grilling`, `/acceptance-spec`, `/plan-critique`, `/plan-defense`, `/tdd`, `/code-review` and `/ship-report`. Do not run the main flow alongside it.
+- **Below the threshold, or no manifest** → the main flow below.
+
 ## The main flow: idea → ship
 
 The route most work travels. You have an idea and want it built.
@@ -51,11 +60,28 @@ A starting situation that generates work, then merges onto the main flow.
 
   When the map clears, **it hands off, it doesn't build**: merge onto the main flow at **`/to-spec`**, which collapses the map's linked decisions into a buildable plan, then `/to-tickets` and `/implement` as usual. Looping the map straight into `/implement` skips that collapse and throws the linked detail away, so go straight to `/implement` only when the effort turned out genuinely small.
 
+## Gates, reviews and shipping
+
+Each answers a different question; pick by the question, not by the word "review".
+
+- **Is the plan sound before tasks?** **`/plan-critique`** (four independent lenses), then **`/plan-defense`** (five fixed questions). **What should the user observe?** **`/acceptance-spec`**.
+- **Does the diff meet standards and the spec?** **`/code-review`**. **Does a locally correct change still fit the parent plan and the right owner?** **`/step-back-review`**. **Did "done" work actually land, integrated and installed?** **`/inspector-review`**. **Is it over-engineered?** **`/ponytail-review`** (diff) or **`/ponytail-audit`** (whole tree).
+- **Acting on review feedback** → **`/receiving-code-review`**. **A check fails or a change seems to weaken tests or thresholds** → **`/constraint-driven-development`**.
+- **Feature done** → **`/ship-report`**; **after rollout** → **`/post-deploy-check`**.
+
+## Interfaces
+
+- **Build or rework a screen** → **`/design-pass`**. It draws on **`/frontend-design`** (direction), **`/anti-slop-design`** (catalog of templated tells) and, when a screenshot or mockup is the target, **`/reference-ui-reconstruction`**.
+- **Something on a screen is wrong or feels off, and the problems need finding and naming** → **`/ui-audit`**: it sweeps the screen in eight looks and returns numbered problems the owner confirms by number, or diagnoses a place the owner points at.
+- **Review a screen or flow without changing it** → **`/interface-review`**, which combines `/anti-slop-design` and **`/ux-review`**. Use a single lens directly only when the user asks for that lens.
+- **A measurement gap** (box fit, contrast, computed style) → **`/ui-measurements`**. **E2E coverage of entity fields** → **`/entity-e2e-coverage`**.
+
 ## Codebase health
 
 Not feature work, just upkeep.
 
 - **`/improve-codebase-architecture`** runs whenever you have a spare moment to keep the codebase good for agents to operate in. It surfaces **deepening opportunities**; picking one _generates an idea_ you can take into the main flow at `/grill-with-docs`. It's the survey that finds the candidates; **`/codebase-design`** (below) is the bench you design the chosen one on.
+- **Navigating or tracing code through a graph** → the **`/crg-*`** skills (explore, debug, refactor, review changes) or **`/graphify-local`** when Graphify is requested. A graph result is a lead; confirm it in the current files.
 - **`/pattern-architecture-review`** is a focused, read-only review for GoF pattern fit and Clean Code / Clean Architecture findings, each backed by code evidence. Use it when the user asks which pattern fits specific code; use `/improve-codebase-architecture` for a broader survey of module-deepening opportunities.
 
 ## Vocabulary underneath
@@ -94,7 +120,3 @@ Off the main flow entirely.
 ## Precondition
 
 **`/setup-matt-pocock-skills`**: run before your first engineering flow to configure the issue tracker, triage labels, and doc layout the other skills assume. Custom issue trackers also work.
-
-## Reference anti-patterns
-
-This skill's domain anti-patterns are stated inline above (its routing guidance). During plan/implement/review also consult the shared [reference anti-patterns](../../../ai-factory/reference-anti-patterns.md) for the 4-field template and the cross-cutting rules (accessibility REQUIREMENT-vs-preference split; no invented exceptions).

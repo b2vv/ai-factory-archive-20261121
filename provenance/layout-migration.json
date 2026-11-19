@@ -80,9 +80,10 @@
         "Owner-authorized semantic-consistency clarifications (source read vs rendered, compatible vs extends concept), 2026-11-18; original identities retained.",
         "Owner-authorized layout binding refresh, 2026-11-18; original identities retained.",
         "Owner-authorized layout binding note, 2026-11-18; original identities retained.",
-        "Current authored provenance binding refreshed for the owner-authorized narrow portable-reference correction; historical identities retained."
+        "Current authored provenance binding refreshed for the owner-authorized narrow portable-reference correction; historical identities retained.",
+        "Current authored provenance binding refreshed for the owner-authorized 2026-11-19 skill review corrections; historical identities retained."
       ],
-      "new_sha256": "d0cc96e56c4bec47b7ca8a7a455b21ad91815980a690a2a727354891d22b40dc"
+      "new_sha256": "f5f77ffc5571ab054da6f35c0e7fa3b0311d9660a0d2cf79e30b563ee1ac7025"
     },
     {
       "old_path": "README.md",
@@ -167,9 +168,10 @@
         "relative links and explicit package command paths remapped; instruction body retained",
         "Owner-authorized English translation; original identities/digests, compatibility literals and normative contracts preserved; translation is an authored adaptation, not original bytes.",
         "Owner-authorized exact local-project reference cleanup under amendment seal 37569ea6af4bc15de3c3ddc4767797f57673fcb5a4bf390bfbc80e18cf52dfe4; source names, historical source digests, public/internal links and notices preserved; current bytes are authored adaptations.",
-        "Owner-authorized English section-anchor migration: redundant Cyrillic compatibility anchors removed and actual internal fragments migrated to existing English heading IDs; immutable original identities and prior adaptation history retained. See english-translations.json anchor_migration for exact source-bound mappings and removed historical literal records."
+        "Owner-authorized English section-anchor migration: redundant Cyrillic compatibility anchors removed and actual internal fragments migrated to existing English heading IDs; immutable original identities and prior adaptation history retained. See english-translations.json anchor_migration for exact source-bound mappings and removed historical literal records.",
+        "Owner-authorized skill review corrections, 2026-11-19: standards-manifest source and numbered coverage steps in code-review, agent working-file pointers, routing sections, narrowed descriptions, shared CRG runtime contract moved to ai-factory/crg.md, shared anti-pattern pointer kept only where it applies; original identities retained."
       ],
-      "new_sha256": "7c371ac34405a6f09cef56be4950e04631af002869e568f575897587c051da41"
+      "new_sha256": "eacefc7fb68f1d7825f1ed89f74e9d394e7b4acd3386650c5169c0c21af2a818"
     },
     {
       "old_path": "collection/agents/ai-factory/feature-lifecycle.md",
@@ -536,9 +538,10 @@
         "Owner-authorized complete English adaptation: current historical documents, aliases, protocol labels and examples use English; immutable source identities and prior transformation history are retained in authenticated external evidence. See residual-english.json and english-translations.json schema 2.",
         "Current user-authorized takeover correction; immutable original hash retained.",
         "Owner-authorized UI measurement integration; original historical hash retained.",
-        "Owner-authorized concept-fit pre-flight pointer, 2026-11-18; MIT notice and original identities retained."
+        "Owner-authorized concept-fit pre-flight pointer, 2026-11-18; MIT notice and original identities retained.",
+        "Owner-authorized skill review corrections, 2026-11-19: standards-manifest source and numbered coverage steps in code-review, agent working-file pointers, routing sections, narrowed descriptions, shared CRG runtime contract moved to ai-factory/crg.md, shared anti-pattern pointer kept only where it applies; original identities retained."
       ],
-      "new_sha256": "5edabb89bc6da7cbb06288fc080024640f2f65eb7fd3199587449e4c8329d273"
+      "new_sha256": "b19d29f56eef43b876a391dc7e0a480f368ee7b04290f8e3dd3f8f6b0a5de0a6"
     },
     {
       "old_path": "collection/agents/skills/arch/caveman/SKILL.md",
@@ -558,9 +561,10 @@
       "transformations": [
         "0.7.0-rc.5 owner-authorized review coverage guidance and metadata; historical source hashes retained.",
         "Owner-authorized English translation; original identities/digests, compatibility literals and normative contracts preserved; translation is an authored adaptation, not original bytes.",
-        "Current user-authorized takeover correction; immutable original hash retained."
+        "Current user-authorized takeover correction; immutable original hash retained.",
+        "Owner-authorized skill review corrections, 2026-11-19: standards-manifest source and numbered coverage steps in code-review, agent working-file pointers, routing sections, narrowed descriptions, shared CRG runtime contract moved to ai-factory/crg.md, shared anti-pattern pointer kept only where it applies; original identities retained."
       ],
-      "new_sha256": "d5dda4a90f58bc18901a693d7114befb1819fcf8096adc31f843f4c0590e4391"
+      "new_sha256": "f0aa1f8033adce7ffb336dab10203c6c280d0bb22c631de6d0fb054dcd8d0109"
     },
     {
       "old_path": "collection/agents/skills/arch/code-review/agents/openai.yaml",
@@ -583,8 +587,10 @@
       "old_sha256": "52b52e75655a27aea59c6966b410bac82448968ad46ef1ebb9f07c274e3ae010",
       "new_path": "skills/arch/codebase-design/DESIGN-IT-TWICE.md",
       "action": "moved",
-      "transformations": [],
-      "new_sha256": "52b52e75655a27aea59c6966b410bac82448968ad46ef1ebb9f07c274e3ae010"
+      "transformations": [
+        "Owner-authorized skill review corrections, 2026-11-19: standards-manifest source and numbered coverage steps in code-review, agent working-file pointers, routing sections, narrowed descriptions, shared CRG runtime contract moved to ai-factory/crg.md, shared anti-pattern pointer kept only where it applies; original identities retained."
+      ],
+      "new_sha256": "da2b263f4b2276294e40a2551cfeadc35035cc034c26d50194177765ec460ccd"
     },
     {
       "old_path": "collection/agents/skills/arch/codebase-design/SKILL.md",
@@ -593,9 +599,10 @@
       "action": "moved",
       "transformations": [
         "Owner-authorized English translation; original identities/digests, compatibility literals and normative contracts preserved; translation is an authored adaptation, not original bytes.",
-        "Current user-authorized takeover correction; immutable original hash retained."
+        "Current user-authorized takeover correction; immutable original hash retained.",
+        "Owner-authorized skill review corrections, 2026-11-19: standards-manifest source and numbered coverage steps in code-review, agent working-file pointers, routing sections, narrowed descriptions, shared CRG runtime contract moved to ai-factory/crg.md, shared anti-pattern pointer kept only where it applies; original identities retained."
       ],
-      "new_sha256": "25ae171cb27fbded29193b7629a04df3504ccc3ac6d412de319b1eb65b8bb8de"
+      "new_sha256": "bfde3ab0149c669368bdfdcbdd2fb30416417bcc78d7067638aa8fae6fe48d4a"
     },
     {
       "old_path": "collection/agents/skills/arch/codebase-design/agents/openai.yaml",
@@ -654,9 +661,10 @@
       "action": "moved",
       "transformations": [
         "Owner-authorized English translation; original identities/digests, compatibility literals and normative contracts preserved; translation is an authored adaptation, not original bytes.",
-        "Current user-authorized takeover correction; immutable original hash retained."
+        "Current user-authorized takeover correction; immutable original hash retained.",
+        "Owner-authorized skill review corrections, 2026-11-19: standards-manifest source and numbered coverage steps in code-review, agent working-file pointers, routing sections, narrowed descriptions, shared CRG runtime contract moved to ai-factory/crg.md, shared anti-pattern pointer kept only where it applies; original identities retained."
       ],
-      "new_sha256": "75f56189933ab3d67cfb5b9076a0d1750e068ca8a72e84a1189254744cc2520a"
+      "new_sha256": "d0ffb27dc0c9c4fe77ad87e3baa052f58ede46d8c61296cc74d1670100029f10"
     },
     {
       "old_path": "collection/agents/skills/arch/domain-modeling/agents/openai.yaml",
@@ -681,9 +689,10 @@
       "action": "moved",
       "transformations": [
         "Owner-authorized English translation; original identities/digests, compatibility literals and normative contracts preserved; translation is an authored adaptation, not original bytes.",
-        "Current user-authorized takeover correction; immutable original hash retained."
+        "Current user-authorized takeover correction; immutable original hash retained.",
+        "Owner-authorized skill review corrections, 2026-11-19: standards-manifest source and numbered coverage steps in code-review, agent working-file pointers, routing sections, narrowed descriptions, shared CRG runtime contract moved to ai-factory/crg.md, shared anti-pattern pointer kept only where it applies; original identities retained."
       ],
-      "new_sha256": "a97323dbb31c0685435d6ff5d1c43f91fda21e3c9e55e82423b055e068596df0"
+      "new_sha256": "a684014a32d5a1a8de4d78b12a3890b57009bad8cb08ed3ad5e0f60382198279"
     },
     {
       "old_path": "collection/agents/skills/arch/improve-codebase-architecture/agents/openai.yaml",
@@ -711,9 +720,10 @@
       "transformations": [
         "0.7.0-rc.5 owner-authorized review coverage guidance and metadata; historical source hashes retained.",
         "Owner-authorized English translation; original identities/digests, compatibility literals and normative contracts preserved; translation is an authored adaptation, not original bytes.",
-        "Current user-authorized takeover correction; immutable original hash retained."
+        "Current user-authorized takeover correction; immutable original hash retained.",
+        "Owner-authorized skill review corrections, 2026-11-19: standards-manifest source and numbered coverage steps in code-review, agent working-file pointers, routing sections, narrowed descriptions, shared CRG runtime contract moved to ai-factory/crg.md, shared anti-pattern pointer kept only where it applies; original identities retained."
       ],
-      "new_sha256": "d18e81c5b7c7127ebb95adf47d6641fb6c64c408045a8821805f275526228c0f"
+      "new_sha256": "5c71c5c56776ae3df4221ca298e21cd7487baa01f3e88138c142eff5649a2b49"
     },
     {
       "old_path": "collection/agents/skills/arch/tdd/agents/openai.yaml",
@@ -748,9 +758,10 @@
       "action": "moved",
       "transformations": [
         "Owner-authorized English translation; original identities/digests, compatibility literals and normative contracts preserved; translation is an authored adaptation, not original bytes.",
-        "Current user-authorized takeover correction; immutable original hash retained."
+        "Current user-authorized takeover correction; immutable original hash retained.",
+        "Owner-authorized skill review corrections, 2026-11-19: standards-manifest source and numbered coverage steps in code-review, agent working-file pointers, routing sections, narrowed descriptions, shared CRG runtime contract moved to ai-factory/crg.md, shared anti-pattern pointer kept only where it applies; original identities retained."
       ],
-      "new_sha256": "b9f3dc81ec9a1f5229d0a7494afc65eaed932846c8e0764cea7958c9e255b7d3"
+      "new_sha256": "40445b4a37d8b5e495db21ddd0d8aa63ff8eac81f4a40f12266122eacd319ead"
     },
     {
       "old_path": "collection/agents/skills/crg/crg-explore-codebase/SKILL.md",
@@ -758,9 +769,10 @@
       "new_path": "skills/crg/crg-explore-codebase/SKILL.md",
       "action": "moved",
       "transformations": [
-        "Owner-authorized English translation; original identities/digests, compatibility literals and normative contracts preserved; translation is an authored adaptation, not original bytes."
+        "Owner-authorized English translation; original identities/digests, compatibility literals and normative contracts preserved; translation is an authored adaptation, not original bytes.",
+        "Owner-authorized skill review corrections, 2026-11-19: standards-manifest source and numbered coverage steps in code-review, agent working-file pointers, routing sections, narrowed descriptions, shared CRG runtime contract moved to ai-factory/crg.md, shared anti-pattern pointer kept only where it applies; original identities retained."
       ],
-      "new_sha256": "bdd0ff176ef58033c0fad3df0d3d22a68aed943da05d8fccb4623ee963565cad"
+      "new_sha256": "17dbf7e7d1f87243dacf557f17da94a131d59f545987af7668e9de6b804c7c0c"
     },
     {
       "old_path": "collection/agents/skills/crg/crg-refactor-safely/SKILL.md",
@@ -768,9 +780,10 @@
       "new_path": "skills/crg/crg-refactor-safely/SKILL.md",
       "action": "moved",
       "transformations": [
-        "Owner-authorized English translation; original identities/digests, compatibility literals and normative contracts preserved; translation is an authored adaptation, not original bytes."
+        "Owner-authorized English translation; original identities/digests, compatibility literals and normative contracts preserved; translation is an authored adaptation, not original bytes.",
+        "Owner-authorized skill review corrections, 2026-11-19: standards-manifest source and numbered coverage steps in code-review, agent working-file pointers, routing sections, narrowed descriptions, shared CRG runtime contract moved to ai-factory/crg.md, shared anti-pattern pointer kept only where it applies; original identities retained."
       ],
-      "new_sha256": "364dd6b3248e07d75af5462f3b234e17a25def616d57b3532ba6302111b88201"
+      "new_sha256": "cd049b4ba48910ff35c19593c9415306208d7e4e8313041869f6a10ee8db2ec1"
     },
     {
       "old_path": "collection/agents/skills/crg/crg-review-changes/SKILL.md",
@@ -779,9 +792,10 @@
       "action": "moved",
       "transformations": [
         "Owner-authorized English translation; original identities/digests, compatibility literals and normative contracts preserved; translation is an authored adaptation, not original bytes.",
-        "Current user-authorized takeover correction; immutable original hash retained."
+        "Current user-authorized takeover correction; immutable original hash retained.",
+        "Owner-authorized skill review corrections, 2026-11-19: standards-manifest source and numbered coverage steps in code-review, agent working-file pointers, routing sections, narrowed descriptions, shared CRG runtime contract moved to ai-factory/crg.md, shared anti-pattern pointer kept only where it applies; original identities retained."
       ],
-      "new_sha256": "e85fc3e67ed1b1785c59673b561754cb86ccf6db93ce5dcf8d02b34344dfb904"
+      "new_sha256": "cd101cd4117f8aacb3e630320270f0f6dcf7e0978b53ad6813b843b9e08b7c2f"
     },
     {
       "old_path": "collection/agents/skills/deliver/implement-spec/SKILL.md",
@@ -790,9 +804,10 @@
       "action": "moved",
       "transformations": [
         "Owner-authorized English translation; original identities/digests, compatibility literals and normative contracts preserved; translation is an authored adaptation, not original bytes.",
-        "Current user-authorized takeover correction; immutable original hash retained."
+        "Current user-authorized takeover correction; immutable original hash retained.",
+        "Owner-authorized skill review corrections, 2026-11-19: standards-manifest source and numbered coverage steps in code-review, agent working-file pointers, routing sections, narrowed descriptions, shared CRG runtime contract moved to ai-factory/crg.md, shared anti-pattern pointer kept only where it applies; original identities retained."
       ],
-      "new_sha256": "5c33a19b1c0398691aae1ca08fe781801efdff56e7936f0adbf9723e060545ac"
+      "new_sha256": "5541506a66600c4de7cb550d78627ce7f32248831d7c153b0fc843f4bc31d1e3"
     },
     {
       "old_path": "collection/agents/skills/deliver/implement-spec/agents/openai.yaml",
@@ -809,9 +824,10 @@
       "action": "moved",
       "transformations": [
         "Owner-authorized English translation; original identities/digests, compatibility literals and normative contracts preserved; translation is an authored adaptation, not original bytes.",
-        "Current user-authorized takeover correction; immutable original hash retained."
+        "Current user-authorized takeover correction; immutable original hash retained.",
+        "Owner-authorized skill review corrections, 2026-11-19: standards-manifest source and numbered coverage steps in code-review, agent working-file pointers, routing sections, narrowed descriptions, shared CRG runtime contract moved to ai-factory/crg.md, shared anti-pattern pointer kept only where it applies; original identities retained."
       ],
-      "new_sha256": "07a54a758925544d0491982b457c507ae65dac416a5c955930b1092afebbd439"
+      "new_sha256": "6e0e0288ab7081bbd7865a8a941fe61da423cae6e282bf7709d20765bced343d"
     },
     {
       "old_path": "collection/agents/skills/deliver/implement/agents/openai.yaml",
@@ -895,9 +911,10 @@
       "action": "moved",
       "transformations": [
         "Owner-authorized English translation; original identities/digests, compatibility literals and normative contracts preserved; translation is an authored adaptation, not original bytes.",
-        "Current user-authorized takeover correction; immutable original hash retained."
+        "Current user-authorized takeover correction; immutable original hash retained.",
+        "Owner-authorized skill review corrections, 2026-11-19: standards-manifest source and numbered coverage steps in code-review, agent working-file pointers, routing sections, narrowed descriptions, shared CRG runtime contract moved to ai-factory/crg.md, shared anti-pattern pointer kept only where it applies; original identities retained."
       ],
-      "new_sha256": "15032a2c656286b2e980a5e78589d5aad66f8d4a941b4db8635a9449de95f08e"
+      "new_sha256": "cad353ba7050f8a0a3a5a915a0f56362a8caacbedc7b3601c34ab6f029c9a29a"
     },
     {
       "old_path": "collection/agents/skills/deliver/triage/agents/openai.yaml",
@@ -914,9 +931,10 @@
       "action": "moved",
       "transformations": [
         "Owner-authorized English translation; original identities/digests, compatibility literals and normative contracts preserved; translation is an authored adaptation, not original bytes.",
-        "Current user-authorized takeover correction; immutable original hash retained."
+        "Current user-authorized takeover correction; immutable original hash retained.",
+        "Owner-authorized skill review corrections, 2026-11-19: standards-manifest source and numbered coverage steps in code-review, agent working-file pointers, routing sections, narrowed descriptions, shared CRG runtime contract moved to ai-factory/crg.md, shared anti-pattern pointer kept only where it applies; original identities retained."
       ],
-      "new_sha256": "0dd1d8fa99498ce7b86f347f1f0675d1b31abe12451f13b1721f75edf8271396"
+      "new_sha256": "4363bda8a744708f8d62af441e2f46ed06a00fea389ff752826e5374885ad4d7"
     },
     {
       "old_path": "collection/agents/skills/deliver/wayfinder/agents/openai.yaml",
@@ -940,9 +958,10 @@
         "Current user-authorized takeover correction; immutable original hash retained.",
         "Owner-authorized UI measurement integration; original historical hash retained.",
         "Owner-authorized UI state coverage and measurement interpretation clarification; original identities retained.",
-        "Owner-authorized semantic-consistency and concept-fit pointers in §2/§4/§5, 2026-11-18; §3 priority unchanged; original identities retained."
+        "Owner-authorized semantic-consistency and concept-fit pointers in §2/§4/§5, 2026-11-18; §3 priority unchanged; original identities retained.",
+        "Owner-authorized skill review corrections, 2026-11-19: standards-manifest source and numbered coverage steps in code-review, agent working-file pointers, routing sections, narrowed descriptions, shared CRG runtime contract moved to ai-factory/crg.md, shared anti-pattern pointer kept only where it applies; original identities retained."
       ],
-      "new_sha256": "a2b8c8c5875d7f4a495d6b55bc60ab33a93e010a1b87954a206cb56d195d894c"
+      "new_sha256": "f61806188de1c5f8e7383dfc6a8e2478849c6f0cfdcdc75e430574b428b07d76"
     },
     {
       "old_path": "collection/agents/skills/entity-e2e-coverage/SKILL.md",
@@ -1130,9 +1149,10 @@
         "Current user-authorized takeover correction; immutable original hash retained.",
         "Owner-authorized UI measurement integration; original historical hash retained.",
         "Owner-authorized owner-decision section, gating rule, concept-fit merge and opt-in audit mode, 2026-11-18; original identities retained.",
-        "Owner-authorized A1-A6 design-semantics clarification, 2026-11-19; scoped norm/dependency and evidence interpretation, no helper or source-priority change; historical identities retained."
+        "Owner-authorized A1-A6 design-semantics clarification, 2026-11-19; scoped norm/dependency and evidence interpretation, no helper or source-priority change; historical identities retained.",
+        "Owner-authorized skill review corrections, 2026-11-19: standards-manifest source and numbered coverage steps in code-review, agent working-file pointers, routing sections, narrowed descriptions, shared CRG runtime contract moved to ai-factory/crg.md, shared anti-pattern pointer kept only where it applies; original identities retained."
       ],
-      "new_sha256": "d24a0e8aa6c63bef7c096024f3c05c200796dd409acb5191233cf0efca748ea0"
+      "new_sha256": "8310f61e6d7a8088f7af881a4335abeedb1aebcf0c86fa98c9d1ade2de2f7ce7"
     },
     {
       "old_path": "collection/agents/skills/pattern-architecture-review/SKILL.md",
@@ -1173,9 +1193,10 @@
       "action": "moved",
       "transformations": [
         "Owner-authorized English translation; original identities/digests, compatibility literals and normative contracts preserved; translation is an authored adaptation, not original bytes.",
-        "Current user-authorized takeover correction; immutable original hash retained."
+        "Current user-authorized takeover correction; immutable original hash retained.",
+        "Owner-authorized skill review corrections, 2026-11-19: standards-manifest source and numbered coverage steps in code-review, agent working-file pointers, routing sections, narrowed descriptions, shared CRG runtime contract moved to ai-factory/crg.md, shared anti-pattern pointer kept only where it applies; original identities retained."
       ],
-      "new_sha256": "b46ee16a9c722f32c230c2e964d8f6e3598ca6084593071abaaf10d136ca6f19"
+      "new_sha256": "e547c6b2f2e4c6864e52f799ab46dac97a068d133db663f231294282cad17382"
     },
     {
       "old_path": "collection/agents/skills/plan/ask-matt/agents/openai.yaml",
@@ -1274,9 +1295,10 @@
         "Owner-authorized English translation; original identities/digests, compatibility literals and normative contracts preserved; translation is an authored adaptation, not original bytes.",
         "Owner-authorized English section-anchor migration: redundant Cyrillic compatibility anchors removed and actual internal fragments migrated to existing English heading IDs; immutable original identities and prior adaptation history retained. See english-translations.json anchor_migration for exact source-bound mappings and removed historical literal records.",
         "Owner-authorized complete English adaptation: current historical documents, aliases, protocol labels and examples use English; immutable source identities and prior transformation history are retained in authenticated external evidence. See residual-english.json and english-translations.json schema 2.",
-        "Current user-authorized takeover correction; immutable original hash retained."
+        "Current user-authorized takeover correction; immutable original hash retained.",
+        "Owner-authorized skill review corrections, 2026-11-19: standards-manifest source and numbered coverage steps in code-review, agent working-file pointers, routing sections, narrowed descriptions, shared CRG runtime contract moved to ai-factory/crg.md, shared anti-pattern pointer kept only where it applies; original identities retained."
       ],
-      "new_sha256": "540477ce2db1ffbf630b2b52a639945cdea9088adae70b419f2e017269416d11"
+      "new_sha256": "c1b14134ee07911ebf0de1f2f53cc8af3377de9159e446a12d9c7ca2bfa9c0bc"
     },
     {
       "old_path": "collection/agents/skills/plan/plan-defense/SKILL.md",
@@ -1315,9 +1337,10 @@
       "action": "moved",
       "transformations": [
         "Owner-authorized English translation; original identities/digests, compatibility literals and normative contracts preserved; translation is an authored adaptation, not original bytes.",
-        "Owner-authorized complete English adaptation: current historical documents, aliases, protocol labels and examples use English; immutable source identities and prior transformation history are retained in authenticated external evidence. See residual-english.json and english-translations.json schema 2."
+        "Owner-authorized complete English adaptation: current historical documents, aliases, protocol labels and examples use English; immutable source identities and prior transformation history are retained in authenticated external evidence. See residual-english.json and english-translations.json schema 2.",
+        "Owner-authorized skill review corrections, 2026-11-19: standards-manifest source and numbered coverage steps in code-review, agent working-file pointers, routing sections, narrowed descriptions, shared CRG runtime contract moved to ai-factory/crg.md, shared anti-pattern pointer kept only where it applies; original identities retained."
       ],
-      "new_sha256": "ae9eabf2bbbf56e3e2df9024fa82d1f9d8e692e41e8fc86a5311840dbd37a74f"
+      "new_sha256": "c38455c2c045edcb63cbd8f597693335ab879c25ffb6d60b0f9aa56a47d1108d"
     },
     {
       "old_path": "collection/agents/skills/pt/ponytail-debt/SKILL.md",
@@ -1360,9 +1383,10 @@
       "action": "moved",
       "transformations": [
         "Owner-authorized English translation; original identities/digests, compatibility literals and normative contracts preserved; translation is an authored adaptation, not original bytes.",
-        "Owner-authorized complete English adaptation: current historical documents, aliases, protocol labels and examples use English; immutable source identities and prior transformation history are retained in authenticated external evidence. See residual-english.json and english-translations.json schema 2."
+        "Owner-authorized complete English adaptation: current historical documents, aliases, protocol labels and examples use English; immutable source identities and prior transformation history are retained in authenticated external evidence. See residual-english.json and english-translations.json schema 2.",
+        "Owner-authorized skill review corrections, 2026-11-19: standards-manifest source and numbered coverage steps in code-review, agent working-file pointers, routing sections, narrowed descriptions, shared CRG runtime contract moved to ai-factory/crg.md, shared anti-pattern pointer kept only where it applies; original identities retained."
       ],
-      "new_sha256": "9a3a4f622a4ef817df5703aac08f94154f483043693259c3497870429a1e1a59"
+      "new_sha256": "f849fea0fe9b29cf1e4f216f55afe05fe805ad2898567d78ed8876739066584a"
     },
     {
       "old_path": "collection/agents/skills/pt/ponytail/SKILL.md",
@@ -1371,9 +1395,10 @@
       "action": "moved",
       "transformations": [
         "Owner-authorized English translation; original identities/digests, compatibility literals and normative contracts preserved; translation is an authored adaptation, not original bytes.",
-        "Owner-authorized complete English adaptation: current historical documents, aliases, protocol labels and examples use English; immutable source identities and prior transformation history are retained in authenticated external evidence. See residual-english.json and english-translations.json schema 2."
+        "Owner-authorized complete English adaptation: current historical documents, aliases, protocol labels and examples use English; immutable source identities and prior transformation history are retained in authenticated external evidence. See residual-english.json and english-translations.json schema 2.",
+        "Owner-authorized skill review corrections, 2026-11-19: standards-manifest source and numbered coverage steps in code-review, agent working-file pointers, routing sections, narrowed descriptions, shared CRG runtime contract moved to ai-factory/crg.md, shared anti-pattern pointer kept only where it applies; original identities retained."
       ],
-      "new_sha256": "6903ba86333638b6d9dc0e7a38867b2690d698cc2e6fe12d8e012720eeff4142"
+      "new_sha256": "2422eeb9a1a557865db7e15e9e539affea294b01b792fb4ec366ebfe28086a56"
     },
     {
       "old_path": "collection/agents/skills/reference-ui-reconstruction/SKILL.md",
@@ -1383,9 +1408,10 @@
       "transformations": [
         "Owner-authorized English translation; original identities/digests, compatibility literals and normative contracts preserved; translation is an authored adaptation, not original bytes.",
         "Owner-authorized UI measurement integration; original historical hash retained.",
-        "Owner-authorized role-map and observation-status pointers (semantic consistency), 2026-11-18; original identities retained."
+        "Owner-authorized role-map and observation-status pointers (semantic consistency), 2026-11-18; original identities retained.",
+        "Owner-authorized skill review corrections, 2026-11-19: standards-manifest source and numbered coverage steps in code-review, agent working-file pointers, routing sections, narrowed descriptions, shared CRG runtime contract moved to ai-factory/crg.md, shared anti-pattern pointer kept only where it applies; original identities retained."
       ],
-      "new_sha256": "5bc9f40e8f53b1e50b86d921adda85c32bec5ee6c65528c3cbb5403973b552d4"
+      "new_sha256": "a91854780591ba7e4daff921c02d510fbd958abff7360995b912ad75eed36975"
     },
     {
       "old_path": "collection/agents/skills/ship/frontend-design/LICENSE.txt",
@@ -1405,9 +1431,10 @@
         "Owner-authorized complete English adaptation: current historical documents, aliases, protocol labels and examples use English; immutable source identities and prior transformation history are retained in authenticated external evidence. See residual-english.json and english-translations.json schema 2.",
         "Current user-authorized takeover correction; immutable original hash retained.",
         "Owner-authorized UI measurement integration; original historical hash retained.",
-        "Owner-authorized concept-card plan line (concept fit), 2026-11-18; original identities retained."
+        "Owner-authorized concept-card plan line (concept fit), 2026-11-18; original identities retained.",
+        "Owner-authorized skill review corrections, 2026-11-19: standards-manifest source and numbered coverage steps in code-review, agent working-file pointers, routing sections, narrowed descriptions, shared CRG runtime contract moved to ai-factory/crg.md, shared anti-pattern pointer kept only where it applies; original identities retained."
       ],
-      "new_sha256": "744ff720d1ddb9ba7920679676597fd931e0d3a01031dc7473fa29b7affde481"
+      "new_sha256": "6290cf58a12c8d1e3c96015c5f8284598857bc8ce719a327d2b9f1b5eaea452e"
     },
     {
       "old_path": "collection/agents/skills/ship/frontend-design/WRITING.md",
@@ -1463,9 +1490,10 @@
       "transformations": [
         "Owner-authorized English translation; original identities/digests, compatibility literals and normative contracts preserved; translation is an authored adaptation, not original bytes.",
         "Owner-authorized complete English adaptation: current historical documents, aliases, protocol labels and examples use English; immutable source identities and prior transformation history are retained in authenticated external evidence. See residual-english.json and english-translations.json schema 2.",
-        "Current user-authorized takeover correction; immutable original hash retained."
+        "Current user-authorized takeover correction; immutable original hash retained.",
+        "Owner-authorized skill review corrections, 2026-11-19: standards-manifest source and numbered coverage steps in code-review, agent working-file pointers, routing sections, narrowed descriptions, shared CRG runtime contract moved to ai-factory/crg.md, shared anti-pattern pointer kept only where it applies; original identities retained."
       ],
-      "new_sha256": "848d83ded1ca5c1ee1657286a11a61fd826388077ba602c93bb1e397dce324fd"
+      "new_sha256": "bddd4beab681c8b1f9d5ab6bb48492d0e2cc7594a47ff62f7944c6356e433d2e"
     },
     {
       "old_path": "collection/agents/skills/ship/prototype/UI.md",
@@ -1489,9 +1517,10 @@
       "new_path": "skills/ship/research/SKILL.md",
       "action": "moved",
       "transformations": [
-        "Owner-authorized English translation; original identities/digests, compatibility literals and normative contracts preserved; translation is an authored adaptation, not original bytes."
+        "Owner-authorized English translation; original identities/digests, compatibility literals and normative contracts preserved; translation is an authored adaptation, not original bytes.",
+        "Owner-authorized skill review corrections, 2026-11-19: standards-manifest source and numbered coverage steps in code-review, agent working-file pointers, routing sections, narrowed descriptions, shared CRG runtime contract moved to ai-factory/crg.md, shared anti-pattern pointer kept only where it applies; original identities retained."
       ],
-      "new_sha256": "b01c1e59c056599be605b130a3b895a49a5e1cf6bb63e3c2deb3dba7729450ed"
+      "new_sha256": "e1625350f6906af5e50595178316326d60acea70aa9d2517ab982fe20600ac25"
     },
     {
       "old_path": "collection/agents/skills/ship/research/agents/openai.yaml",
@@ -2738,9 +2767,10 @@
         "Owner-authorized English section-anchor migration: redundant Cyrillic compatibility anchors removed and actual internal fragments migrated to existing English heading IDs; immutable original identities and prior adaptation history retained. See english-translations.json anchor_migration for exact source-bound mappings and removed historical literal records.",
         "Owner-authorized complete English adaptation: current historical documents, aliases, protocol labels and examples use English; immutable source identities and prior transformation history are retained in authenticated external evidence. See residual-english.json and english-translations.json schema 2.",
         "Current user-authorized takeover correction; immutable original hash retained.",
-        "Owner-authorized narrow portable rule/document references and selected-skill script paths; historical source identities, operational home examples and existing policy boundaries preserved."
+        "Owner-authorized narrow portable rule/document references and selected-skill script paths; historical source identities, operational home examples and existing policy boundaries preserved.",
+        "Owner-authorized skill review corrections, 2026-11-19: standards-manifest source and numbered coverage steps in code-review, agent working-file pointers, routing sections, narrowed descriptions, shared CRG runtime contract moved to ai-factory/crg.md, shared anti-pattern pointer kept only where it applies; original identities retained."
       ],
-      "new_sha256": "8d9724bd4f4315e6cbad418524d1ebc47345562b6076a8f4a471e59120bfc37b"
+      "new_sha256": "55c2c0493421e834a3c39cb9320303752d525f274e38057ab4a93ab7de7becbb"
     },
     {
       "old_path": "collection/agents/skills/utils/scaffold-exercises/SKILL.md",
@@ -2901,9 +2931,10 @@
         "Owner-authorized complete English adaptation: current historical documents, aliases, protocol labels and examples use English; immutable source identities and prior transformation history are retained in authenticated external evidence. See residual-english.json and english-translations.json schema 2.",
         "Current user-authorized takeover correction; immutable original hash retained.",
         "Owner-authorized UI measurement integration; original historical hash retained.",
-        "Owner-authorized semantic-consistency rule-pass outcomes (drift, owner decisions) and gate, 2026-11-18; original identities retained."
+        "Owner-authorized semantic-consistency rule-pass outcomes (drift, owner decisions) and gate, 2026-11-18; original identities retained.",
+        "Owner-authorized skill review corrections, 2026-11-19: standards-manifest source and numbered coverage steps in code-review, agent working-file pointers, routing sections, narrowed descriptions, shared CRG runtime contract moved to ai-factory/crg.md, shared anti-pattern pointer kept only where it applies; original identities retained."
       ],
-      "new_sha256": "7c5f67c94e1f6fee29239dd1c6aa17b961c6c2b5e13a11773c5653303ad3cc78"
+      "new_sha256": "97759f55f51d640945daa22664b2bf89cf657676d047395f5a9f50b0b2481a1c"
     },
     {
       "old_path": "collection/agents/skills/ux-review/references/rules.md",
@@ -2947,9 +2978,10 @@
         "Owner-authorized read-only archive routing; historical source hash retained.",
         "Owner-authorized S1 local extractive session aids and task index; immutable source identities retained.",
         "Owner-authorized layout binding refresh, 2026-11-18; original identities retained.",
-        "Current authored provenance binding refreshed for the owner-authorized narrow portable-reference correction; historical identities retained."
+        "Current authored provenance binding refreshed for the owner-authorized narrow portable-reference correction; historical identities retained.",
+        "Current authored provenance binding refreshed for the owner-authorized 2026-11-19 skill review corrections; historical identities retained."
       ],
-      "new_sha256": "bd87179d8222832ebb99a3a8f444377db7fe535708958d3da6ce4d37e95aefd3"
+      "new_sha256": "dca18482f812b79a117178fe2c111377eee32d094006aff5c3b3d129b28a4d23"
     },
     {
       "old_path": "docs/capabilities.md",
@@ -3301,9 +3333,10 @@
       "action": "relocated-and-updated",
       "transformations": [
         "Layout-aware metadata/tooling/test imports or explicitly labelled retained documentation; see scoped diff.",
-        "Owner-authorized UI measurement integration; original historical hash retained."
+        "Owner-authorized UI measurement integration; original historical hash retained.",
+        "Owner-authorized skill review corrections, 2026-11-19: standards-manifest source and numbered coverage steps in code-review, agent working-file pointers, routing sections, narrowed descriptions, shared CRG runtime contract moved to ai-factory/crg.md, shared anti-pattern pointer kept only where it applies; original identities retained."
       ],
-      "new_sha256": "0c1582100560d04802d2534ce7d725041a84b559525ec875ced8f470333772b9"
+      "new_sha256": "d51b9c7a765b243ab8811aaab6a762e9986ffebd0d362c23d7261532eb043f5f"
     },
     {
       "old_path": "tools/test_kit.py",

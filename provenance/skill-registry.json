@@ -534,6 +534,13 @@
       "path": "skills/ui-measurements/SKILL.md",
       "status": "INCLUDED",
       "provenance": "authorized-additions.json"
+    },
+    {
+      "id": "ui-audit",
+      "name": "ui-audit",
+      "path": "skills/ui-audit/SKILL.md",
+      "status": "INCLUDED",
+      "provenance": "authorized-additions.json"
     }
   ],
   "policy_adapters": [

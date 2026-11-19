@@ -1,6 +1,6 @@
 ---
 name: interface-review
-description: 'Orchestrates a complete interface review — combines the VISUAL gate (anti-slop-design: machine-generated visual cliches) and USABILITY audit (ux-review: Nielsen heuristics, Laws of UX, WCAG 2.2 UX criteria, forms/tables/states/nav/copy/touch/cognitive), plus the project layer and, when available, a11y conformance and copywriting. Merged, deduplicated, ranked findings + one gate. The review counterpart of design-pass (which is for building). Use for a FULL review/audit of a screen, flow, prototype or PR in one pass rather than one lens. Triggers: "interface-review", "complete interface review", "full interface review", "critique the screen or flow", "UI audit".'
+description: 'Orchestrates a complete interface review in one pass: the visual gate (anti-slop-design), the usability audit (ux-review), the project layer and, when available, a11y conformance and copywriting, merged into deduplicated ranked findings and one gate. The review counterpart of design-pass, which builds. Use for a full review or audit of a screen, flow, prototype or PR rather than a single lens. Triggers: "interface-review", "full interface review", "interface readiness gate", "critique the screen or flow".'
 ---
 
 
@@ -16,6 +16,8 @@ skill — this supplies only sequence and **merge**, so several lenses do not co
 
 Full review/audit of a screen, flow, prototype or PR; the final interface “readiness” gate. For one
 lens, invoke the corresponding skill directly (`ux-review` for usability, `anti-slop-design` for appearance).
+To find and name problems with the owner before a gate, without ranking or gating, use [`ui-audit`](../ui-audit/SKILL.md);
+its confirmed problems are evidence here, not findings to rediscover.
 
 
 ## Sequence
@@ -26,7 +28,7 @@ lens, invoke the corresponding skill directly (`ux-review` for usability, `anti-
 
 1. **Project layer (when in a repository).** Load the local design skill / tokens / `CLAUDE.md`/
    `AGENTS.md`. It **overrides** generic rules where they overlap (e.g. deliberate enabled+no-op instead of `disabled`
-   is a project decision, not a violation). For contextual design defaults: **project > catalog > generic**. Applicable accessibility/function requirements retain their own authority; neither a project aesthetic nor a reference waives them.
+   is a project decision, not a violation). For contextual design defaults the order is [design-pass §3](../design-pass/SKILL.md#3-priority-and-limits-of-general-rules): **authoritative reference > project > catalog > generic** (in a review the catalog is the method layer). Applicable accessibility/function requirements retain their own authority; neither a project aesthetic nor a reference waives them.
 
 2. **Visual lens — [`anti-slop-design`](../anti-slop-design/SKILL.md).** Machine-generated visual cliches +
    §3 pre-flight as a gate. Owns: template typography, decoration, generic palette, “AI appearance”.
@@ -57,9 +59,7 @@ lens, invoke the corresponding skill directly (`ux-review` for usability, `anti-
 
 ## Measurement and rule priority
 
-Project tokens/patterns and authoritative references override generic aesthetic defaults, not applicable accessibility or functional requirements. A project convention or reference does not by itself justify marking an identified requirement failure PASS. Distinguish the target level and documented criterion exceptions from style preferences about fonts, accents, radii or motion.
-
-Conditionally reuse [ui-measurements](../ui-measurements/SKILL.md) for missing selected geometry, supported contrast or stable-fixture observations. Prefer existing current project/a11y measurements; merge observations into the same route/state/viewport evidence and one finding per defect. The helper's numeric PASS is not WCAG conformance, a keyboard/visual check or proof of live business-data invariance. Unsupported paint or unstable data stays NOT_TESTED.
+Apply [design-pass §3](../design-pass/SKILL.md#3-priority-and-limits-of-general-rules) for rule priority and the [ux-review measurement rules](../ux-review/SKILL.md#measurement-and-rule-priority) for `ui-measurements`; both lenses share them, so they are stated once there.
 
 ## Report and gate
 

@@ -6,7 +6,24 @@ description: 'Creates or improves UI from project constraints and a design plan 
 
 # design-pass — design, implementation, verification
 
-The result is an interface with clear hierarchy, a complete primary journey and verification evidence. A successful build confirms compilation, not design or UX quality. Scale the process to the change: for one button, check its context and states; for a new screen, the entire journey. Do not expand a small task into a product redesign.
+The result is an interface with clear hierarchy, a complete primary journey and verification evidence. A successful build confirms compilation, not design or UX quality.
+
+This skill is the **orchestrator**: it owns the order in which the helper skills run. Each helper runs at the step named here and nowhere else; the anti-slop §3 pre-flight is the one check scheduled twice (§2 step 4 on a shown variant, §5 on the result). When a helper's own text says to load another helper, repeat project discovery or run a pre-flight, this sequence already satisfies it.
+
+
+## 0. Scale the pass to the change
+
+Pick the row first; it decides what to read. Sections 1, 3, 5 and 6 and the [shared viewport contract](references/viewport-coverage.md) apply to every row, for the affected surface only. Do not expand a small task into a product redesign.
+
+| Change | Read in addition | Verify |
+| --- | --- | --- |
+| **Targeted**: one control, state or text on an existing screen | [anti-slop-design](../anti-slop-design/SKILL.md) §0 design read; the [ux-review rules](../ux-review/references/rules.md) sections for the touched control type | the control in its context and its states (§4 States, Accessibility) |
+| **Screen or flow** in an existing product | [frontend-design](../ship/frontend-design/SKILL.md) §3 concept card and §4; anti-slop-design §0–§2; [semantic-consistency](../ux-review/references/semantic-consistency.md); [concept fit](../anti-slop-design/references/concept-fit.md) | every §4 axis for the changed surfaces and the primary journey |
+| **New product or greenfield screen** | frontend-design and anti-slop-design in full, plus the row above | every §4 axis and the full journey |
+| **A reference is the target** (any row) | [reference-ui-reconstruction](../reference-ui-reconstruction/SKILL.md) | parity at the reference viewport (§5 step 4) |
+| **A measurement is missing** (any row) | [ui-measurements](../ui-measurements/SKILL.md) | the selected measurement, in the same evidence record |
+
+State the chosen row and what you therefore did not read. A change that grows past its row moves to the next one.
 
 
 ## 1. Start with the current project
@@ -26,10 +43,12 @@ The absence of a local skill **does not mean** design axes are open: check the i
 
 Name the artifact type (`page` / `system`), audience, primary task, change boundaries and primary action. Define a short verifiable journey: start → action → expected outcome; where applicable, error → recovery. If there is enough information, work; clarify only uncertainty that materially changes the outcome.
 
-- **With a reference:** read [reference-ui-reconstruction](../reference-ui-reconstruction/SKILL.md). Record viewport, reference boundaries, geometry, tokens, typography, components and unknowns. Distinguish exact reconstruction from a mood-only reference. Do not restart this orchestrator through a backlink from the skill.
-- **Method:** read [frontend-design](../ship/frontend-design/SKILL.md). Use project decisions already found; do not repeat discovery. Make a compact plan for composition, hierarchy, typography, spacing and narrow-screen behavior. Name closed and open axes. One distinctive technique or aesthetic risk is appropriate only within the brief; do not invent a new style for a targeted change or reconstruction.
-- **Visual filter:** read [anti-slop-design](../anti-slop-design/SKILL.md), announce the design read and justify applicable dials from the brief. Its catalog checks appropriateness; it is not a reason to replace the project's style.
-- **Meaning and concept:** the plan names the component roles it touches and reads their values by role ([semantic-consistency](../ux-review/references/semantic-consistency.md)), not per class. Before implementation, check the proposal's concept compatibility against the concept card and, where the change warrants it, show a variant for visual fit ([concept fit](../anti-slop-design/references/concept-fit.md)); visual fit not shown stays NOT_TESTED, never `fits`.
+Run the helpers the chosen row names, in this order:
+
+1. **Reference** (when one is the target): reference-ui-reconstruction §1–§2 for the reference contract and sheet: viewport, boundaries, geometry, tokens, typography, components and unknowns. Its project inspection is §1 above; reuse that record. Distinguish exact reconstruction from a mood-only reference.
+2. **Method:** frontend-design, using the project decisions from §1 as its "what is already decided". Make a compact plan for composition, hierarchy, typography, spacing and narrow-screen behavior. Name closed and open axes. One distinctive technique or aesthetic risk is appropriate only within the brief; a targeted change or reconstruction keeps the existing style.
+3. **Visual filter:** anti-slop-design §0–§1: announce the design read and justify the applicable dials from the brief. Its catalog checks appropriateness; the project's style stays. Its §3 pre-flight runs at two points with different objects: on a variant shown for visual fit before implementation (step 4, per concept fit), and on the implemented result in the §5 final pass.
+4. **Meaning and concept:** the plan names the component roles it touches and reads their values by role ([semantic-consistency](../ux-review/references/semantic-consistency.md)), not per class. Before implementation, check the proposal's concept compatibility against the concept card and, where the change warrants it, show a variant for visual fit ([concept fit](../anti-slop-design/references/concept-fit.md)); visual fit not shown stays NOT_TESTED, never `fits`.
 
 Read the task record's CURRENT acceptance criteria (feature-lifecycle "one primary task record") as the baseline; do not re-derive a parallel acceptance. PROPOSE UI-observable checks (viewport/state) as additions — proposed, not adopted. UX does not itself change the agreed acceptance/scope; a scope change is agreed by the owner first, then recorded. When there is no task record (small work with no durable record), a short message is sufficient, without extra files.
 
@@ -63,7 +82,7 @@ This is a baseline check of changed UI, not WCAG certification. For specific cri
 
 ## 5. Browser → findings → fixes → recheck
 
-Before the pass, make a compact inventory of new/changed UI states in the current plan/report. If scope includes a popover, active trigger or chips, explicit visual coverage is required for each state; a closed/default screenshot does not prove them. Where data or input changes the UI, pair empty/data-populated and disabled/enabled states for the same affected control; record which surfaces and actions each state actually exposes. An empty view may retain headers or enabled actions, so verify its implementation rather than assuming them absent. Reach missing states through existing authorized fixtures or interactions; this does not authorize seeding or changing live data. Treat opacity/compositing separately from disabled semantics: the measurement helper can return NOT_TESTED for an enabled dimmed control and can measure opaque text in a disabled one. Confirm actual inactive status before applying a contrast exception, then check the applicable enabled state. Mark inapplicable items N/A with a reason; required but unavailable items BLOCKED.
+Before the pass, make a compact inventory of new/changed UI states in the current plan/report. If scope includes a popover, active trigger or chips, explicit visual coverage is required for each state; a closed/default screenshot does not prove them. Build the inventory with [state inventory](references/browser-state-evidence.md#state-inventory-before-the-pass): paired empty/populated and disabled/enabled states, dimmed versus inactive controls, and N/A versus BLOCKED.
 
 1. **Determine capabilities.** Use an actually available browser tool, local test runner or project tools. For a relevant measurement gap, conditionally use [ui-measurements](../ui-measurements/SKILL.md): selected box fit, supported text contrast or explicitly stable fixture values. Reuse existing current Storybook/E2E/a11y evidence first; do not run a duplicate scan. Its numeric observations supplement the same state/evidence record and do not replace either review lens. Do not assume a particular MCP, Playwright, browser or image viewer is available. Find the documented launch command; do not install a new verification stack merely for this skill.
 2. **Open the result.** Start or use the local application and open the changed route with reproducible data. For redesigns, capture the before state where possible. Check font/asset loading and related runtime errors.
@@ -73,7 +92,7 @@ Before the pass, make a compact inventory of new/changed UI states in the curren
    Separate the actual diff, explanation of its cause and decision to accept the baseline. A low diff percentage does not prove no regression; for a modal, check foreground and background/backdrop. Do not claim no-diff without an actual comparison. Do not blindly update the baseline: preserve the agreed local review mechanism and evidence of differences.
 5. **Fix and recheck.** Record the specific defect, location and evidence; fix within scope. Repeat the same journey/viewport and affected neighboring states. Fresh evidence is required after the final edit: a pre-fix screenshot does not prove the fix. Repeat until criteria are met or a specific blocker arises; do not cycle through cosmetic variants without an improvement criterion.
 
-For the final pass, apply [interface-review](../interface-review/SKILL.md): visual and UX lenses are mandatory for changed UI, but depth follows scope. Reuse collected evidence and deduplicate findings. This is a correction stage in design-pass, not just an audit report.
+For the final pass, apply [interface-review](../interface-review/SKILL.md): visual and UX lenses are mandatory for changed UI, but depth follows scope. This is where the ux-review rule pass runs, and where the anti-slop §3 pre-flight runs on the implemented result; a pre-flight on a variant before implementation (§2 step 4) does not replace it. Reuse collected evidence and deduplicate findings. This is a correction stage in design-pass, not just an audit report.
 
 If a tool, launch, data or access is blocked, perform available independent checks and name the exact reason and next step. Report static analysis, build and tests separately from browser checks. Inability to inspect does not undo the implementation, but leaves visual verification blocked.
 
@@ -93,14 +112,7 @@ At the end, briefly report what changed and why; which screens/journeys/viewport
 Reconcile the summary and plan checklist with evidence for the final revision/diff: old PASS does not close a new UI delta. If acceptance requires a keyboard action, check the required key through browser input and the expected UI effect; this is a simulated browser key, not physical manual QA or unit dispatch of submit. Do not redo a completed task solely because of an identical handoff with unchanged inputs; do not attribute repetition to automation without evidence.
 
 
-## Terminal usage
-
-The shared `SKILL.md` does not require agent-specific tools:
-
-- **Codex CLI:** `$design-pass` in the request or selection through `/skills`.
-- **Claude Code:** `/design-pass` followed by the task.
-
-For example: “Update the settings screen in the current project. First find tokens and primitives; implement and check the primary journey, responsiveness and states in the browser. Fix findings, show evidence and separately name blocked checks.”
+## Helper skills
 
 Open helper-skill links as files relative to this directory; do not assume a slash command or special tool is available. If a resource is missing, name it, continue with this skill's available requirements and do not count an unperformed specialized gate.
 

@@ -1,6 +1,6 @@
 ---
 name: constraint-driven-development
-description: Preserve an existing project's quality constraints during implementation or review, especially when checks fail or a change appears to weaken tests, thresholds or safeguards.
+description: Preserve an existing project's quality constraints during implementation or review. Use when a check fails, or a change removes, skips or relaxes tests, assertions, thresholds, exclusions or other safeguards.
 ---
 
 # Constraint-driven development

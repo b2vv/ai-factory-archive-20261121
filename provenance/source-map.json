@@ -974,7 +974,7 @@
       "source": "~/.agents/skills/anti-slop-design/SKILL.md",
       "destination": "skills/anti-slop-design/SKILL.md",
       "source_sha256": "feeaa8863d5e41439dd574a10bf23d1ec08d09d679822c9cb2c905553396f571",
-      "sha256": "5edabb89bc6da7cbb06288fc080024640f2f65eb7fd3199587449e4c8329d273",
+      "sha256": "b19d29f56eef43b876a391dc7e0a480f368ee7b04290f8e3dd3f8f6b0a5de0a6",
       "source_mode": "0o644",
       "transformations": [
         "source/alias local links mapped to included portable destination",
@@ -984,7 +984,8 @@
         "Inherited WIP adaptation reviewed under current user-authorized takeover; historical date/authorship unverified. Portable anti-pattern/process guidance; immutable source identity preserved.",
         "Inherited historical attribution remains unverified; reviewed current takeover qualifies the portable adaptation.",
         "Owner-authorized conditional UI measurements and requirement-versus-preference alignment; immutable upstream/source identity retained.",
-        "Owner-authorized concept-fit pre-flight pointer, 2026-11-18; MIT notice and original identities retained."
+        "Owner-authorized concept-fit pre-flight pointer, 2026-11-18; MIT notice and original identities retained.",
+        "Owner-authorized skill review corrections, 2026-11-19: standards-manifest source and numbered coverage steps in code-review, agent working-file pointers, routing sections, narrowed descriptions, shared CRG runtime contract moved to ai-factory/crg.md, shared anti-pattern pointer kept only where it applies; original identities retained."
       ],
       "category": "shared",
       "previous_release_destination": "collection/agents/skills/anti-slop-design/SKILL.md"
@@ -1005,7 +1006,7 @@
       "source": "~/.agents/skills/arch/code-review/SKILL.md",
       "destination": "skills/arch/code-review/SKILL.md",
       "source_sha256": "099e5d787801566f9cd81f2fab4a80e5f9dcda4d13c17b024989920e15cea9c1",
-      "sha256": "a39a9ca9290b9592e6c785c4362a75b104f36bcb74daa914d6501d223b8a79ad",
+      "sha256": "f0aa1f8033adce7ffb336dab10203c6c280d0bb22c631de6d0fb054dcd8d0109",
       "source_mode": "0o644",
       "transformations": [
         "Owner-authorized mandatory behavior-coverage reference: individual scoped mutations and CI-running plain tests; existing workflow preserved.",
@@ -1013,7 +1014,8 @@
         "Inherited WIP adaptation reviewed under current user-authorized takeover; historical date/authorship unverified. Portable anti-pattern/process guidance; immutable source identity preserved.",
         "Inherited WIP adaptation reviewed under current user-authorized takeover; historical date/authorship unverified. Portable anti-pattern/process guidance; immutable source identity preserved.",
         "Inherited historical attribution remains unverified; reviewed current takeover qualifies the portable adaptation.",
-        "Owner-authorized authored final-review coverage mapping and explicit existing-ADR/material-decision assessments; local thresholds and independent axes preserved; no runtime enforcement claimed."
+        "Owner-authorized authored final-review coverage mapping and explicit existing-ADR/material-decision assessments; local thresholds and independent axes preserved; no runtime enforcement claimed.",
+        "Owner-authorized skill review corrections, 2026-11-19: standards-manifest source and numbered coverage steps in code-review, agent working-file pointers, routing sections, narrowed descriptions, shared CRG runtime contract moved to ai-factory/crg.md, shared anti-pattern pointer kept only where it applies; original identities retained."
       ],
       "category": "shared",
       "previous_release_destination": "collection/agents/skills/arch/code-review/SKILL.md"
@@ -1042,9 +1044,11 @@
       "source": "~/.agents/skills/arch/codebase-design/DESIGN-IT-TWICE.md",
       "destination": "skills/arch/codebase-design/DESIGN-IT-TWICE.md",
       "source_sha256": "52b52e75655a27aea59c6966b410bac82448968ad46ef1ebb9f07c274e3ae010",
-      "sha256": "52b52e75655a27aea59c6966b410bac82448968ad46ef1ebb9f07c274e3ae010",
+      "sha256": "da2b263f4b2276294e40a2551cfeadc35035cc034c26d50194177765ec460ccd",
       "source_mode": "0o644",
-      "transformations": [],
+      "transformations": [
+        "Owner-authorized skill review corrections, 2026-11-19: standards-manifest source and numbered coverage steps in code-review, agent working-file pointers, routing sections, narrowed descriptions, shared CRG runtime contract moved to ai-factory/crg.md, shared anti-pattern pointer kept only where it applies; original identities retained."
+      ],
       "category": "shared",
       "previous_release_destination": "collection/agents/skills/arch/codebase-design/DESIGN-IT-TWICE.md"
     },
@@ -1052,12 +1056,13 @@
       "source": "~/.agents/skills/arch/codebase-design/SKILL.md",
       "destination": "skills/arch/codebase-design/SKILL.md",
       "source_sha256": "25d4efdb9957cdfc1eeb6a7d754c1cb1673be4c72591bda4ed1c18d875380574",
-      "sha256": "25ae171cb27fbded29193b7629a04df3504ccc3ac6d412de319b1eb65b8bb8de",
+      "sha256": "bfde3ab0149c669368bdfdcbdd2fb30416417bcc78d7067638aa8fae6fe48d4a",
       "source_mode": "0o644",
       "transformations": [
         "Owner-authorized English translation; original identities/digests, compatibility literals and normative contracts preserved; translation is an authored adaptation, not original bytes.",
         "Inherited WIP adaptation reviewed under current user-authorized takeover; historical date/authorship unverified. Portable anti-pattern/process guidance; immutable source identity preserved.",
-        "Inherited historical attribution remains unverified; reviewed current takeover qualifies the portable adaptation."
+        "Inherited historical attribution remains unverified; reviewed current takeover qualifies the portable adaptation.",
+        "Owner-authorized skill review corrections, 2026-11-19: standards-manifest source and numbered coverage steps in code-review, agent working-file pointers, routing sections, narrowed descriptions, shared CRG runtime contract moved to ai-factory/crg.md, shared anti-pattern pointer kept only where it applies; original identities retained."
       ],
       "category": "shared",
       "previous_release_destination": "collection/agents/skills/arch/codebase-design/SKILL.md"
@@ -1128,13 +1133,14 @@
       "source": "~/.agents/skills/arch/domain-modeling/SKILL.md",
       "destination": "skills/arch/domain-modeling/SKILL.md",
       "source_sha256": "59fe6a51fe1abb4dfaab72bb7ef13f7a4b32689e28ddb8e52cf8f9b9451f987c",
-      "sha256": "75f56189933ab3d67cfb5b9076a0d1750e068ca8a72e84a1189254744cc2520a",
+      "sha256": "d0ffb27dc0c9c4fe77ad87e3baa052f58ede46d8c61296cc74d1670100029f10",
       "source_mode": "0o644",
       "transformations": [
         "source/alias local links mapped to included portable destination",
         "Owner-authorized English translation; original identities/digests, compatibility literals and normative contracts preserved; translation is an authored adaptation, not original bytes.",
         "Inherited WIP adaptation reviewed under current user-authorized takeover; historical date/authorship unverified. Portable anti-pattern/process guidance; immutable source identity preserved.",
-        "Inherited historical attribution remains unverified; reviewed current takeover qualifies the portable adaptation."
+        "Inherited historical attribution remains unverified; reviewed current takeover qualifies the portable adaptation.",
+        "Owner-authorized skill review corrections, 2026-11-19: standards-manifest source and numbered coverage steps in code-review, agent working-file pointers, routing sections, narrowed descriptions, shared CRG runtime contract moved to ai-factory/crg.md, shared anti-pattern pointer kept only where it applies; original identities retained."
       ],
       "category": "shared",
       "previous_release_destination": "collection/agents/skills/arch/domain-modeling/SKILL.md"
@@ -1163,12 +1169,13 @@
       "source": "~/.agents/skills/arch/improve-codebase-architecture/SKILL.md",
       "destination": "skills/arch/improve-codebase-architecture/SKILL.md",
       "source_sha256": "bb7cafd4b591a1cc2101730b251cf2f731aefdb7f05aff43d27e8cda6fe5283b",
-      "sha256": "a97323dbb31c0685435d6ff5d1c43f91fda21e3c9e55e82423b055e068596df0",
+      "sha256": "a684014a32d5a1a8de4d78b12a3890b57009bad8cb08ed3ad5e0f60382198279",
       "source_mode": "0o644",
       "transformations": [
         "Owner-authorized English translation; original identities/digests, compatibility literals and normative contracts preserved; translation is an authored adaptation, not original bytes.",
         "Inherited WIP adaptation reviewed under current user-authorized takeover; historical date/authorship unverified. Portable anti-pattern/process guidance; immutable source identity preserved.",
-        "Inherited historical attribution remains unverified; reviewed current takeover qualifies the portable adaptation."
+        "Inherited historical attribution remains unverified; reviewed current takeover qualifies the portable adaptation.",
+        "Owner-authorized skill review corrections, 2026-11-19: standards-manifest source and numbered coverage steps in code-review, agent working-file pointers, routing sections, narrowed descriptions, shared CRG runtime contract moved to ai-factory/crg.md, shared anti-pattern pointer kept only where it applies; original identities retained."
       ],
       "category": "shared",
       "previous_release_destination": "collection/agents/skills/arch/improve-codebase-architecture/SKILL.md"
@@ -1199,14 +1206,15 @@
       "source": "~/.agents/skills/arch/tdd/SKILL.md",
       "destination": "skills/arch/tdd/SKILL.md",
       "source_sha256": "76fbb39ff35369ef9a8cee5a99755805806d96049d32c1f0cc5ffc9958ba439c",
-      "sha256": "d18e81c5b7c7127ebb95adf47d6641fb6c64c408045a8821805f275526228c0f",
+      "sha256": "5c71c5c56776ae3df4221ca298e21cd7487baa01f3e88138c142eff5649a2b49",
       "source_mode": "0o644",
       "transformations": [
         "Owner-authorized mandatory behavior-coverage reference: individual scoped mutations and CI-running plain tests; existing workflow preserved.",
         "Owner-authorized rc.5 semantic critique clarifications: conditional CI coverage, author-owned refactoring and correlated-oracle evidence.",
         "Owner-authorized English translation; original identities/digests, compatibility literals and normative contracts preserved; translation is an authored adaptation, not original bytes.",
         "Inherited WIP adaptation reviewed under current user-authorized takeover; historical date/authorship unverified. Portable anti-pattern/process guidance; immutable source identity preserved.",
-        "Inherited historical attribution remains unverified; reviewed current takeover qualifies the portable adaptation."
+        "Inherited historical attribution remains unverified; reviewed current takeover qualifies the portable adaptation.",
+        "Owner-authorized skill review corrections, 2026-11-19: standards-manifest source and numbered coverage steps in code-review, agent working-file pointers, routing sections, narrowed descriptions, shared CRG runtime contract moved to ai-factory/crg.md, shared anti-pattern pointer kept only where it applies; original identities retained."
       ],
       "category": "shared",
       "previous_release_destination": "collection/agents/skills/arch/tdd/SKILL.md"
@@ -1247,12 +1255,13 @@
       "source": "~/.agents/skills/crg/crg-debug-issue/SKILL.md",
       "destination": "skills/crg/crg-debug-issue/SKILL.md",
       "source_sha256": "01577f9a19f0636a6f81c59414c5a9aa4de76814c6c21d555aba70c8637a176b",
-      "sha256": "b9f3dc81ec9a1f5229d0a7494afc65eaed932846c8e0764cea7958c9e255b7d3",
+      "sha256": "40445b4a37d8b5e495db21ddd0d8aa63ff8eac81f4a40f12266122eacd319ead",
       "source_mode": "0o644",
       "transformations": [
         "Owner-authorized English translation; original identities/digests, compatibility literals and normative contracts preserved; translation is an authored adaptation, not original bytes.",
         "Inherited WIP adaptation reviewed under current user-authorized takeover; historical date/authorship unverified. Portable anti-pattern/process guidance; immutable source identity preserved.",
-        "Inherited historical attribution remains unverified; reviewed current takeover qualifies the portable adaptation."
+        "Inherited historical attribution remains unverified; reviewed current takeover qualifies the portable adaptation.",
+        "Owner-authorized skill review corrections, 2026-11-19: standards-manifest source and numbered coverage steps in code-review, agent working-file pointers, routing sections, narrowed descriptions, shared CRG runtime contract moved to ai-factory/crg.md, shared anti-pattern pointer kept only where it applies; original identities retained."
       ],
       "category": "shared",
       "previous_release_destination": "collection/agents/skills/crg/crg-debug-issue/SKILL.md"
@@ -1261,10 +1270,11 @@
       "source": "~/.agents/skills/crg/crg-explore-codebase/SKILL.md",
       "destination": "skills/crg/crg-explore-codebase/SKILL.md",
       "source_sha256": "7e6170a80cbffab15776941106a599fa0064ce1802058f8232e2c2ec080a46fb",
-      "sha256": "bdd0ff176ef58033c0fad3df0d3d22a68aed943da05d8fccb4623ee963565cad",
+      "sha256": "17dbf7e7d1f87243dacf557f17da94a131d59f545987af7668e9de6b804c7c0c",
       "source_mode": "0o644",
       "transformations": [
-        "Owner-authorized English translation; original identities/digests, compatibility literals and normative contracts preserved; translation is an authored adaptation, not original bytes."
+        "Owner-authorized English translation; original identities/digests, compatibility literals and normative contracts preserved; translation is an authored adaptation, not original bytes.",
+        "Owner-authorized skill review corrections, 2026-11-19: standards-manifest source and numbered coverage steps in code-review, agent working-file pointers, routing sections, narrowed descriptions, shared CRG runtime contract moved to ai-factory/crg.md, shared anti-pattern pointer kept only where it applies; original identities retained."
       ],
       "category": "shared",
       "previous_release_destination": "collection/agents/skills/crg/crg-explore-codebase/SKILL.md"
@@ -1273,10 +1283,11 @@
       "source": "~/.agents/skills/crg/crg-refactor-safely/SKILL.md",
       "destination": "skills/crg/crg-refactor-safely/SKILL.md",
       "source_sha256": "ef93e2915086a04ec6beab757dd4140bccba4cf47d997b7560b20c019acdd3d4",
-      "sha256": "364dd6b3248e07d75af5462f3b234e17a25def616d57b3532ba6302111b88201",
+      "sha256": "cd049b4ba48910ff35c19593c9415306208d7e4e8313041869f6a10ee8db2ec1",
       "source_mode": "0o644",
       "transformations": [
-        "Owner-authorized English translation; original identities/digests, compatibility literals and normative contracts preserved; translation is an authored adaptation, not original bytes."
+        "Owner-authorized English translation; original identities/digests, compatibility literals and normative contracts preserved; translation is an authored adaptation, not original bytes.",
+        "Owner-authorized skill review corrections, 2026-11-19: standards-manifest source and numbered coverage steps in code-review, agent working-file pointers, routing sections, narrowed descriptions, shared CRG runtime contract moved to ai-factory/crg.md, shared anti-pattern pointer kept only where it applies; original identities retained."
       ],
       "category": "shared",
       "previous_release_destination": "collection/agents/skills/crg/crg-refactor-safely/SKILL.md"
@@ -1285,12 +1296,13 @@
       "source": "~/.agents/skills/crg/crg-review-changes/SKILL.md",
       "destination": "skills/crg/crg-review-changes/SKILL.md",
       "source_sha256": "5c01719daaf262e5f687e58c8d07863629329f40ea2913eb4166c439de75941f",
-      "sha256": "e85fc3e67ed1b1785c59673b561754cb86ccf6db93ce5dcf8d02b34344dfb904",
+      "sha256": "cd101cd4117f8aacb3e630320270f0f6dcf7e0978b53ad6813b843b9e08b7c2f",
       "source_mode": "0o644",
       "transformations": [
         "Owner-authorized English translation; original identities/digests, compatibility literals and normative contracts preserved; translation is an authored adaptation, not original bytes.",
         "Inherited WIP adaptation reviewed under current user-authorized takeover; historical date/authorship unverified. Portable anti-pattern/process guidance; immutable source identity preserved.",
-        "Inherited historical attribution remains unverified; reviewed current takeover qualifies the portable adaptation."
+        "Inherited historical attribution remains unverified; reviewed current takeover qualifies the portable adaptation.",
+        "Owner-authorized skill review corrections, 2026-11-19: standards-manifest source and numbered coverage steps in code-review, agent working-file pointers, routing sections, narrowed descriptions, shared CRG runtime contract moved to ai-factory/crg.md, shared anti-pattern pointer kept only where it applies; original identities retained."
       ],
       "category": "shared",
       "previous_release_destination": "collection/agents/skills/crg/crg-review-changes/SKILL.md"
@@ -1299,12 +1311,13 @@
       "source": "~/.agents/skills/deliver/implement-spec/SKILL.md",
       "destination": "skills/deliver/implement-spec/SKILL.md",
       "source_sha256": "929d7bbac4601276ec84038ce4ed925592bb82bc56f576a0337b5cd60dfec4ba",
-      "sha256": "5c33a19b1c0398691aae1ca08fe781801efdff56e7936f0adbf9723e060545ac",
+      "sha256": "5541506a66600c4de7cb550d78627ce7f32248831d7c153b0fc843f4bc31d1e3",
       "source_mode": "0o644",
       "transformations": [
         "Owner-authorized English translation; original identities/digests, compatibility literals and normative contracts preserved; translation is an authored adaptation, not original bytes.",
         "Inherited WIP adaptation reviewed under current user-authorized takeover; historical date/authorship unverified. Portable anti-pattern/process guidance; immutable source identity preserved.",
-        "Inherited historical attribution remains unverified; reviewed current takeover qualifies the portable adaptation."
+        "Inherited historical attribution remains unverified; reviewed current takeover qualifies the portable adaptation.",
+        "Owner-authorized skill review corrections, 2026-11-19: standards-manifest source and numbered coverage steps in code-review, agent working-file pointers, routing sections, narrowed descriptions, shared CRG runtime contract moved to ai-factory/crg.md, shared anti-pattern pointer kept only where it applies; original identities retained."
       ],
       "category": "shared",
       "previous_release_destination": "collection/agents/skills/deliver/implement-spec/SKILL.md"
@@ -1323,12 +1336,13 @@
       "source": "~/.agents/skills/deliver/implement/SKILL.md",
       "destination": "skills/deliver/implement/SKILL.md",
       "source_sha256": "1e7cdd434dc6b42c13f9b9b0bbc1f4176835084c6d6d1867ef9339c2e90ecc36",
-      "sha256": "07a54a758925544d0491982b457c507ae65dac416a5c955930b1092afebbd439",
+      "sha256": "6e0e0288ab7081bbd7865a8a941fe61da423cae6e282bf7709d20765bced343d",
       "source_mode": "0o644",
       "transformations": [
         "Owner-authorized English translation; original identities/digests, compatibility literals and normative contracts preserved; translation is an authored adaptation, not original bytes.",
         "Inherited WIP adaptation reviewed under current user-authorized takeover; historical date/authorship unverified. Portable anti-pattern/process guidance; immutable source identity preserved.",
-        "Inherited historical attribution remains unverified; reviewed current takeover qualifies the portable adaptation."
+        "Inherited historical attribution remains unverified; reviewed current takeover qualifies the portable adaptation.",
+        "Owner-authorized skill review corrections, 2026-11-19: standards-manifest source and numbered coverage steps in code-review, agent working-file pointers, routing sections, narrowed descriptions, shared CRG runtime contract moved to ai-factory/crg.md, shared anti-pattern pointer kept only where it applies; original identities retained."
       ],
       "category": "shared",
       "previous_release_destination": "collection/agents/skills/deliver/implement/SKILL.md"
@@ -1430,12 +1444,13 @@
       "source": "~/.agents/skills/deliver/triage/SKILL.md",
       "destination": "skills/deliver/triage/SKILL.md",
       "source_sha256": "8b4069926b2895ebda1065b4174dbbc605338ad627fc99da31ba1b2f3c67a06e",
-      "sha256": "15032a2c656286b2e980a5e78589d5aad66f8d4a941b4db8635a9449de95f08e",
+      "sha256": "cad353ba7050f8a0a3a5a915a0f56362a8caacbedc7b3601c34ab6f029c9a29a",
       "source_mode": "0o644",
       "transformations": [
         "Owner-authorized English translation; original identities/digests, compatibility literals and normative contracts preserved; translation is an authored adaptation, not original bytes.",
         "Inherited WIP adaptation reviewed under current user-authorized takeover; historical date/authorship unverified. Portable anti-pattern/process guidance; immutable source identity preserved.",
-        "Inherited historical attribution remains unverified; reviewed current takeover qualifies the portable adaptation."
+        "Inherited historical attribution remains unverified; reviewed current takeover qualifies the portable adaptation.",
+        "Owner-authorized skill review corrections, 2026-11-19: standards-manifest source and numbered coverage steps in code-review, agent working-file pointers, routing sections, narrowed descriptions, shared CRG runtime contract moved to ai-factory/crg.md, shared anti-pattern pointer kept only where it applies; original identities retained."
       ],
       "category": "shared",
       "previous_release_destination": "collection/agents/skills/deliver/triage/SKILL.md"
@@ -1454,12 +1469,13 @@
       "source": "~/.agents/skills/deliver/wayfinder/SKILL.md",
       "destination": "skills/deliver/wayfinder/SKILL.md",
       "source_sha256": "218c4337722a9311405144b7e48af7417643ac1dec2352bbf256cbd4f82a5cf2",
-      "sha256": "0dd1d8fa99498ce7b86f347f1f0675d1b31abe12451f13b1721f75edf8271396",
+      "sha256": "4363bda8a744708f8d62af441e2f46ed06a00fea389ff752826e5374885ad4d7",
       "source_mode": "0o644",
       "transformations": [
         "Owner-authorized English translation; original identities/digests, compatibility literals and normative contracts preserved; translation is an authored adaptation, not original bytes.",
         "Inherited WIP adaptation reviewed under current user-authorized takeover; historical date/authorship unverified. Portable anti-pattern/process guidance; immutable source identity preserved.",
-        "Inherited historical attribution remains unverified; reviewed current takeover qualifies the portable adaptation."
+        "Inherited historical attribution remains unverified; reviewed current takeover qualifies the portable adaptation.",
+        "Owner-authorized skill review corrections, 2026-11-19: standards-manifest source and numbered coverage steps in code-review, agent working-file pointers, routing sections, narrowed descriptions, shared CRG runtime contract moved to ai-factory/crg.md, shared anti-pattern pointer kept only where it applies; original identities retained."
       ],
       "category": "shared",
       "previous_release_destination": "collection/agents/skills/deliver/wayfinder/SKILL.md"
@@ -1478,7 +1494,7 @@
       "source": "~/.agents/skills/design-pass/SKILL.md",
       "destination": "skills/design-pass/SKILL.md",
       "source_sha256": "07122d78ab13c894ac9399686d00a63cfd682c6048780652cf2d200987958c6e",
-      "sha256": "a2b8c8c5875d7f4a495d6b55bc60ab33a93e010a1b87954a206cb56d195d894c",
+      "sha256": "f61806188de1c5f8e7383dfc6a8e2478849c6f0cfdcdc75e430574b428b07d76",
       "source_mode": "0o644",
       "transformations": [
         "source/alias local links mapped to included portable destination",
@@ -1492,7 +1508,8 @@
         "Inherited historical attribution remains unverified; reviewed current takeover qualifies the portable adaptation.",
         "Owner-authorized conditional UI measurements and requirement-versus-preference alignment; immutable upstream/source identity retained.",
         "Owner-authorized UI state coverage and measurement interpretation clarification; original identities retained.",
-        "Owner-authorized semantic-consistency and concept-fit pointers in §2/§4/§5, 2026-11-18; §3 priority unchanged; original identities retained."
+        "Owner-authorized semantic-consistency and concept-fit pointers in §2/§4/§5, 2026-11-18; §3 priority unchanged; original identities retained.",
+        "Owner-authorized skill review corrections, 2026-11-19: standards-manifest source and numbered coverage steps in code-review, agent working-file pointers, routing sections, narrowed descriptions, shared CRG runtime contract moved to ai-factory/crg.md, shared anti-pattern pointer kept only where it applies; original identities retained."
       ],
       "category": "shared",
       "previous_release_destination": "collection/agents/skills/design-pass/SKILL.md"
@@ -1716,7 +1733,7 @@
       "source": "~/.agents/skills/interface-review/SKILL.md",
       "destination": "skills/interface-review/SKILL.md",
       "source_sha256": "4f61c763bed1f84d6105128fc7efe67eb9c5e280c546cf1e1afee8ad6bcd5f70",
-      "sha256": "d24a0e8aa6c63bef7c096024f3c05c200796dd409acb5191233cf0efca748ea0",
+      "sha256": "8310f61e6d7a8088f7af881a4335abeedb1aebcf0c86fa98c9d1ade2de2f7ce7",
       "source_mode": "0o644",
       "transformations": [
         "Owner-authorized viewport coverage correction: shared four-class baseline and separate text/reflow evidence, 2026-10-24",
@@ -1727,7 +1744,8 @@
         "Inherited historical attribution remains unverified; reviewed current takeover qualifies the portable adaptation.",
         "Owner-authorized conditional UI measurements and requirement-versus-preference alignment; immutable upstream/source identity retained.",
         "Owner-authorized owner-decision section, gating rule, concept-fit merge and opt-in audit mode, 2026-11-18; original identities retained.",
-        "Owner-authorized A1-A6 design-semantics clarification, 2026-11-19; scoped norm/dependency and evidence interpretation, no helper or source-priority change; historical identities retained."
+        "Owner-authorized A1-A6 design-semantics clarification, 2026-11-19; scoped norm/dependency and evidence interpretation, no helper or source-priority change; historical identities retained.",
+        "Owner-authorized skill review corrections, 2026-11-19: standards-manifest source and numbered coverage steps in code-review, agent working-file pointers, routing sections, narrowed descriptions, shared CRG runtime contract moved to ai-factory/crg.md, shared anti-pattern pointer kept only where it applies; original identities retained."
       ],
       "category": "shared",
       "previous_release_destination": "collection/agents/skills/interface-review/SKILL.md"
@@ -1774,12 +1792,13 @@
       "source": "~/.agents/skills/plan/ask-matt/SKILL.md",
       "destination": "skills/plan/ask-matt/SKILL.md",
       "source_sha256": "3322c8a6efca04a193a933093c7d7d0c2a802b1b87edd73b2a70212846aa48c0",
-      "sha256": "b46ee16a9c722f32c230c2e964d8f6e3598ca6084593071abaaf10d136ca6f19",
+      "sha256": "e547c6b2f2e4c6864e52f799ab46dac97a068d133db663f231294282cad17382",
       "source_mode": "0o644",
       "transformations": [
         "Owner-authorized English translation; original identities/digests, compatibility literals and normative contracts preserved; translation is an authored adaptation, not original bytes.",
         "Inherited WIP adaptation reviewed under current user-authorized takeover; historical date/authorship unverified. Portable anti-pattern/process guidance; immutable source identity preserved.",
-        "Inherited historical attribution remains unverified; reviewed current takeover qualifies the portable adaptation."
+        "Inherited historical attribution remains unverified; reviewed current takeover qualifies the portable adaptation.",
+        "Owner-authorized skill review corrections, 2026-11-19: standards-manifest source and numbered coverage steps in code-review, agent working-file pointers, routing sections, narrowed descriptions, shared CRG runtime contract moved to ai-factory/crg.md, shared anti-pattern pointer kept only where it applies; original identities retained."
       ],
       "category": "shared",
       "previous_release_destination": "collection/agents/skills/plan/ask-matt/SKILL.md"
@@ -1894,7 +1913,7 @@
       "source": "~/.agents/skills/plan/plan-critique/SKILL.md",
       "destination": "skills/plan/plan-critique/SKILL.md",
       "source_sha256": "f8e4ba1ef80aca0f05dd7500cd6057fdd8e6fbb9c87ae559722a43e9cb5c1777",
-      "sha256": "af1c255da4f6a4cacabd2f561235a367fe5e5df9a53379c61ca287f7d495f97d",
+      "sha256": "c1b14134ee07911ebf0de1f2f53cc8af3377de9159e446a12d9c7ca2bfa9c0bc",
       "source_mode": "0o644",
       "transformations": [
         "0.7.0 selective authorized constraint/browser/critic adaptation; see authorized-additions provenance",
@@ -1903,7 +1922,8 @@
         "Owner-authorized complete English adaptation: current historical documents, aliases, protocol labels and examples use English; immutable source identities and prior transformation history are retained in authenticated external evidence. See residual-english.json and english-translations.json schema 2.",
         "Inherited WIP adaptation reviewed under current user-authorized takeover; historical date/authorship unverified. Portable anti-pattern/process guidance; immutable source identity preserved.",
         "Inherited historical attribution remains unverified; reviewed current takeover qualifies the portable adaptation.",
-        "Owner-authorized independence through clean context and adequate capability; same-model review allowed, mandatory tier inequality and guessed author tier removed; historical source digests preserved."
+        "Owner-authorized independence through clean context and adequate capability; same-model review allowed, mandatory tier inequality and guessed author tier removed; historical source digests preserved.",
+        "Owner-authorized skill review corrections, 2026-11-19: standards-manifest source and numbered coverage steps in code-review, agent working-file pointers, routing sections, narrowed descriptions, shared CRG runtime contract moved to ai-factory/crg.md, shared anti-pattern pointer kept only where it applies; original identities retained."
       ],
       "category": "shared",
       "previous_release_destination": "collection/agents/skills/plan/plan-critique/SKILL.md"
@@ -1948,11 +1968,12 @@
       "source": "~/.agents/skills/pt/ponytail-audit/SKILL.md",
       "destination": "skills/pt/ponytail-audit/SKILL.md",
       "source_sha256": "6a320e541f6db4f3a89e56275d4c2f095db77b39a4e4c9d996335bb8ab6087f7",
-      "sha256": "ae9eabf2bbbf56e3e2df9024fa82d1f9d8e692e41e8fc86a5311840dbd37a74f",
+      "sha256": "c38455c2c045edcb63cbd8f597693335ab879c25ffb6d60b0f9aa56a47d1108d",
       "source_mode": "0o644",
       "transformations": [
         "Owner-authorized English translation; original identities/digests, compatibility literals and normative contracts preserved; translation is an authored adaptation, not original bytes.",
-        "Owner-authorized complete English adaptation: current historical documents, aliases, protocol labels and examples use English; immutable source identities and prior transformation history are retained in authenticated external evidence. See residual-english.json and english-translations.json schema 2."
+        "Owner-authorized complete English adaptation: current historical documents, aliases, protocol labels and examples use English; immutable source identities and prior transformation history are retained in authenticated external evidence. See residual-english.json and english-translations.json schema 2.",
+        "Owner-authorized skill review corrections, 2026-11-19: standards-manifest source and numbered coverage steps in code-review, agent working-file pointers, routing sections, narrowed descriptions, shared CRG runtime contract moved to ai-factory/crg.md, shared anti-pattern pointer kept only where it applies; original identities retained."
       ],
       "category": "shared",
       "previous_release_destination": "collection/agents/skills/pt/ponytail-audit/SKILL.md"
@@ -2001,11 +2022,12 @@
       "source": "~/.agents/skills/pt/ponytail-review/SKILL.md",
       "destination": "skills/pt/ponytail-review/SKILL.md",
       "source_sha256": "5bf501d4aeaabe1086ac32767a34bd0ed2029be219e816fd5c8f9f67cdb526de",
-      "sha256": "9a3a4f622a4ef817df5703aac08f94154f483043693259c3497870429a1e1a59",
+      "sha256": "f849fea0fe9b29cf1e4f216f55afe05fe805ad2898567d78ed8876739066584a",
       "source_mode": "0o644",
       "transformations": [
         "Owner-authorized English translation; original identities/digests, compatibility literals and normative contracts preserved; translation is an authored adaptation, not original bytes.",
-        "Owner-authorized complete English adaptation: current historical documents, aliases, protocol labels and examples use English; immutable source identities and prior transformation history are retained in authenticated external evidence. See residual-english.json and english-translations.json schema 2."
+        "Owner-authorized complete English adaptation: current historical documents, aliases, protocol labels and examples use English; immutable source identities and prior transformation history are retained in authenticated external evidence. See residual-english.json and english-translations.json schema 2.",
+        "Owner-authorized skill review corrections, 2026-11-19: standards-manifest source and numbered coverage steps in code-review, agent working-file pointers, routing sections, narrowed descriptions, shared CRG runtime contract moved to ai-factory/crg.md, shared anti-pattern pointer kept only where it applies; original identities retained."
       ],
       "category": "shared",
       "previous_release_destination": "collection/agents/skills/pt/ponytail-review/SKILL.md"
@@ -2014,11 +2036,12 @@
       "source": "~/.agents/skills/pt/ponytail/SKILL.md",
       "destination": "skills/pt/ponytail/SKILL.md",
       "source_sha256": "70b69cf6bb9e6be4fe8b734bded40cfff09fbab010bb451660227c914a1858f2",
-      "sha256": "6903ba86333638b6d9dc0e7a38867b2690d698cc2e6fe12d8e012720eeff4142",
+      "sha256": "2422eeb9a1a557865db7e15e9e539affea294b01b792fb4ec366ebfe28086a56",
       "source_mode": "0o644",
       "transformations": [
         "Owner-authorized English translation; original identities/digests, compatibility literals and normative contracts preserved; translation is an authored adaptation, not original bytes.",
-        "Owner-authorized complete English adaptation: current historical documents, aliases, protocol labels and examples use English; immutable source identities and prior transformation history are retained in authenticated external evidence. See residual-english.json and english-translations.json schema 2."
+        "Owner-authorized complete English adaptation: current historical documents, aliases, protocol labels and examples use English; immutable source identities and prior transformation history are retained in authenticated external evidence. See residual-english.json and english-translations.json schema 2.",
+        "Owner-authorized skill review corrections, 2026-11-19: standards-manifest source and numbered coverage steps in code-review, agent working-file pointers, routing sections, narrowed descriptions, shared CRG runtime contract moved to ai-factory/crg.md, shared anti-pattern pointer kept only where it applies; original identities retained."
       ],
       "category": "shared",
       "previous_release_destination": "collection/agents/skills/pt/ponytail/SKILL.md"
@@ -2027,12 +2050,13 @@
       "source": "~/.agents/skills/reference-ui-reconstruction/SKILL.md",
       "destination": "skills/reference-ui-reconstruction/SKILL.md",
       "source_sha256": "ed6723c80f0d694cf670e2919b7321b4742b81340cde827783ba9760cf45b3c8",
-      "sha256": "5bc9f40e8f53b1e50b86d921adda85c32bec5ee6c65528c3cbb5403973b552d4",
+      "sha256": "a91854780591ba7e4daff921c02d510fbd958abff7360995b912ad75eed36975",
       "source_mode": "0o644",
       "transformations": [
         "Owner-authorized English translation; original identities/digests, compatibility literals and normative contracts preserved; translation is an authored adaptation, not original bytes.",
         "Owner-authorized conditional UI measurements and requirement-versus-preference alignment; immutable upstream/source identity retained.",
-        "Owner-authorized role-map and observation-status pointers (semantic consistency), 2026-11-18; original identities retained."
+        "Owner-authorized role-map and observation-status pointers (semantic consistency), 2026-11-18; original identities retained.",
+        "Owner-authorized skill review corrections, 2026-11-19: standards-manifest source and numbered coverage steps in code-review, agent working-file pointers, routing sections, narrowed descriptions, shared CRG runtime contract moved to ai-factory/crg.md, shared anti-pattern pointer kept only where it applies; original identities retained."
       ],
       "category": "shared",
       "previous_release_destination": "collection/agents/skills/reference-ui-reconstruction/SKILL.md"
@@ -2051,7 +2075,7 @@
       "source": "~/.agents/skills/ship/frontend-design/SKILL.md",
       "destination": "skills/ship/frontend-design/SKILL.md",
       "source_sha256": "0bf4156e15de358351d8964a85cf38a67b518d79f678bd2cce41a2fbd4495450",
-      "sha256": "744ff720d1ddb9ba7920679676597fd931e0d3a01031dc7473fa29b7affde481",
+      "sha256": "6290cf58a12c8d1e3c96015c5f8284598857bc8ce719a327d2b9f1b5eaea452e",
       "source_mode": "0o644",
       "transformations": [
         "Owner-authorized English translation; original identities/digests, compatibility literals and normative contracts preserved; translation is an authored adaptation, not original bytes.",
@@ -2059,7 +2083,8 @@
         "Inherited WIP adaptation reviewed under current user-authorized takeover; historical date/authorship unverified. Portable anti-pattern/process guidance; immutable source identity preserved.",
         "Inherited historical attribution remains unverified; reviewed current takeover qualifies the portable adaptation.",
         "Owner-authorized conditional UI measurements and requirement-versus-preference alignment; immutable upstream/source identity retained.",
-        "Owner-authorized concept-card plan line (concept fit), 2026-11-18; original identities retained."
+        "Owner-authorized concept-card plan line (concept fit), 2026-11-18; original identities retained.",
+        "Owner-authorized skill review corrections, 2026-11-19: standards-manifest source and numbered coverage steps in code-review, agent working-file pointers, routing sections, narrowed descriptions, shared CRG runtime contract moved to ai-factory/crg.md, shared anti-pattern pointer kept only where it applies; original identities retained."
       ],
       "category": "shared",
       "previous_release_destination": "collection/agents/skills/ship/frontend-design/SKILL.md"
@@ -2124,13 +2149,14 @@
       "source": "~/.agents/skills/ship/prototype/SKILL.md",
       "destination": "skills/ship/prototype/SKILL.md",
       "source_sha256": "1f3425ca3438c7215d80a1da7a06ebd67da62d0b60afb8fe0a862f1eea87422b",
-      "sha256": "848d83ded1ca5c1ee1657286a11a61fd826388077ba602c93bb1e397dce324fd",
+      "sha256": "bddd4beab681c8b1f9d5ab6bb48492d0e2cc7594a47ff62f7944c6356e433d2e",
       "source_mode": "0o644",
       "transformations": [
         "Owner-authorized English translation; original identities/digests, compatibility literals and normative contracts preserved; translation is an authored adaptation, not original bytes.",
         "Owner-authorized complete English adaptation: current historical documents, aliases, protocol labels and examples use English; immutable source identities and prior transformation history are retained in authenticated external evidence. See residual-english.json and english-translations.json schema 2.",
         "Inherited WIP adaptation reviewed under current user-authorized takeover; historical date/authorship unverified. Portable anti-pattern/process guidance; immutable source identity preserved.",
-        "Inherited historical attribution remains unverified; reviewed current takeover qualifies the portable adaptation."
+        "Inherited historical attribution remains unverified; reviewed current takeover qualifies the portable adaptation.",
+        "Owner-authorized skill review corrections, 2026-11-19: standards-manifest source and numbered coverage steps in code-review, agent working-file pointers, routing sections, narrowed descriptions, shared CRG runtime contract moved to ai-factory/crg.md, shared anti-pattern pointer kept only where it applies; original identities retained."
       ],
       "category": "shared",
       "previous_release_destination": "collection/agents/skills/ship/prototype/SKILL.md"
@@ -2159,10 +2185,11 @@
       "source": "~/.agents/skills/ship/research/SKILL.md",
       "destination": "skills/ship/research/SKILL.md",
       "source_sha256": "8d5010b11fb312123b4c7101cb141ce4f491b341138a8c4cd7f91fe99a4bf0c8",
-      "sha256": "b01c1e59c056599be605b130a3b895a49a5e1cf6bb63e3c2deb3dba7729450ed",
+      "sha256": "e1625350f6906af5e50595178316326d60acea70aa9d2517ab982fe20600ac25",
       "source_mode": "0o644",
       "transformations": [
-        "Owner-authorized English translation; original identities/digests, compatibility literals and normative contracts preserved; translation is an authored adaptation, not original bytes."
+        "Owner-authorized English translation; original identities/digests, compatibility literals and normative contracts preserved; translation is an authored adaptation, not original bytes.",
+        "Owner-authorized skill review corrections, 2026-11-19: standards-manifest source and numbered coverage steps in code-review, agent working-file pointers, routing sections, narrowed descriptions, shared CRG runtime contract moved to ai-factory/crg.md, shared anti-pattern pointer kept only where it applies; original identities retained."
       ],
       "category": "shared",
       "previous_release_destination": "collection/agents/skills/ship/research/SKILL.md"
@@ -3716,7 +3743,7 @@
       "source": "~/.agents/skills/utils/repo-bootstrap/SKILL.md",
       "destination": "skills/utils/repo-bootstrap/SKILL.md",
       "source_sha256": "f23264994ee42ce507b32b287d2045a4b1ee9061f9927651fbfe9b54c99877d0",
-      "sha256": "8d9724bd4f4315e6cbad418524d1ebc47345562b6076a8f4a471e59120bfc37b",
+      "sha256": "55c2c0493421e834a3c39cb9320303752d525f274e38057ab4a93ab7de7becbb",
       "source_mode": "0o644",
       "transformations": [
         "Owner-authorized English translation; original identities/digests, compatibility literals and normative contracts preserved; translation is an authored adaptation, not original bytes.",
@@ -3724,7 +3751,8 @@
         "Owner-authorized complete English adaptation: current historical documents, aliases, protocol labels and examples use English; immutable source identities and prior transformation history are retained in authenticated external evidence. See residual-english.json and english-translations.json schema 2.",
         "Inherited WIP adaptation reviewed under current user-authorized takeover; historical date/authorship unverified. Portable anti-pattern/process guidance; immutable source identity preserved.",
         "Inherited historical attribution remains unverified; reviewed current takeover qualifies the portable adaptation.",
-        "Owner-authorized narrow portable rule/document references and selected-skill script paths; historical source identities, operational home examples and existing policy boundaries preserved."
+        "Owner-authorized narrow portable rule/document references and selected-skill script paths; historical source identities, operational home examples and existing policy boundaries preserved.",
+        "Owner-authorized skill review corrections, 2026-11-19: standards-manifest source and numbered coverage steps in code-review, agent working-file pointers, routing sections, narrowed descriptions, shared CRG runtime contract moved to ai-factory/crg.md, shared anti-pattern pointer kept only where it applies; original identities retained."
       ],
       "category": "shared",
       "previous_release_destination": "collection/agents/skills/utils/repo-bootstrap/SKILL.md"
@@ -3916,7 +3944,7 @@
       "source": "~/.agents/skills/ux-review/SKILL.md",
       "destination": "skills/ux-review/SKILL.md",
       "source_sha256": "af2e4fddf30ce8465f332de91d1f4360dfe140e474e1027d92f10e557a5f5462",
-      "sha256": "7c5f67c94e1f6fee29239dd1c6aa17b961c6c2b5e13a11773c5653303ad3cc78",
+      "sha256": "97759f55f51d640945daa22664b2bf89cf657676d047395f5a9f50b0b2481a1c",
       "source_mode": "0o644",
       "transformations": [
         "source/alias local links mapped to included portable destination",
@@ -3928,7 +3956,8 @@
         "Inherited WIP adaptation reviewed under current user-authorized takeover; historical date/authorship unverified. Portable anti-pattern/process guidance; immutable source identity preserved.",
         "Inherited historical attribution remains unverified; reviewed current takeover qualifies the portable adaptation.",
         "Owner-authorized conditional UI measurements and requirement-versus-preference alignment; immutable upstream/source identity retained.",
-        "Owner-authorized semantic-consistency rule-pass outcomes (drift, owner decisions) and gate, 2026-11-18; original identities retained."
+        "Owner-authorized semantic-consistency rule-pass outcomes (drift, owner decisions) and gate, 2026-11-18; original identities retained.",
+        "Owner-authorized skill review corrections, 2026-11-19: standards-manifest source and numbered coverage steps in code-review, agent working-file pointers, routing sections, narrowed descriptions, shared CRG runtime contract moved to ai-factory/crg.md, shared anti-pattern pointer kept only where it applies; original identities retained."
       ],
       "category": "shared",
       "previous_release_destination": "collection/agents/skills/ux-review/SKILL.md"
@@ -3973,7 +4002,7 @@
       "source": "~/.agents/ai-factory/crg.md",
       "destination": "ai-factory/crg.md",
       "source_sha256": "ff093a451960dc7e925d597780edbd07fbd63b024ea6aa1b4b23837cc0fd1ba4",
-      "sha256": "7c371ac34405a6f09cef56be4950e04631af002869e568f575897587c051da41",
+      "sha256": "eacefc7fb68f1d7825f1ed89f74e9d394e7b4acd3386650c5169c0c21af2a818",
       "source_mode": "0o644",
       "transformations": [
         "home path and machine identifiers normalized",
@@ -3981,7 +4010,8 @@
         "0.4 layout relocation: package links/test imports updated; see layout migration map",
         "Owner-authorized English translation; original identities/digests, compatibility literals and normative contracts preserved; translation is an authored adaptation, not original bytes.",
         "Owner-authorized exact local-project reference cleanup under amendment seal 37569ea6af4bc15de3c3ddc4767797f57673fcb5a4bf390bfbc80e18cf52dfe4; source names, historical source digests, public/internal links and notices preserved; current bytes are authored adaptations.",
-        "Owner-authorized English section-anchor migration: redundant Cyrillic compatibility anchors removed and actual internal fragments migrated to existing English heading IDs; immutable original identities and prior adaptation history retained. See english-translations.json anchor_migration for exact source-bound mappings and removed historical literal records."
+        "Owner-authorized English section-anchor migration: redundant Cyrillic compatibility anchors removed and actual internal fragments migrated to existing English heading IDs; immutable original identities and prior adaptation history retained. See english-translations.json anchor_migration for exact source-bound mappings and removed historical literal records.",
+        "Owner-authorized skill review corrections, 2026-11-19: standards-manifest source and numbered coverage steps in code-review, agent working-file pointers, routing sections, narrowed descriptions, shared CRG runtime contract moved to ai-factory/crg.md, shared anti-pattern pointer kept only where it applies; original identities retained."
       ],
       "category": "full-plan-and-rules",
       "previous_release_destination": "collection/agents/ai-factory/crg.md"

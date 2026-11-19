@@ -12,6 +12,6 @@ Run typechecking regularly, single test files regularly, and the full test suite
 
 Once done, call the Skill tool with "code-review" to review the work.
 
-Completion follows the rules for THIS task's class as `ai-factory/feature-lifecycle.md` and `ai-factory/review-handoff.md` ALREADY state them — apply those existing requirements VERBATIM; do NOT add a new mandatory Small review or strengthen the Small path. Done is blocked only by unresolved BLOCKERS; non-blocking recommendations do not block done (record them). Do not present self-review as an independent PASS.
+Completion criteria come from this task's class in `ai-factory/feature-lifecycle.md` and `ai-factory/review-handoff.md`, applied as written: a Small task takes the Small path, a Full task the Full path. Done waits only on unresolved BLOCKERS; record non-blocking recommendations and close. Report your own review as a self-check, and an independent verdict only when an independent reviewer gave it.
 
 Commit per the branch-ownership contract — committing is not the done signal.

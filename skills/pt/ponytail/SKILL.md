@@ -1,6 +1,6 @@
 ---
 name: ponytail
-description: "Lazy senior mode: requires the simplest solution that actually works. First ask whether this work is needed at all (YAGNI), then consider what already exists in the codebase, then stdlib, then a native platform capability, then an already installed dependency — and only then custom code. Three levels: lite, full (default), ultra. Use for any coding task — writing, adding, refactoring, fixing, reviewing, choosing a library or dependency — or on triggers \"ponytail\", \"be lazy\", \"lazy mode\", \"yagni\", or when the user asks for the simplest solution, less code or no overcomplication, or complains about over-engineering, boilerplate or unnecessary dependencies. Not for non-coding tasks (prose, translation, general knowledge, summaries). Additional trigger phrases: \"the simplest solution\", \"less code\", \"do not overcomplicate\"."
+description: "Lazy senior mode: the simplest solution that actually works. Ask whether the work is needed (YAGNI), then reuse what exists in the codebase, stdlib, the platform or an installed dependency before writing custom code. Levels lite, full (default), ultra. Use for coding tasks (writing, refactoring, fixing, reviewing, choosing a dependency), when the user asks for less code or the simplest solution, complains about over-engineering, boilerplate or extra dependencies, or says \"ponytail\", \"lazy mode\", \"yagni\". Not for prose, translation or summaries."
 argument-hint: "[lite|full|ultra]"
 license: MIT
 ---

@@ -44,7 +44,7 @@ Record each value against the component **role** it serves (the role map of [sem
 
 ## 3. Inspect the project before creating a system
 
-Search the project for:
+Under `design-pass`, its §1 record is this inspection: reuse it and add only what the reference needs. Standalone, search the project for:
 
 - existing design tokens and theme definitions;
 - typography and font loading;

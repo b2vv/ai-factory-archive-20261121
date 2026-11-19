@@ -24,7 +24,8 @@ repository briefing (`cto-research`), repository standards, existing mechanisms 
 
 Each lens is **a separate subagent with clean context**, seeing the plan and context but not
 the other lenses' conclusions. (When the user enabled orchestration, use the same fan-out through
-`Workflow`; behavior is identical.)
+`Workflow`; behavior is identical.) Each lens appends to its own working file per
+[agent stream-to-file](../../../rules/agent-stream-to-file.md) §2 (`_agent-critique-<lens>.md`); lenses never share a file.
 
 | Lens | What it looks for |
 |---|---|
@@ -54,7 +55,7 @@ it is a lens that did not run, and silence makes it look exactly like a clean re
 
 1. Count returned verdicts against launched lenses **numerically**: `4 launched / N returned`.
    State the discrepancy before consolidating findings.
-2. One bounded authorized retry with a fresh clean context and an adequate reviewer; the model may stay the same.
+2. Read the missing lens's working file first. One bounded authorized retry with a fresh clean context and an adequate reviewer; the model may stay the same. If the file holds partial findings, the retry continues from it instead of repeating them.
 3. Empty again → **gate red**, and the summary names the missing lens.
 
 Reviewer capability and lens independence: [model roles](../../../rules/multi-model-roles.md#3-independence-rule). A fresh clean-context subagent is mandatory. Inheriting authoring history does not count as a lens; using the same adequate model in an independent context does.

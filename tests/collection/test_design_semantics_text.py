@@ -4,7 +4,8 @@ What they check: section references resolve; the new rules keep their native for
 design-pass §3 priority line is byte-identical; `style` is never stated to produce PASS in the checked form;
 concept fit keeps two separate, exact outcome sets (compatibility and visual fit); required prohibitions
 (concept fit is not acceptance, NOT_TESTED is never `fits`, a source read is not a rendered observation) are
-present as whole sentences; `compatible` vs `extends concept`; attribution by kit release and helper file hash.
+present as whole sentences; ui-audit keeps requirement failures in the gate and contrast out of `style` rows; design-pass runs
+the pre-flight on a shown variant and on the result; `compatible` vs `extends concept`; attribution by kit release and helper file hash.
 
 Limits: these are presence and structure checks. They fail when required text is removed or reworded; they do
 not detect a new contrary claim phrased elsewhere, and they do not judge what an agent does with the guidance.
@@ -22,6 +23,8 @@ CONCEPT=SKILLS/'anti-slop-design/references/concept-fit.md'
 REVIEW=SKILLS/'interface-review/SKILL.md'
 AUDIT=SKILLS/'interface-review/references/product-audit.md'
 CONTRACT=SKILLS/'ui-measurements/references/contract.md'
+UIAUDIT=SKILLS/'ui-audit/SKILL.md'
+DESIGNPASS=SKILLS/'design-pass/SKILL.md'
 # design-pass §3 priority line must stay byte-identical (facade contract unchanged).
 PRIORITY_SHA='90aea3d5a32f00b69199653c8fbbc8946aedc5bd36a95c1c91d82daf18468d8b'
 NEW_RULES=['Same role, same treatment','Distinguishable roles','Variants follow context','Values through the system','Sizes map to roles','Importance follows weight','Affordance consistency']
@@ -85,6 +88,11 @@ REVIEW_PROHIBITIONS=['An open gating decision blocks PASS (the affected check st
 SOURCE_PROHIBITIONS=["Reading source (including a fixture's code) proves what exists or is absent in the code read: definitions, usages, inline overrides.",
  'It does not stand in for observing the rendered state; a check that needs the rendered result stays NOT_TESTED, and a finding resting on source alone says `source only`.',
  'A claim of absence or non-use (a token no sampled screen uses, a control not found) is scoped to the screens and files actually read and is reported as such, not as a product defect.']
+UIAUDIT_PROHIBITIONS=['An entry that fails an applicable accessibility, keyboard or functional requirement (an in-scope WCAG criterion, a broken task step, an unreachable control) stays in the report and is passed to the interface-review gate whatever the answer; record the answer beside it, and only a dated limitation the owner explicitly accepts, with its impact, changes its gate status.',
+ '`style` rows are observed values, not a verdict; they do not establish contrast.',
+ "For contrast use the ui-measurements `contrast` kind with a declared threshold and its source; where it returns `NOT_TESTED` (unsupported paint, opacity, background outside the text box), the entry says `NOT_TESTED` and is never reported as fine."]
+DESIGNPASS_PREFLIGHT=['Its §3 pre-flight runs at two points with different objects: on a variant shown for visual fit before implementation (step 4, per concept fit), and on the implemented result in the §5 final pass.',
+ 'a pre-flight on a variant before implementation (§2 step 4) does not replace it.']
 ATTRIBUTION={'contract':['- Version: results are attributed by kit release and helper file hash (the helper reports no version of its own).'],
  'audit':['1. Scope and run identity: build/commit, accounts/fixtures, sampled routes × keys, reader kit release and helper file hash, earlier records consulted (or "none readable").']}
 CONCEPT_OUTCOMES=[['compatible','extends concept','conflicts','NOT_TESTED'],['fits','conflicts','NOT_TESTED']]
@@ -142,6 +150,11 @@ class DesignSemanticsText(unittest.TestCase):
   self.assertEqual(missing(CONCEPT.read_text(),CONCEPT_PROHIBITIONS),[])
   self.assertEqual(missing(REVIEW.read_text(),REVIEW_PROHIBITIONS),[])
   self.assertEqual(missing(REF.read_text(),SOURCE_PROHIBITIONS),[])
+ def test_ui_audit_and_preflight_rules_present(self):
+  self.assertEqual(missing(UIAUDIT.read_text(),UIAUDIT_PROHIBITIONS),[])
+  self.assertEqual(missing(DESIGNPASS.read_text(),DESIGNPASS_PREFLIGHT),[])
+  self.assertTrue(missing(UIAUDIT.read_text().replace('stays in the report','is dropped from the report'),UIAUDIT_PROHIBITIONS))
+  self.assertTrue(missing(DESIGNPASS.read_text().replace('does not replace it','replaces it'),DESIGNPASS_PREFLIGHT))
  def test_required_prohibition_guard_catches_a_dropped_negation(self):
   self.assertTrue(missing(REVIEW.read_text().replace('does not make it pass','makes it pass'),REVIEW_PROHIBITIONS))
  # later owner distinctions and attribution

@@ -10,8 +10,6 @@ Two-axis review of the requested committed, staged, or working-tree changes:
 
 Both axes run as **parallel sub-agents** so they don't pollute each other's context, then this skill aggregates their findings.
 
-The issue tracker should have been provided to you. If `docs/agents/issue-tracker.md` is missing, tell the user to run `/setup-matt-pocock-skills`.
-
 ## Process
 
 ### 1. Pin the fixed point
@@ -30,14 +28,14 @@ Also load, when present, the task record's acceptance criteria and the entity-e2
 
 Look for the originating spec, in this order:
 
-1. Issue references in the commit messages (`#123`, `Closes #45`, GitLab `!67`, etc.), fetched via the workflow in `docs/agents/issue-tracker.md`.
+1. Issue references in the commit messages (`#123`, `Closes #45`, GitLab `!67`, etc.), fetched via the workflow in `docs/agents/issue-tracker.md`. If issue references exist but that file is missing, tell the user to run `/setup-matt-pocock-skills` and continue with the sources below.
 2. A path the user passed as an argument.
 3. A spec file under `docs/`, `specs/`, or `.scratch/` matching the branch name or feature.
 4. If nothing is found, ask the user where the spec is. If they say there isn't one, the **Spec** sub-agent will skip and report "no spec available".
 
 ### 3. Identify the standards sources
 
-Anything in the repo that documents how code should be written, such as `CODING_STANDARDS.md` or `CONTRIBUTING.md`.
+Read the [repository standards manifest](../../../rules/repo-standards-manifest.md) (`.claude/standards.md`) first when present: it names the repository's standards, constitution and review criteria. Then add anything else in the repo that documents how code should be written, such as `CODING_STANDARDS.md` or `CONTRIBUTING.md`. A missing manifest is not a finding; say which sources you used.
 
 On top of whatever the repo documents, the Standards axis always carries the **smell baseline** below: a fixed set of Fowler code smells (_Refactoring_, ch.3) that applies even when a repo documents nothing. Two rules bind it:
 
@@ -59,7 +57,7 @@ Each smell reads *what it is* → *how to fix*; match it against the diff:
 - **Middle Man**: a class or function that mostly just delegates onward. → cut it, call the real target direct.
 - **Refused Bequest**: a subclass or implementer that ignores or overrides most of what it inherits. → drop the inheritance, use composition.
 
-### Required behavior-coverage check
+### 3a. Behavior coverage
 
 Before dispatch, read [behavior coverage](references/behavior-coverage.md) in full, including its **Anti-patterns** section, and the shared [reference anti-patterns](../../../ai-factory/reference-anti-patterns.md) (4-field template + cross-cutting rules). A coverage matrix or green aggregate never substitutes for independent verification at the reviewed HEAD.
 For changed guards, filters, serializers and invariants, apply its individual
@@ -69,27 +67,31 @@ reference and the pinned evidence, with Standards assessing test requirements an
 Spec assessing whether tests discriminate the requested behavior. Reviewer source
 remains read-only. Missing execution evidence stays BLOCKED/NOT_TESTED.
 
-### Final-review coverage and decisions
+### 3b. Final-review coverage and decisions
 
 Read [final-review coverage and ADR decisions](../../../ai-factory/review-handoff.md#final-review-coverage-and-adr-decisions) before dispatch. Include that contract and the relevant decision sources in both pinned reviewer packages. Standards reports existing-ADR compliance/freshness and new decision-material disposition; Spec checks those decisions against requested behavior and acceptance. Preserve eight coverage questions within these two independent axes, not eight new reviewers. Require explicit evidence or justified N/A for both ADR checks; preserve local drafting/approval timing and do not manufacture an ADR for a trivial change. Aggregation must retain these results and unresolved owners, not hide them behind an overall PASS.
 
 ### 4. Spawn both sub-agents in parallel
 
+Give each sub-agent its own working file per [agent stream-to-file](../../../rules/agent-stream-to-file.md) §2 (`agent-review-standards.md`, `agent-review-spec.md`; in a pipeline, the artifact home). Both briefs carry the pinned scope from step 1, the step 3a reference and evidence, and the step 3b contract and decision sources. Every finding uses one line: `file:line` — finding — impact — evidence — `BLOCKER` | `non-blocking` (`UNRESOLVED` when evidence is missing).
+
 **Standards sub-agent prompt** should include:
 
 - The full diff command and commit list.
 - The list of standards-source files you found in step 3, **plus the smell baseline from step 3** pasted in full (the sub-agent has no other access to it).
-- The brief: "Report, per file/hunk where relevant, (a) every place the diff violates a documented standard: cite the standard (file + the rule); and (b) any baseline smell you spot: name it and quote the hunk. Distinguish hard violations from judgement calls: documented-standard breaches can be hard, but baseline smells are always judgement calls, and a documented repo standard overrides the baseline. Skip anything tooling enforces. Under 400 words."
+- The brief: "Report, per file/hunk where relevant, (a) every place the diff violates a documented standard: cite the standard (file + the rule); and (b) any baseline smell you spot: name it and quote the hunk. Distinguish hard violations from judgement calls: documented-standard breaches can be hard, but baseline smells are always judgement calls, and a documented repo standard overrides the baseline. Skip anything tooling enforces. Assess test requirements per the behavior-coverage reference and report existing-ADR compliance and new decision-material disposition. One line per finding; no narrative."
 
 **Spec sub-agent prompt** should include:
 
 - The diff command and commit list.
 - The path or fetched contents of the spec.
-- The brief: "Report: (a) requirements the spec asked for that are missing or partial; (b) behaviour in the diff that wasn't asked for (scope creep); (c) requirements that look implemented but where the implementation looks wrong. Quote the spec line for each finding. Under 400 words."
+- The brief: "Report: (a) requirements the spec asked for that are missing or partial; (b) behaviour in the diff that wasn't asked for (scope creep); (c) requirements that look implemented but where the implementation looks wrong. (d) whether the tests discriminate the requested behavior, per the behavior-coverage reference, and whether recorded decisions match the requested behavior. Quote the spec line for each finding. One line per finding; no narrative."
 
 If the spec is missing, skip the Spec sub-agent and note this in the final report.
 
 ### 5. Aggregate
+
+Count launched against returned axes numerically (`2 launched / N returned`) before aggregating. An axis that returned `null`, empty or a crash is NOT_TESTED, not clean: read its working file first, retry once in a fresh context (same model allowed; tell it to continue from the file when it holds partial findings), and if it is still empty report that axis BLOCKED.
 
 Present the two reports under `## Standards` and `## Spec` headings, verbatim or lightly cleaned. Do **not** merge or rerank findings, because the two axes are deliberately separate (see _Why two axes_).
 

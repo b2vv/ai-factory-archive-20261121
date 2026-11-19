@@ -1,6 +1,6 @@
 ---
 name: ux-review
-description: 'Audits an interface against cited UX best-practice rules: Nielsen heuristics, Laws of UX, UX-related WCAG 2.2 criteria, and patterns for forms / tables / states / navigation / copy / touch targets / cognitive load. Takes a screen, flow or prototype and returns RANKED violations, each with a source and an observable check. About usability, not whether it looks AI-generated (anti-slop-design) or exact mockup reconstruction (design-pass). Use to check/critique UX of a screen, flow, prototype or redesign, define UX acceptance criteria or gate interface readiness. Additional trigger phrases: "ux-review", "UX audit", "check UX", "ux lint", "critique UX", "usability review", "usability".'
+description: 'Audits a screen, flow or prototype against cited UX rules (Nielsen heuristics, Laws of UX, UX-related WCAG 2.2 criteria, patterns for forms, tables, states, navigation, copy, touch targets and cognitive load) and returns ranked violations, each with a source and an observable check. Usability only: templated looks belong to anti-slop-design, mockup fidelity to design-pass. Use to critique the UX of a screen or redesign, define UX acceptance criteria or gate interface readiness. Triggers: "ux-review", "UX audit", "usability review".'
 ---
 
 
@@ -85,7 +85,7 @@ For UI regression review of a branch or PR, take the changed screens/components 
 
 ## Priority when layers disagree
 
-**For contextual heuristics: project > catalog > generic.** Canonical repository tokens, patterns and standards (local
+**For contextual heuristics the order is [design-pass §3](../design-pass/SKILL.md#3-priority-and-limits-of-general-rules): authoritative reference > project > catalog > generic** (in a review the catalog is the method layer). Canonical repository tokens, patterns and standards (local
 design skill, `CLAUDE.md`/`AGENTS.md`, design system) **override** a generic rule where they cover it
 (e.g. a project intentionally keeps a button enabled+no-op rather than `disabled`: this is a
 project decision, not a violation). The skill rule applies where the project is silent. Where sources themselves conflict

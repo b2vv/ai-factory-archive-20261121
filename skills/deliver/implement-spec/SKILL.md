@@ -18,6 +18,8 @@ Communication to and from subagents should be sparse. Communicate primarily thro
 
 **Implementer subagents** should be run in the background where possible for maximum concurrency.
 
+Every subagent here (exploration, implementer, merger) appends to its own working file per [agent stream-to-file](../../../rules/agent-stream-to-file.md) §2, kept with the exploration notes as `agent-<role>-<ticket>.md`. A subagent that returns empty or crashes has not finished its ticket: read its file, then redispatch once, continuing from what it recorded.
+
 ## Steps
 
 1. Read the spec and tickets to understand the task graph. For a FULL-scale feature (per `ai-factory/feature-lifecycle.md`), confirm the independent planning gate was passed (recorded on the issue) or that planning was delegated to `spec-flow` and linked. If a Full feature arrived `ready-for-agent` with neither, stop and route it through the gate first; do not build straight from spec+tickets. SMALL changes keep the short path.
