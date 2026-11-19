@@ -488,3 +488,11 @@ offers candidate diagnoses when the owner points at a region. It hands confirmed
 problems to interface-review (gate) and design-pass (fix); interface-review gives
 up its "UI audit" trigger to it. It is registered as an authorized addition in the
 `skills` component; native discovery and live behavior are NOT_TESTED.
+
+ui-audit follow-up (2026-11-19, owner-authorized): the Task look carries an action
+inventory of every visible action with its object, a visible association cue (proximity
+alone is not one), an observed result from safe activation or `NOT_TESTED`, and keyboard
+evidence from actual navigation; contrast or keyboard statements without helper or
+navigation evidence are `NOT_TESTED`; missing coverage never counts as a pass. The
+description adds a plain-English pointing trigger. Examples now use an unrelated domain
+so the skill carries no test-fixture hints. No new look is added.

@@ -4,7 +4,8 @@ What they check: section references resolve; the new rules keep their native for
 design-pass §3 priority line is byte-identical; `style` is never stated to produce PASS in the checked form;
 concept fit keeps two separate, exact outcome sets (compatibility and visual fit); required prohibitions
 (concept fit is not acceptance, NOT_TESTED is never `fits`, a source read is not a rendered observation) are
-present as whole sentences; ui-audit keeps requirement failures in the gate and contrast out of `style` rows; design-pass runs
+present as whole sentences; ui-audit keeps requirement failures in the gate, contrast out of `style` rows, evidence-less
+contrast/keyboard claims and missing coverage out of PASS, and proximity alone out of association cues; design-pass runs
 the pre-flight on a shown variant and on the result; `compatible` vs `extends concept`; attribution by kit release and helper file hash.
 
 Limits: these are presence and structure checks. They fail when required text is removed or reworded; they do
@@ -90,7 +91,10 @@ SOURCE_PROHIBITIONS=["Reading source (including a fixture's code) proves what ex
  'A claim of absence or non-use (a token no sampled screen uses, a control not found) is scoped to the screens and files actually read and is reported as such, not as a product defect.']
 UIAUDIT_PROHIBITIONS=['An entry that fails an applicable accessibility, keyboard or functional requirement (an in-scope WCAG criterion, a broken task step, an unreachable control) stays in the report and is passed to the interface-review gate whatever the answer; record the answer beside it, and only a dated limitation the owner explicitly accepts, with its impact, changes its gate status.',
  '`style` rows are observed values, not a verdict; they do not establish contrast.',
- "For contrast use the ui-measurements `contrast` kind with a declared threshold and its source; where it returns `NOT_TESTED` (unsupported paint, opacity, background outside the text box), the entry says `NOT_TESTED` and is never reported as fine."]
+ "For contrast use the ui-measurements `contrast` kind with a declared threshold and its source; where it returns `NOT_TESTED` (unsupported paint, opacity, background outside the text box), the entry says `NOT_TESTED` and is never reported as fine.",
+ 'A contrast or keyboard statement without that evidence (helper rows for contrast, actual navigation for keyboard) is reported as `NOT_TESTED` with what was observed, never as a violation or a pass; a ratio calculated by hand from source colours is not evidence.',
+ 'Being on the same screen, or near something, is not by itself a cue.',
+ 'Missing coverage is listed as `not looked` or `NOT_TESTED` and never counts as fine or as a pass.']
 DESIGNPASS_PREFLIGHT=['Its §3 pre-flight runs at two points with different objects: on a variant shown for visual fit before implementation (step 4, per concept fit), and on the implemented result in the §5 final pass.',
  'a pre-flight on a variant before implementation (§2 step 4) does not replace it.']
 ATTRIBUTION={'contract':['- Version: results are attributed by kit release and helper file hash (the helper reports no version of its own).'],
@@ -154,6 +158,7 @@ class DesignSemanticsText(unittest.TestCase):
   self.assertEqual(missing(UIAUDIT.read_text(),UIAUDIT_PROHIBITIONS),[])
   self.assertEqual(missing(DESIGNPASS.read_text(),DESIGNPASS_PREFLIGHT),[])
   self.assertTrue(missing(UIAUDIT.read_text().replace('stays in the report','is dropped from the report'),UIAUDIT_PROHIBITIONS))
+  self.assertTrue(missing(UIAUDIT.read_text().replace('is not by itself a cue','is a cue'),UIAUDIT_PROHIBITIONS))
   self.assertTrue(missing(DESIGNPASS.read_text().replace('does not replace it','replaces it'),DESIGNPASS_PREFLIGHT))
  def test_required_prohibition_guard_catches_a_dropped_negation(self):
   self.assertTrue(missing(REVIEW.read_text().replace('does not make it pass','makes it pass'),REVIEW_PROHIBITIONS))

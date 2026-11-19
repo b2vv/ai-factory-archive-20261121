@@ -83,7 +83,7 @@
         "Current authored provenance binding refreshed for the owner-authorized narrow portable-reference correction; historical identities retained.",
         "Current authored provenance binding refreshed for the owner-authorized 2026-11-19 skill review corrections; historical identities retained."
       ],
-      "new_sha256": "f5f77ffc5571ab054da6f35c0e7fa3b0311d9660a0d2cf79e30b563ee1ac7025"
+      "new_sha256": "9f5329b8099696f62587165127b23a8cb2693222b3c50e05f3a92b4e5e39fef5"
     },
     {
       "old_path": "README.md",

@@ -182,7 +182,7 @@
     },
     {
       "destination": "skills/ui-audit/SKILL.md",
-      "sha256": "5f3f596e4e093ad4fe86856597a1c274a964c62f86998be349e3e02fdd23ffde",
+      "sha256": "41164b289b46606de78dc7106201b1e2a076e1a2378079ff852c894e8d0e8f83",
       "kind": "Owner-authorized authored first-party skill (ui-audit); read-only UI/UX problem finder with an owner confirmation loop, distinct from upstream MIT adaptation; hands confirmed problems to interface-review and design-pass; see PROVENANCE.md"
     }
   ],
