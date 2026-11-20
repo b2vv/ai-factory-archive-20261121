@@ -82,7 +82,9 @@ function App() {
     refresh();
     return ()=>{alive=false;clearTimeout(timer);active?.abort();};
   },[]);
-  const chosen=result?.projects.find(p=>p.id===selected);
+  // Keep the last check time, but never render its gates as current after a failed refresh.
+  const visibleResult=failed ? null : result;
+  const chosen=visibleResult?.projects.find(p=>p.id===selected);
   return <main className="shell">
     <header className="mast"><span className="mark" aria-hidden="true">AF</span><span>AI FACTORY</span><span className="readonly">Локально · лише читання</span></header>
     <section className="intro" aria-labelledby="heading">
@@ -91,7 +93,7 @@ function App() {
       <p>П’ять проєктів, шість етапів і джерело кожного висновку. Дашборд повторно звіряє відомі записи та ревізії, а не стежить за агентами. Запис відображається лише для поточної ревізії. Прострочені або відсутні записи позначено «Невідомо».</p>
     </section>
     <div className="freshness" role="status">{failed ? (result ? 'Дані застаріли: джерело не відповіло. ' : 'Джерело не відповіло. Спробую знову. ') : !result ? 'Звіряю джерела…' : 'Джерела звірено: '}{result && <time dateTime={result.checkedAt}>{stamp(result.checkedAt)}</time>}</div>
-    {result && <div className="project-grid" aria-label="Проєкти">{result.projects.map((p,i)=>
+    {visibleResult && <div className="project-grid" aria-label="Проєкти">{visibleResult.projects.map((p,i)=>
       <button key={p.id} className="project-card" aria-pressed={selected===p.id} aria-controls="project-evidence" onClick={()=>setSelected(p.id)}>
         <span className="project-top"><span className="project-index">0{i+1} / {p.name}</span><Badge state={p.state}/></span>
         <strong>{p.task}</strong>
@@ -105,7 +107,7 @@ function App() {
       {chosen.transition && <p className="observed">{chosen.transition.text}: <time dateTime={chosen.transition.updatedAt}>{stamp(chosen.transition.updatedAt)}</time>. Збіг зрізу: {chosen.transition.bound?'так':'не підтверджено'}. Це не результат гейта.</p>}
 
       {chosen.workflow && <p className="observed">{chosen.workflow}</p>}
-      {chosen.detailId && !failed && <PilotDetails key={chosen.detailId} id={chosen.detailId} token={chosen.detailToken} label={chosen.id==='factory'?'Деталі пілота':'Деталі задачі'}/>}
+      {chosen.detailId && <PilotDetails key={chosen.detailId} id={chosen.detailId} token={chosen.detailToken} label={chosen.id==='factory'?'Деталі пілота':'Деталі задачі'}/>}
       <ol className="stages">{chosen.stages.map((s,i)=><li key={s.name}>
         <span aria-hidden="true" className="stage-index">0{i+1}</span>
         <div className="stage-copy"><h3>{names[s.name]}</h3><p>{s.detail}</p>{s.source&&<p className="source">{s.source}</p>}</div>
