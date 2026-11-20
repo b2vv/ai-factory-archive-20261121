@@ -111,6 +111,27 @@
         "Python >=3.9"
       ],
       "activation": "Explicit local search-only binding required; no credentials, grants, hooks or server activation."
+    },
+    "web-to-md": {
+      "required": false,
+      "dependencies": [
+        "core"
+      ],
+      "runtime": [
+        "Go >=1.25"
+      ],
+      "activation": "Manual CLI build and invocation only; no hooks, services or project configuration."
+    },
+    "dashboard": {
+      "required": false,
+      "dependencies": [
+        "core"
+      ],
+      "runtime": [
+        "Go >=1.27.4",
+        "Node.js and npm for the browser bundle"
+      ],
+      "activation": "Manual build and local launch only; no hooks, feed, services or product configuration are installed or enabled."
     }
   },
   "independent_review": "AF14/15 and bounded AF16 native pilot ACCEPTED in their exact scopes; stricter packaged Git behavior and final rc3 integration/package review PENDING; global activation NOT_RUN; storage alpha review BLOCKED, not GREEN; owner explicitly accepted limited alpha publication; S1 local extractive source: scoped Spec/Standards ACCEPT with local integration and finite mutation evidence; live calibration PARTIAL, external CI/rollout NOT_TESTED; whole-storage remains BLOCKED.; S1 activation follow-up: independently accepted bounded metadata catch-up and versioned first-enable policy preservation; layered local regression/compatibility and finite affected proof; production operations tracked separately.",
@@ -254,7 +275,7 @@
     },
     {
       "path": "ai-factory/workflow.md",
-      "sha256": "02d97f11a2f11976f4d1e521d8c349fc8401aa6f58d034bf779c029f926449f5",
+      "sha256": "9fdaac188ef7b68faf4def48fe711e6cc3d7197d6a61b084aa8b840d0587b45a",
       "component": "core"
     },
     {
@@ -539,7 +560,7 @@
     },
     {
       "path": "provenance/authorized-additions.json",
-      "sha256": "86c11af50c238ea409d316adf86d2e1bebac32969174763ee46dfbaf61c7a867",
+      "sha256": "db0a70514def8c01952e20550c39660f170a11095e144f08e7c52856fffa97d7",
       "component": "core"
     },
     {
@@ -554,7 +575,7 @@
     },
     {
       "path": "provenance/layout-migration.json",
-      "sha256": "de3bb9ac57986c3103a524f9deb5814cb809273bac3c89e674c1615e257cccdd",
+      "sha256": "d95c7ff8b535d113008e9752e9d33e89e0e1c3be4a76c15e0485e8aeb5c5536f",
       "component": "core"
     },
     {
@@ -609,7 +630,7 @@
     },
     {
       "path": "provenance/source-map.json",
-      "sha256": "dca18482f812b79a117178fe2c111377eee32d094006aff5c3b3d129b28a4d23",
+      "sha256": "5864ca804f4c1815ffda24e765800dc369f72c0e175c2662406ac987a6706547",
       "component": "core"
     },
     {
@@ -659,7 +680,12 @@
     },
     {
       "path": "runtime/README.md",
-      "sha256": "37e3871d6adb6ae93af19369b0b68f5d23b163c89b39128dd47e40c096e4a12b",
+      "sha256": "56526edf256de726fa337d7a463a5ba311628bdb73ce0450dd054c6612a71ceb",
+      "component": "core"
+    },
+    {
+      "path": "runtime/checkpoint/dashboard-status.md",
+      "sha256": "5f16cd2cdceeb41ae397242d332844e65b0638ff94ccbdcbbe7de383953bdd03",
       "component": "core"
     },
     {
@@ -673,9 +699,104 @@
       "component": "core"
     },
     {
+      "path": "runtime/checkpoint/publish_status.py",
+      "sha256": "46443361858230ec6084caf0878416c6d414470e86e7cdf2717db24d88b9b4b7",
+      "component": "core"
+    },
+    {
       "path": "runtime/constraints/evidence_check.py",
       "sha256": "c5b823005c3238ca17cda01cd722acad3ed85c49e0965a5814227c7b967aec7e",
       "component": "core"
+    },
+    {
+      "path": "runtime/dashboard/.gitignore",
+      "sha256": "71be2be21acaa1646197b70871f488e3e33b2a88c836a953bd497bcf736b0e2a",
+      "component": "dashboard"
+    },
+    {
+      "path": "runtime/dashboard/Dockerfile",
+      "sha256": "f99e8810e0e78830b84c91eadec21d79d827f0ed8e2ba02ec83db0f1b685f9bb",
+      "component": "dashboard"
+    },
+    {
+      "path": "runtime/dashboard/README.md",
+      "sha256": "780ddbb17be1e2e74dc368a2641db4f74f89a89c2cc9382d69667fec9d4f2b72",
+      "component": "dashboard"
+    },
+    {
+      "path": "runtime/dashboard/docker-local.sh",
+      "sha256": "cad6b4e314c1e50a03ceed350260b2fce415558d9aece2917c226982a196ec12",
+      "component": "dashboard"
+    },
+    {
+      "path": "runtime/dashboard/feed.go",
+      "sha256": "aeda2c58c7a1025257652d1841cb367c046ad808c15f837ae56fc3f725170268",
+      "component": "dashboard"
+    },
+    {
+      "path": "runtime/dashboard/feed_test.go",
+      "sha256": "ca7b061309ed1d5b28c0d55621ae37203ea4f2e3bfa3daff824c72467cec0982",
+      "component": "dashboard"
+    },
+    {
+      "path": "runtime/dashboard/go.mod",
+      "sha256": "5a05ae6f97a82e835077be4a140fb745923ab7d825b9f67d33ccdcc249c26503",
+      "component": "dashboard"
+    },
+    {
+      "path": "runtime/dashboard/main.go",
+      "sha256": "4ea840ebaefa212f22b620ff86ab5220dcd3b1e29ff92aeb94f9a013cf334870",
+      "component": "dashboard"
+    },
+    {
+      "path": "runtime/dashboard/main_test.go",
+      "sha256": "5bc6cb56d774a1367760957d3d21c4c3ae49e131b92626a8eb554857ad1cae0b",
+      "component": "dashboard"
+    },
+    {
+      "path": "runtime/dashboard/package-lock.json",
+      "sha256": "4cacc533de3322f4541868e03c9a437989fbab3b23e01e9d949b952b7c4511f3",
+      "component": "dashboard"
+    },
+    {
+      "path": "runtime/dashboard/package.json",
+      "sha256": "889152f9fb7d6e4cae2fd8fa7745ed11cf834dca1009f74f3f135189e41a259f",
+      "component": "dashboard"
+    },
+    {
+      "path": "runtime/dashboard/transition.go",
+      "sha256": "ccc8ff63726181fcd7c62e97e294a24a5aadda4f543536c0c657fe17da2e84eb",
+      "component": "dashboard"
+    },
+    {
+      "path": "runtime/dashboard/transition_test.go",
+      "sha256": "40eef6e2158c0009f39a99beb80a04b7efdb1383a96308670823e6be44a37be4",
+      "component": "dashboard"
+    },
+    {
+      "path": "runtime/dashboard/ui/app.jsx",
+      "sha256": "4027084bf1b94f144a552b90cac4ae44efb2484f3d5b4c4bc662e9e44f25beb6",
+      "component": "dashboard"
+    },
+    {
+      "path": "runtime/dashboard/ui/index.html",
+      "sha256": "396102cef4c3919a92620038457eb183aae757ee89f1184856f7fbd6ef21801e",
+      "component": "dashboard"
+    },
+    {
+      "path": "runtime/dashboard/ui/markdown.js",
+      "sha256": "0e24e0de2ea28c4742551a12906036df91d50b5be6e4ea346241f3f2065e859a",
+      "component": "dashboard"
+    },
+    {
+      "path": "runtime/dashboard/ui/markdown.test.js",
+      "sha256": "c90c6488aef62ed4874b17dc1024c5763aa01fe2cfa120980e92b5de93fe4000",
+      "component": "dashboard"
+    },
+    {
+      "path": "runtime/dashboard/ui/style.css",
+      "sha256": "267bebebd9869a97cf6829ceddf5329307361521eeba45906f010aef95b4205f",
+      "component": "dashboard"
     },
     {
       "path": "runtime/legacy/review/review_package.py",
@@ -2603,6 +2724,36 @@
       "sha256": "389e192f9fb87e669e1daf42504102060a577127d108f20064909217770e8889"
     },
     {
+      "path": "runtime/web-to-md/README.md",
+      "sha256": "5309df5f91daeea2cd305f9924e293e09359870cb5b69abaf455ce8ce9467e49",
+      "component": "web-to-md"
+    },
+    {
+      "path": "runtime/web-to-md/fetch.go",
+      "sha256": "20205eac809c566554b62eb7de99549eca055145b9fc8e3d3afdb86a42258bc1",
+      "component": "web-to-md"
+    },
+    {
+      "path": "runtime/web-to-md/go.mod",
+      "sha256": "881f766750c3fd15c96d17cda4a84dca96a61d032190e7bb76b4c357bc93a43c",
+      "component": "web-to-md"
+    },
+    {
+      "path": "runtime/web-to-md/go.sum",
+      "sha256": "2d696c2832ee1bf78a989cbc8e1e478714c1f16b19955df2dab9594b9b2098de",
+      "component": "web-to-md"
+    },
+    {
+      "path": "runtime/web-to-md/main.go",
+      "sha256": "e558a63f2d0728ece74cb13f80352cbce70b6748dfbd894ea48ad3456c0eed99",
+      "component": "web-to-md"
+    },
+    {
+      "path": "runtime/web-to-md/main_test.go",
+      "sha256": "eefa09da47331c2b380a4b3d82f119adac16c88af50cd84e89e92e9421ff5272",
+      "component": "web-to-md"
+    },
+    {
       "path": "skills/anti-slop-design/SKILL.md",
       "sha256": "b19d29f56eef43b876a391dc7e0a480f368ee7b04290f8e3dd3f8f6b0a5de0a6",
       "component": "skills"
@@ -3014,7 +3165,7 @@
     },
     {
       "path": "skills/interface-review/SKILL.md",
-      "sha256": "8310f61e6d7a8088f7af881a4335abeedb1aebcf0c86fa98c9d1ade2de2f7ce7",
+      "sha256": "5f66d0027d13fd3dc62aa065264b2235c2d654f8f91d128fc6c8bc391b76376d",
       "component": "skills"
     },
     {
@@ -4084,7 +4235,12 @@
     },
     {
       "path": "skills/ux-review/SKILL.md",
-      "sha256": "97759f55f51d640945daa22664b2bf89cf657676d047395f5a9f50b0b2481a1c",
+      "sha256": "4d2182e2b3d17f104316ef2084c73cc862953f82ba87949bc29737c0ea4dc581",
+      "component": "skills"
+    },
+    {
+      "path": "skills/ux-review/references/rtl.md",
+      "sha256": "08b57445b2b9a48ebe91ca59c777d3e95ade938be7a19dc42306073202f818fb",
       "component": "skills"
     },
     {
@@ -4130,6 +4286,11 @@
     {
       "path": "tests/checkpoint/test_precode.py",
       "sha256": "31ae741a9660421fd97321045380564a2439e3ce355c7af5ab0907560bb80a38",
+      "component": "core"
+    },
+    {
+      "path": "tests/checkpoint/test_publish_status.py",
+      "sha256": "f20c50cdd66112a4896f5ec0efa420f9c1ff2eba852f6815e95e3d8c8cf5ca33",
       "component": "core"
     },
     {

@@ -70,6 +70,14 @@ accepted by the user (magnitude/mechanism). An open **gating** decision blocks P
 BLOCKED / NOT_TESTED); open **stylistic** decisions do not. Moving an open acceptance criterion or required
 evidence into the decisions section does not make it pass. Run on a screenshot/live screen, not from memory.
 
+**Minimum evidence for keyboard, contrast and interaction claims.** These three checks are PASS or FAIL only with the evidence below; details are in the [ux-review measurement rules](../ux-review/SKILL.md#measurement-and-rule-priority) and [ui-measurements](../ui-measurements/SKILL.md). Purely visual findings need no live interaction when a matching screenshot shows them.
+- Keyboard: actual key presses with focus observed at each stop; DOM or source order is not keyboard evidence.
+- Contrast: the `measureUI` `contrast` result; a ratio calculated by hand is not evidence.
+- Interaction: a safe action (changes no live or shared data) and the result observed after it.
+- For these three checks, missing evidence is `NOT_TESTED`: never PASS, and it never satisfies an acceptance criterion.
+
+[`ui-audit`](../ui-audit/SKILL.md) evidence is reused only when it matches the same build, viewport and UI state.
+
 Approval of an `extends concept` proposal gates that proposal's implementation, not unrelated
 audit checks. A required main-task control proven missing within the relevant scope is a
 `violation`; a source-only not-found observation stays limited to the files read. An unverified

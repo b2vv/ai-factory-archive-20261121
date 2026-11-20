@@ -10,6 +10,8 @@ files does not enroll a project, register hooks, start databases or change grant
 | Review | `review/review_package.py`: snapshot-bound review packages with hardened Git reads |
 | Native handoff | `session-size/native.py` and the canonical `session_guard.py`: profile-required checkpoint/resume without Docker; [registration, update and recovery](../docs/managed-native-handoff.md) |
 | Archive | `storage/cmd/factory`: local archive/capture/search service; MongoDB holds archive records, PostgreSQL holds the derived search index; [storage contract](storage/TAKEOVER-CONTRACT.md) |
+| Dashboard | [Local status viewer](dashboard/README.md): displays explicitly published project evidence, without reading raw task logs or the archive |
+| Web to Markdown | [Bounded CLI](web-to-md/README.md): explicit URL-to-Markdown extraction for public pages; no automatic fetches |
 | Archive search | [Read-only client](storage/deploy/search-client/README.md): configured project search-only access and bounded pagination |
 | Capture | [Claude bridge](storage/deploy/capture-bridge/README.md) and [Codex catcher](storage/deploy/codex-capture/README.md): delivery adapters, with separate consent, credentials and host activation |
 | Session excerpts | [Summary worker](storage/SESSION-SUMMARIES.md): opt-in asynchronous local extractive records, provenance and source-policy checks |

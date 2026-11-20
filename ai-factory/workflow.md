@@ -131,6 +131,13 @@ index to the primary task/phase record. Reconcile pointers at start, handoff and
 closeout. Agenda prioritization, per-task READY, delivery state and final verdict
 remain distinct; no new tracker or automatic task executor is introduced.
 
+When the owner enables the local dashboard, include the
+[shared publication step](../runtime/checkpoint/dashboard-status.md) after
+reconciling the selected primary record and its pointer at start, each meaningful
+stage change, handoff and closeout. This projects the transition separately from gate evidence;
+it does not replace the primary record, establish a gate result or authorize
+another action. Leave unbound projects unchanged.
+
 Use the project's existing plan/journal/ledger. No new mandatory file is needed. Before handoff or session completion, add:
 
 | Field | Sufficient content |

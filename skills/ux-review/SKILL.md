@@ -44,6 +44,8 @@ a final interface-readiness gate before delivery. Not palette/typography selecti
    perform its HOW TO CHECK against the artifact → `pass` / `violation` with evidence (exactly what and where).
    Skip rules inapplicable to this screen type (e.g. table rules on a form), and state what
    you skipped.
+   For an RTL locale or in-scope bidirectional text, use the applicable checks in
+   [right-to-left UI](references/rtl.md) on the rendered artifact. Missing evidence stays `NOT_TESTED`.
    For the semantic-consistency rules (rules.md §12), the outcome is `pass`, `violation`,
    `drift` or a `decision` for the owner, by the precedence and criteria in
    [semantic-consistency](references/semantic-consistency.md) §4 and §6; compare values only by

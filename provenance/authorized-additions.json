@@ -166,6 +166,11 @@
       "kind": "Owner-authorized original UI measurement helper and instructions; not upstream content; see PROVENANCE.md"
     },
     {
+      "destination": "skills/ux-review/references/rtl.md",
+      "sha256": "08b57445b2b9a48ebe91ca59c777d3e95ade938be7a19dc42306073202f818fb",
+      "kind": "Owner-authorized authored RTL review checklist, with Unslop CC BY 4.0 inspiration and source attribution documented in the reference."
+    },
+    {
       "destination": "skills/ux-review/references/semantic-consistency.md",
       "sha256": "2d9b7e0bfd5182f5492597424e8044cad09286d3e0cdfe6061c1bfd67c5198f5",
       "kind": "Owner-authorized original semantic-consistency guidance (design skills); not upstream content; see PROVENANCE.md"

@@ -436,9 +436,10 @@
         "Owner-authorized language references provenance/navigation; original identity and hashes preserved",
         "Owner-authorized English translation; original identities/digests, compatibility literals and normative contracts preserved; translation is an authored adaptation, not original bytes.",
         "Owner-authorized English section-anchor migration: redundant Cyrillic compatibility anchors removed and actual internal fragments migrated to existing English heading IDs; immutable original identities and prior adaptation history retained. See english-translations.json anchor_migration for exact source-bound mappings and removed historical literal records.",
-        "Owner-authorized complete English adaptation: current historical documents, aliases, protocol labels and examples use English; immutable source identities and prior transformation history are retained in authenticated external evidence. See residual-english.json and english-translations.json schema 2."
+        "Owner-authorized complete English adaptation: current historical documents, aliases, protocol labels and examples use English; immutable source identities and prior transformation history are retained in authenticated external evidence. See residual-english.json and english-translations.json schema 2.",
+        "Owner-authorized optional local dashboard transition publication; original source identity and hash retained."
       ],
-      "new_sha256": "02d97f11a2f11976f4d1e521d8c349fc8401aa6f58d034bf779c029f926449f5"
+      "new_sha256": "9fdaac188ef7b68faf4def48fe711e6cc3d7197d6a61b084aa8b840d0587b45a"
     },
     {
       "old_path": "collection/agents/obsidian-cheatsheet.md",
@@ -1150,9 +1151,10 @@
         "Owner-authorized UI measurement integration; original historical hash retained.",
         "Owner-authorized owner-decision section, gating rule, concept-fit merge and opt-in audit mode, 2026-11-18; original identities retained.",
         "Owner-authorized A1-A6 design-semantics clarification, 2026-11-19; scoped norm/dependency and evidence interpretation, no helper or source-priority change; historical identities retained.",
-        "Owner-authorized skill review corrections, 2026-11-19: standards-manifest source and numbered coverage steps in code-review, agent working-file pointers, routing sections, narrowed descriptions, shared CRG runtime contract moved to ai-factory/crg.md, shared anti-pattern pointer kept only where it applies; original identities retained."
+        "Owner-authorized skill review corrections, 2026-11-19: standards-manifest source and numbered coverage steps in code-review, agent working-file pointers, routing sections, narrowed descriptions, shared CRG runtime contract moved to ai-factory/crg.md, shared anti-pattern pointer kept only where it applies; original identities retained.",
+        "Owner-authorized minimum evidence for interface-review keyboard, contrast and interaction claims; original source identity and hash retained."
       ],
-      "new_sha256": "8310f61e6d7a8088f7af881a4335abeedb1aebcf0c86fa98c9d1ade2de2f7ce7"
+      "new_sha256": "5f66d0027d13fd3dc62aa065264b2235c2d654f8f91d128fc6c8bc391b76376d"
     },
     {
       "old_path": "collection/agents/skills/pattern-architecture-review/SKILL.md",
@@ -2932,9 +2934,10 @@
         "Current user-authorized takeover correction; immutable original hash retained.",
         "Owner-authorized UI measurement integration; original historical hash retained.",
         "Owner-authorized semantic-consistency rule-pass outcomes (drift, owner decisions) and gate, 2026-11-18; original identities retained.",
-        "Owner-authorized skill review corrections, 2026-11-19: standards-manifest source and numbered coverage steps in code-review, agent working-file pointers, routing sections, narrowed descriptions, shared CRG runtime contract moved to ai-factory/crg.md, shared anti-pattern pointer kept only where it applies; original identities retained."
+        "Owner-authorized skill review corrections, 2026-11-19: standards-manifest source and numbered coverage steps in code-review, agent working-file pointers, routing sections, narrowed descriptions, shared CRG runtime contract moved to ai-factory/crg.md, shared anti-pattern pointer kept only where it applies; original identities retained.",
+        "Owner-authorized conditional RTL checklist link; original source identity and hash retained."
       ],
-      "new_sha256": "97759f55f51d640945daa22664b2bf89cf657676d047395f5a9f50b0b2481a1c"
+      "new_sha256": "4d2182e2b3d17f104316ef2084c73cc862953f82ba87949bc29737c0ea4dc581"
     },
     {
       "old_path": "collection/agents/skills/ux-review/references/rules.md",
@@ -2979,9 +2982,10 @@
         "Owner-authorized S1 local extractive session aids and task index; immutable source identities retained.",
         "Owner-authorized layout binding refresh, 2026-11-18; original identities retained.",
         "Current authored provenance binding refreshed for the owner-authorized narrow portable-reference correction; historical identities retained.",
-        "Current authored provenance binding refreshed for the owner-authorized 2026-11-19 skill review corrections; historical identities retained."
+        "Current authored provenance binding refreshed for the owner-authorized 2026-11-19 skill review corrections; historical identities retained.",
+        "Refresh current source-map binding after the scoped interface-review evidence update."
       ],
-      "new_sha256": "dca18482f812b79a117178fe2c111377eee32d094006aff5c3b3d129b28a4d23"
+      "new_sha256": "5864ca804f4c1815ffda24e765800dc369f72c0e175c2662406ac987a6706547"
     },
     {
       "old_path": "docs/capabilities.md",
