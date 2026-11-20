@@ -720,12 +720,12 @@
     },
     {
       "path": "runtime/dashboard/README.md",
-      "sha256": "780ddbb17be1e2e74dc368a2641db4f74f89a89c2cc9382d69667fec9d4f2b72",
+      "sha256": "10fb85c52aa75719422d4e28058d0029cd16022ea0b37d02d957aabf18727e12",
       "component": "dashboard"
     },
     {
       "path": "runtime/dashboard/docker-local.sh",
-      "sha256": "cad6b4e314c1e50a03ceed350260b2fce415558d9aece2917c226982a196ec12",
+      "sha256": "140356d0d2ba8b79f11f168b1e957201134335d48862a6d6789405eb7169e58b",
       "component": "dashboard"
     },
     {
@@ -745,7 +745,7 @@
     },
     {
       "path": "runtime/dashboard/main.go",
-      "sha256": "4ea840ebaefa212f22b620ff86ab5220dcd3b1e29ff92aeb94f9a013cf334870",
+      "sha256": "bad9c17f983b418555a96c0002af0594e46851c029a59c23bc3c24cf0e488e7a",
       "component": "dashboard"
     },
     {
@@ -761,6 +761,16 @@
     {
       "path": "runtime/dashboard/package.json",
       "sha256": "889152f9fb7d6e4cae2fd8fa7745ed11cf834dca1009f74f3f135189e41a259f",
+      "component": "dashboard"
+    },
+    {
+      "path": "runtime/dashboard/share.go",
+      "sha256": "09feb02c289a8e05dcb1a7b238c2dbfdd69251a6454b1db519938bbf694b0128",
+      "component": "dashboard"
+    },
+    {
+      "path": "runtime/dashboard/share_test.go",
+      "sha256": "7a39a45072830028c958b1e04f37b560908aa29e1b83be72b9a9313a17af402e",
       "component": "dashboard"
     },
     {

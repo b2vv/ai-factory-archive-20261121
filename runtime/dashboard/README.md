@@ -33,6 +33,60 @@ content mount is `feed/` (read-only), plus each local project's read-only
 The reader supports ordinary SHA-1 Git checkouts with loose/packed refs; Git
 worktree indirection and reftable are unsupported and fail closed.
 
+## Optional Kiri Share view
+
+This is a separate authenticated Dashboard. The owner sees the same information
+as on port 8732. Colleagues see only the fixed project names, their status
+labels, and the read time. Their account cannot retrieve reports, task titles,
+revisions, evidence sources, or the full dashboard assets. The normal Dashboard
+remains on port 8732 without a login. **Never point Kiri Share at port 8732.**
+
+The share listener is closed by default. With `DASHBOARD_SHARE_AUTH=off`
+(or omitted), all requests on it return 403, including requests that carry
+credentials. It does not then open or mount a credentials file. To allow
+logins, use `DASHBOARD_SHARE_AUTH=on` and a regular mode-0600 file outside
+the checkout. Each line is `login role sha256-digest`. For example, the
+operator can assign `vitalii full` and a colleague `alex status`, with each
+line ending in that account's own digest. `full` grants the same view as
+port 8732; `status` grants only project names and status labels. Unlisted
+logins have no access. Role names are lowercase and logins are case-sensitive.
+
+Generate a different random 32-byte password (64 lowercase hex digits) for
+each login. Hash the password's 64-character text without a trailing newline
+and put just the lowercase digest in the file. Keep passwords in an approved
+password manager, never in a URL, shell argument, repository, or logs.
+
+```sh
+DASHBOARD_SHARE_HOST=example.runkiri.cloud \
+DASHBOARD_SHARE_AUTH=on \
+DASHBOARD_SHARE_DIGEST=/absolute/private/path/to/accounts \
+  sh docker-local.sh share IMAGE_ID
+```
+
+Use the exact issued name, not a wildcard. The share container uses a
+separate bridge and publishes only `127.0.0.1:8734`. The launcher does not
+create a tunnel. Before connecting one, verify the host-loopback listener and
+that a request to port 8734 with the exact Host but without credentials gives
+401. Requests for local or other hosts are forbidden even with credentials.
+Check that a status login returns only the projected status and all
+private routes return 404 for that login. Verify full Dashboard behavior with
+the separate full login.
+
+Only then may an explicitly approved Kiri Share HTTPS link target
+`127.0.0.1:8734`. The URL is public: the application's login restricts access,
+not the link. Kiri handles browser HTTPS, so trust its service with the Basic
+Auth headers and all responses, including the reports sent to the owner. Verify on the actual HTTPS link that an
+unauthenticated viewer gets a login challenge, a valid login works, and a
+detail URL remains unavailable to the status account. If the host is unknown, identify it before
+pointing the tunnel at a data-serving process. If Kiri does not preserve the
+required host or authentication header, disconnect the share rather than
+relaxing the checks. Use a separate channel to distribute the credential.
+Distribute only the appropriate individual login and password. Use separate browser profiles or private
+windows to test each role; browsers may reuse Basic Auth for the same hostname.
+To revoke one login, remove it from the file and recreate only the share
+container. If removing the last login, turn authorization off to return 403,
+or disconnect the share entirely.
+
 ## Publish without rebuilding
 
 The publisher does not generate or infer evidence. Create or revise a private

@@ -175,16 +175,27 @@ func (r roots) snapshot() snapshot {
 	return out
 }
 
+func dashboardHeaders(w http.ResponseWriter) {
+	w.Header().Set("Cache-Control", "no-store")
+	w.Header().Set("X-Content-Type-Options", "nosniff")
+	w.Header().Set("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
+	w.Header().Set("Cross-Origin-Resource-Policy", "same-origin")
+}
+
+func dashboardNavigation(r *http.Request) bool {
+	return r.Method == http.MethodGet && r.URL.Path == "/" && r.Header.Get("Sec-Fetch-Mode") == "navigate" && r.Header.Get("Sec-Fetch-Dest") == "document"
+}
+
 func dashboard(host string, read func(context.Context) snapshot, readProject func(string) (project, feedRecord)) http.Handler {
+	return dashboardAtOrigin(host, "http://"+host, read, readProject)
+}
+
+func dashboardAtOrigin(host, origin string, read func(context.Context) snapshot, readProject func(string) (project, feedRecord)) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Cache-Control", "no-store")
-		w.Header().Set("X-Content-Type-Options", "nosniff")
-		w.Header().Set("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
-		w.Header().Set("Cross-Origin-Resource-Policy", "same-origin")
+		dashboardHeaders(w)
 		// A normal top-level link can open the shell, but cross-site readers,
 		// subresources, API calls and frames cannot consume dashboard data.
-		shellNavigation := r.Method == http.MethodGet && r.URL.Path == "/" && r.Header.Get("Sec-Fetch-Mode") == "navigate" && r.Header.Get("Sec-Fetch-Dest") == "document"
-		if r.Host != host || r.Header.Get("Origin") != "" && r.Header.Get("Origin") != "http://"+host || r.Header.Get("Sec-Fetch-Site") == "cross-site" && !shellNavigation {
+		if r.Host != host || r.Header.Get("Origin") != "" && r.Header.Get("Origin") != origin || r.Header.Get("Sec-Fetch-Site") == "cross-site" && !dashboardNavigation(r) {
 			http.Error(w, "Forbidden", http.StatusForbidden)
 			return
 		}
@@ -256,11 +267,36 @@ func main() {
 	port := flag.Int("port", 8732, "local IPv4 port; 0 selects a temporary free port")
 	container := flag.Bool("container", false, "listen on the container bridge; publish only a host loopback port")
 	probe := flag.Bool("probe", false, "verify architecture and local shell health inside the container, then exit")
+	shareHost := flag.String("share-host", "", "exact, assigned Kiri Share hostname (selects a separate share listener)")
+	shareAuth := flag.Bool("share-auth", false, "allow only configured logins on the share listener; otherwise return 403")
+	shareDigest := flag.String("share-digest", "", "mode-0600 file with one login, role, and password digest per line")
 	flag.Parse()
 	sources := roots{*workspace, *courseRoot, *cargoRoot, *cassRoot, *dgRoot, *feedRoot}
 	if flag.NArg() != 0 || *apply && !*publish && !*transition || *publish && *transition {
 		log.Fatal("invalid arguments; see -help")
 	}
+	sharing := false
+	flag.Visit(func(f *flag.Flag) {
+		if f.Name == "share-host" || f.Name == "share-digest" || f.Name == "share-auth" {
+			sharing = true
+		}
+	})
+	var shareHandler http.Handler
+	if sharing {
+		if *publish || *transition || *probe || *port == 8732 || !shareHostPattern.MatchString(*shareHost) {
+			log.Fatal("share mode requires its own port and exact Kiri Share host")
+		}
+		shareHandler = http.HandlerFunc(shareForbidden)
+		if *shareAuth {
+			users, err := loadShareAccounts(*shareDigest)
+			if err != nil {
+				log.Fatal("invalid share credentials file")
+			}
+			owner := dashboardAtOrigin(*shareHost, "https://"+*shareHost, func(_ context.Context) snapshot { return sources.snapshot() }, func(id string) (project, feedRecord) { return sources.readOne(id, time.Now()) })
+			shareHandler = sharedDashboard(*shareHost, users, owner, sources.snapshot)
+		}
+	}
+
 	if *publish || *transition {
 		if *container || *probe {
 			log.Fatal("publishing runs on host only")
@@ -314,7 +350,15 @@ func main() {
 	if !*container {
 		host = listener.Addr().String()
 	}
-	srv := &http.Server{Handler: dashboard(host, func(_ context.Context) snapshot { return sources.snapshot() }, func(id string) (project, feedRecord) { return sources.readOne(id, time.Now()) }), ReadHeaderTimeout: 3 * time.Second, ReadTimeout: 4 * time.Second, WriteTimeout: 8 * time.Second, IdleTimeout: 20 * time.Second, MaxHeaderBytes: 16 << 10}
-	fmt.Printf("Factory dashboard: http://%s/\n", host)
+	handler := shareHandler
+	if handler == nil {
+		handler = dashboard(host, func(_ context.Context) snapshot { return sources.snapshot() }, func(id string) (project, feedRecord) { return sources.readOne(id, time.Now()) })
+	}
+	srv := &http.Server{Handler: handler, DisableGeneralOptionsHandler: sharing, ReadHeaderTimeout: 3 * time.Second, ReadTimeout: 4 * time.Second, WriteTimeout: 8 * time.Second, IdleTimeout: 20 * time.Second, MaxHeaderBytes: 16 << 10}
+	if sharing {
+		fmt.Println("Factory shared dashboard ready on the separate listener")
+	} else {
+		fmt.Printf("Factory dashboard: http://%s/\n", host)
+	}
 	log.Fatal(srv.Serve(listener))
 }
