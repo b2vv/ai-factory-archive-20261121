@@ -720,7 +720,7 @@
     },
     {
       "path": "runtime/dashboard/README.md",
-      "sha256": "10fb85c52aa75719422d4e28058d0029cd16022ea0b37d02d957aabf18727e12",
+      "sha256": "36836a502fae4a8ae4e9b42ddd9d26227866009c7a083e8417ca873f05328ada",
       "component": "dashboard"
     },
     {
@@ -761,6 +761,16 @@
     {
       "path": "runtime/dashboard/package.json",
       "sha256": "889152f9fb7d6e4cae2fd8fa7745ed11cf834dca1009f74f3f135189e41a259f",
+      "component": "dashboard"
+    },
+    {
+      "path": "runtime/dashboard/share.accounts.example",
+      "sha256": "7018468ccaa92341c0c9571cee95a73e0a1dd5836977a8bf3d8ea091c58a0af9",
+      "component": "dashboard"
+    },
+    {
+      "path": "runtime/dashboard/share.env.example",
+      "sha256": "540439906047042df624a3d7961bd57a0ce1693fdf5993859c764d86182effe0",
       "component": "dashboard"
     },
     {

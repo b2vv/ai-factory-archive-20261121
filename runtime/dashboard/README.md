@@ -45,22 +45,43 @@ The share listener is closed by default. With `DASHBOARD_SHARE_AUTH=off`
 (or omitted), all requests on it return 403, including requests that carry
 credentials. It does not then open or mount a credentials file. To allow
 logins, use `DASHBOARD_SHARE_AUTH=on` and a regular mode-0600 file outside
-the checkout. Each line is `login role sha256-digest`. For example, the
-operator can assign `vitalii full` and a colleague `alex status`, with each
-line ending in that account's own digest. `full` grants the same view as
-port 8732; `status` grants only project names and status labels. Unlisted
+the checkout.
+
+Copy [share.env.example](share.env.example) and
+[share.accounts.example](share.accounts.example) into a private directory
+outside the checkout. From `runtime/dashboard/`, run:
+
+```sh
+config="$HOME/project-data/ai-factory-workspace/dashboard"
+mkdir -p -m 700 "$config"
+(umask 077
+  cp -n share.env.example "$config/share.env"
+  cp -n share.accounts.example "$config/share.accounts"
+)
+chmod 600 "$config/share.env" "$config/share.accounts"
+```
+
+Edit `share.env`: set the
+exact Kiri hostname and, when ready, change `off` to `on`. In
+`share.accounts`, replace the example logins and all hash placeholders.
+Each line is `login role sha256-digest`, with a single space between fields
+and no comments or blank lines. `full` grants the same view as port 8732;
+`status` grants only project names, status labels, and read time. Unlisted
 logins have no access. Role names are lowercase and logins are case-sensitive.
+Delete any unused example row.
 
 Generate a different random 32-byte password (64 lowercase hex digits) for
 each login. Hash the password's 64-character text without a trailing newline
 and put just the lowercase digest in the file. Keep passwords in an approved
-password manager, never in a URL, shell argument, repository, or logs.
+password manager, never in a URL, shell argument, repository, or logs. The
+example placeholders are deliberately invalid.
+
+Source only your own reviewed local config and pass the full image ID to the
+launcher:
 
 ```sh
-DASHBOARD_SHARE_HOST=example.runkiri.cloud \
-DASHBOARD_SHARE_AUTH=on \
-DASHBOARD_SHARE_DIGEST=/absolute/private/path/to/accounts \
-  sh docker-local.sh share IMAGE_ID
+. "$HOME/project-data/ai-factory-workspace/dashboard/share.env"
+sh docker-local.sh share IMAGE_ID
 ```
 
 Use the exact issued name, not a wildcard. The share container uses a
